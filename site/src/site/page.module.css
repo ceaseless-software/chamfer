@@ -456,7 +456,6 @@
   text-decoration: underline;
   text-decoration-color: var(--site-accent);
   text-underline-offset: 2px;
-  transition: background-color 0.12s ease, color 0.12s ease;
 }
 
 .citePhrase:hover {
