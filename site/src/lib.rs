@@ -143,5 +143,17 @@ mod tests {
         assert!(html.contains(">$ </span>"), "missing terminal prompt");
         assert!(html.contains("cargo build"), "missing cargo build command");
         assert!(html.contains("exit 1"), "missing exit 1 badge");
+        for needle in [
+            "id=\"faq-csp\"",
+            "href=\"#src-6\"",
+            "href=\"#src-7\"",
+            "href=\"#src-8\"",
+            "href=\"#src-9\"",
+            "https://data-star.dev/reference/security#csp-mode",
+            "https://github.com/starfederation/datastar/issues/1142",
+            "https://htmx.org/docs/#security",
+        ] {
+            assert!(html.contains(needle), "missing CSP/source needle {needle}");
+        }
     }
 }

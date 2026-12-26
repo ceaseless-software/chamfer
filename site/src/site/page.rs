@@ -1047,7 +1047,7 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                     <div>
                                         <p class=(s::COMPARE_LABEL_WIN)>"Why our reference stack defaults to HTMX + Idiomorph (and when Datastar fits)"</p>
                                         <ul class=(s::BULLETS)>
-                                            <li>"HTMX + Idiomorph keeps strict zero-eval CSP without nonce-stamping HTML attributes on untrusted user content."</li>
+                                            <li><a href="#src-6" class=(s::CITE_PHRASE)>"Strict zero-eval CSP without per-request nonces"</a>" using "<a href="#src-7" class=(s::CITE_PHRASE)>"HTMX's allowEval = false and hx-disable"</a>" on untrusted user content (Datastar v1.0.3 CSP Mode uses a per-request data-nonce)."</li>
                                             <li>"Real .client.js files give proper stack traces and natural fit for URL-driven, cacheable pages."</li>
                                             <li>"Swap in Datastar when you want continuous SSE server push and inline reactive signals on live multiplayer dashboards."</li>
                                         </ul>
@@ -1124,7 +1124,17 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                     <span class=(s::FAQ_CHEVRON) aria-hidden="true">"+"</span>
                                 </summary>
                                 <p class=(s::FAQ_BODY)>
-                                    "No. Chamfer is hypermedia-agnostic—it only owns scoped CSS, design tokens, and Light-DOM Custom Elements. This showcase site ships zero HTMX and zero Datastar. Light-DOM Custom Elements mount cleanly after HTMX/Idiomorph swaps, Datastar SSE patches, or plain links. Our reference app defaults to HTMX + Idiomorph because it preserves a strict zero-eval CSP on untrusted user HTML without nonce-stamping attributes, keeps logic inside real .client.js files, and fits URL-driven cacheable pages. Use Datastar when you want continuous SSE server push and inline reactive signals for live dashboards."
+                                    "No. Chamfer is hypermedia-agnostic—it only owns scoped CSS, design tokens, and Light-DOM Custom Elements. This showcase site ships zero HTMX and zero Datastar. Light-DOM Custom Elements mount cleanly after "<a href="#src-9" class=(s::CITE_PHRASE)>"HTMX/Idiomorph swaps"</a>", Datastar SSE patches, or plain links. Our reference app defaults to HTMX + Idiomorph because it preserves a "<a href="#src-7" class=(s::CITE_PHRASE)>"strict zero-eval CSP"</a>" on untrusted user HTML without "<a href="#src-6" class=(s::CITE_PHRASE)>"Datastar's nonce-based CSP Mode"</a>", keeps logic inside real .client.js files, and fits URL-driven cacheable pages. Use Datastar when you want continuous SSE server push and inline reactive signals for live dashboards."
+                                </p>
+                            </details>
+
+                            <details id="faq-csp" class=(s::FAQ_ITEM)>
+                                <summary class=(s::FAQ_SUMMARY)>
+                                    <span>"How does Chamfer handle strict Content Security Policy (CSP) without 'unsafe-eval' or per-request nonces?"</span>
+                                    <span class=(s::FAQ_CHEVRON) aria-hidden="true">"+"</span>
+                                </summary>
+                                <p class=(s::FAQ_BODY)>
+                                    "Chamfer bundles every .client.js file into one static, content-hashed IIFE (chamfer.<hash>.js) and rejects eval( and new Function( at compile time. Pages run under script-src 'self' with "<a href="#src-9" class=(s::CITE_PHRASE)>"zero 'unsafe-eval', zero 'unsafe-inline', and zero per-request nonces"</a>", keeping HTML fully CDN-cacheable. By contrast, default Datastar evaluates expressions with new Function ('unsafe-eval'), while "<a href="#src-6" class=(s::CITE_PHRASE)>"Datastar v1.0.3's CSP Mode removes 'unsafe-eval' via a per-request server nonce (data-nonce)"</a>" (see Issue #1142), which requires generating and injecting a nonce on each response. When pairing Chamfer with HTMX on untrusted user HTML, setting "<a href="#src-7" class=(s::CITE_PHRASE)>"allowEval = false, allowScriptTags = false, and hx-disable"</a>" keeps that same static-cacheable CSP."
                                 </p>
                             </details>
 
@@ -1144,7 +1154,7 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                     <span class=(s::FAQ_CHEVRON) aria-hidden="true">"+"</span>
                                 </summary>
                                 <p class=(s::FAQ_BODY)>
-                                    "No. Editing CSS values without renaming classes leaves styles.rs untouched on disk, so cargo check only repackages the stylesheet (~399 ms). During active styling, serve --dev watches src/*.module.css and tokens.css, recompiles in-process via Lightning CSS, and hot-swaps the stylesheet in the browser with zero rustc rebuild and zero full-page flicker."
+                                    "No. Editing CSS values without renaming classes leaves styles.rs untouched on disk, so cargo check only repackages the stylesheet (~399 ms). During active styling, serve --dev watches src/*.module.css and tokens.css, recompiles in-process via "<a href="#src-5" class=(s::CITE_PHRASE)>"Lightning CSS"</a>", and hot-swaps the stylesheet in the browser with zero rustc rebuild and zero full-page flicker."
                                 </p>
                             </details>
 
@@ -1154,7 +1164,7 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                     <span class=(s::FAQ_CHEVRON) aria-hidden="true">"+"</span>
                                 </summary>
                                 <p class=(s::FAQ_BODY)>
-                                    "Shadow DOM blocks global design tokens and @layer stylesheets from reaching inside components and complicates partial HTML swaps. Light-DOM Custom Elements inherit scoped styles natively, automatically run connectedCallback() whenever inserted (even after HTMX or Idiomorph swaps), and clean up event listeners via AbortController in disconnectedCallback()—with zero framework runtime."
+                                    "Shadow DOM blocks global design tokens and "<a href="#src-8" class=(s::CITE_PHRASE)>"@layer stylesheets"</a>" from reaching inside components and complicates partial HTML swaps. "<a href="#src-8" class=(s::CITE_PHRASE)>"Light-DOM Custom Elements"</a>" inherit scoped styles natively, automatically run connectedCallback() whenever inserted (even after "<a href="#src-9" class=(s::CITE_PHRASE)>"HTMX or Idiomorph swaps"</a>"), and clean up event listeners via AbortController in disconnectedCallback()—with zero framework runtime."
                                 </p>
                             </details>
 
@@ -1218,6 +1228,64 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                     <code>"Targets"</code>
                                     ", native nesting, OKLCH, range media queries, and scoped "
                                     <code>"@keyframes"</code>
+                                    "."
+                                </div>
+                            </li>
+                            <li id="src-6" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[6]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://data-star.dev/reference/security#csp-mode" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Datastar Security Reference (CSP Mode)"</a>
+                                    ", "
+                                    <a href="https://github.com/starfederation/datastar/issues/1142" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"GitHub Issue #1142"</a>
+                                    ", & "
+                                    <a href="https://github.com/starfederation/datastar/releases/tag/v1.0.3" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"v1.0.3 release"</a>
+                                    ": Default Datastar evaluates expressions with "
+                                    <code>"new Function"</code>
+                                    " ("
+                                    <code>"'unsafe-eval'"</code>
+                                    "); v1.0.3 added CSP Mode using a per-request server nonce ("
+                                    <code>"data-nonce"</code>
+                                    ") instead of "
+                                    <code>"'unsafe-eval'"</code>
+                                    "."
+                                </div>
+                            </li>
+                            <li id="src-7" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[7]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://htmx.org/docs/#security" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"HTMX Security Docs"</a>
+                                    " & "
+                                    <a href="https://htmx.org/essays/web-security-basics-with-htmx/" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Web Security Basics with htmx"</a>
+                                    ": Documents "
+                                    <code>"htmx.config.allowEval = false"</code>
+                                    ", "
+                                    <code>"allowScriptTags = false"</code>
+                                    ", "
+                                    <code>"selfRequestsOnly = true"</code>
+                                    ", and "
+                                    <code>"hx-disable"</code>
+                                    " to keep strict zero-eval CSP on untrusted user HTML."
+                                </div>
+                            </li>
+                            <li id="src-8" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[8]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://blog.jim-nielsen.com/2023/html-web-components/" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Jim Nielsen — HTML Web Components"</a>
+                                    " & "
+                                    <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/@layer" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"MDN CSS @layer"</a>
+                                    ": Why Light-DOM Custom Elements wrapping server-rendered HTML avoid Shadow DOM styling walls and compose cleanly with cascade layers and design tokens."
+                                </div>
+                            </li>
+                            <li id="src-9" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[9]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://github.com/bigskysoftware/idiomorph" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Idiomorph (bigskysoftware/idiomorph)"</a>
+                                    " & "
+                                    <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"MDN Content Security Policy Guide"</a>
+                                    ": DOM morphing that preserves Light-DOM Custom Element state and focus across partial HTML updates, plus MDN's CSP guidance on avoiding "
+                                    <code>"'unsafe-eval'"</code>
+                                    " and "
+                                    <code>"'unsafe-inline'"</code>
                                     "."
                                 </div>
                             </li>

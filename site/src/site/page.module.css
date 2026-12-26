@@ -482,7 +482,13 @@
   font-size: 0.9rem;
   line-height: 1.55;
   color: var(--site-ink-2);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
   scroll-margin-top: 84px;
+}
+
+.sourceItem:target {
+  background: var(--site-accent-soft);
 }
 
 .sourceNum {
