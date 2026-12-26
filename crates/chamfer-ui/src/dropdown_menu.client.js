@@ -8,104 +8,100 @@ class ChMenu extends HTMLElement {
     const menu = this.querySelector('[data-menu-content]');
     if (!trigger || !menu) return;
 
+    const C = window.__ch;
+    const sel = '[role="menuitem"],[role="menuitemcheckbox"]';
     const isOpen = () => this.dataset.state === 'open';
-    const enabled = () =>
-      Array.from(menu.querySelectorAll('[role="menuitem"]')).filter(
-        (el) => !el.hasAttribute('data-disabled') && el.getAttribute('aria-disabled') !== 'true'
-      );
+    const all = () => Array.from(menu.querySelectorAll(sel));
+    const enabled = () => all().filter((el) => !el.hasAttribute('data-disabled') && el.getAttribute('aria-disabled') !== 'true');
+    const clearHl = () => all().forEach((el) => el.removeAttribute('data-highlighted'));
 
-    const highlight = (target) => {
-      for (const el of menu.querySelectorAll('[role="menuitem"]')) {
+    const highlight = (target, focusIt) => {
+      for (const el of all()) {
         if (el === target) {
           el.setAttribute('data-highlighted', '');
-          el.tabIndex = 0;
-          el.focus({ preventScroll: true });
+          if (focusIt) {
+            el.tabIndex = 0;
+            el.focus({ preventScroll: true });
+            el.scrollIntoView?.({ block: 'nearest' });
+          }
         } else {
           el.removeAttribute('data-highlighted');
-          el.tabIndex = -1;
+          if (focusIt) el.tabIndex = -1;
         }
       }
     };
 
-    const setOpen = (open, focusIdx) => {
+    const opts = { side: 'bottom', align: 'start', offset: 6 };
+    const pos = () => C.float.position(this, trigger, menu, opts);
+
+    const setOpen = (open, focusIdx, restoreFocus) => {
       const s = open ? 'open' : 'closed';
       this.dataset.state = s;
       trigger.dataset.state = s;
       trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
       menu.dataset.state = s;
       if (open) {
-        menu.removeAttribute('data-closing');
-        menu.hidden = false;
-        window.__chPos(this, trigger, menu, 'bottom');
+        C.float.show(this, trigger, menu, opts);
+        C.layers.push({ el: menu, branch: this, closeOnEsc: true, closeOnOutside: true, onDismiss: (r) => setOpen(false, null, r === 'escape') });
         if (focusIdx !== null) {
           const items = enabled();
-          if (items.length) highlight(items[focusIdx < 0 ? items.length - 1 : focusIdx]);
+          if (items.length) highlight(items[focusIdx < 0 ? items.length - 1 : focusIdx], true);
         }
         return;
       }
-      menu.querySelectorAll('[role="menuitem"]').forEach((el) => el.removeAttribute('data-highlighted'));
-      window.__chHide(menu, 400);
+      C.layers.pop(menu);
+      clearHl();
+      C.hide(menu, 400);
+      if (restoreFocus) trigger.focus();
     };
 
-    let ta = '';
-    let taT = null;
+    let ta = '', taT = null;
 
-    trigger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      setOpen(!isOpen(), null);
-    }, { signal: ac.signal });
-
+    trigger.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!isOpen(), null, false); }, { signal: ac.signal });
     trigger.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        setOpen(true, 0);
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        setOpen(true, -1);
-      } else if (e.key === 'Escape' && isOpen()) {
-        e.preventDefault();
-        setOpen(false, null);
-      }
+      if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(true, 0, false); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setOpen(true, -1, false); }
     }, { signal: ac.signal });
 
     menu.addEventListener('pointermove', (e) => {
-      const el = e.target instanceof Element ? e.target.closest('[role="menuitem"]') : null;
-      if (el && !el.hasAttribute('data-disabled')) highlight(el);
+      const el = e.target instanceof Element ? e.target.closest(sel) : null;
+      if (el && !el.hasAttribute('data-disabled')) highlight(el, false);
     }, { signal: ac.signal });
+    menu.addEventListener('pointerleave', clearHl, { signal: ac.signal });
 
     menu.addEventListener('click', (e) => {
-      const el = e.target instanceof Element ? e.target.closest('[role="menuitem"]') : null;
+      const el = e.target instanceof Element ? e.target.closest(sel) : null;
       if (!el) return;
       if (el.hasAttribute('data-disabled')) { e.preventDefault(); return; }
-      setOpen(false, null);
-      trigger.focus();
+      if (el.getAttribute('role') === 'menuitemcheckbox') {
+        const next = el.getAttribute('aria-checked') !== 'true';
+        el.setAttribute('aria-checked', next ? 'true' : 'false');
+        el.dataset.state = next ? 'checked' : 'unchecked';
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+        if (el.dataset.closeOnSelect === 'true') setOpen(false, null, true);
+        return;
+      }
+      setOpen(false, null, true);
     }, { signal: ac.signal });
 
     menu.addEventListener('keydown', (e) => {
       const items = enabled();
       if (!items.length) return;
-      const i = items.indexOf(document.activeElement);
-      if (e.key === 'ArrowDown') { e.preventDefault(); highlight(items[(i + 1) % items.length]); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(items[(i - 1 + items.length) % items.length]); }
-      else if (e.key === 'Home') { e.preventDefault(); highlight(items[0]); }
-      else if (e.key === 'End') { e.preventDefault(); highlight(items[items.length - 1]); }
-      else if (e.key === 'Escape') { e.preventDefault(); setOpen(false, null); trigger.focus(); }
-      else if (e.key === 'Tab') { setOpen(false, null); }
-      else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const cur = items.find((x) => x === document.activeElement || x.hasAttribute('data-highlighted')) || null;
+      const next = C.roving(items, cur, e.key, { vertical: true });
+      if (next) { e.preventDefault(); highlight(next, true); return; }
+      if (e.key === 'Tab') { setOpen(false, null, false); return; }
+      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
         ta += e.key.toLowerCase();
         if (taT) clearTimeout(taT);
         taT = setTimeout(() => { ta = ''; }, 500);
         const m = items.find((el) => el.textContent.trim().toLowerCase().startsWith(ta));
-        if (m) highlight(m);
+        if (m) highlight(m, true);
       }
     }, { signal: ac.signal });
 
-    document.addEventListener('pointerdown', (e) => { if (isOpen() && !this.contains(e.target)) setOpen(false, null); }, { signal: ac.signal });
-    document.addEventListener('focusin', (e) => { if (isOpen() && !this.contains(e.target)) setOpen(false, null); }, { signal: ac.signal });
-    const onView = () => { if (isOpen()) window.__chPos(this, trigger, menu, 'bottom'); };
-    window.addEventListener('scroll', onView, { capture: true, passive: true, signal: ac.signal });
-    window.addEventListener('resize', onView, { signal: ac.signal });
-    ac.signal.addEventListener('abort', () => { if (taT) clearTimeout(taT); });
+    C.float.watch(isOpen, pos, ac.signal);
+    ac.signal.addEventListener('abort', () => { if (taT) clearTimeout(taT); C.layers.pop(menu); });
   }
   disconnectedCallback() { this._ac?.abort(); }
 }

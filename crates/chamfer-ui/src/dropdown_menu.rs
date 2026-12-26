@@ -8,10 +8,17 @@ mod hypertext_elements {
 }
 
 pub enum MenuEntry {
+    Label(String),
     Item {
         id: String,
         label: String,
         href: Option<String>,
+        disabled: bool,
+    },
+    Checkbox {
+        id: String,
+        label: String,
+        checked: bool,
         disabled: bool,
     },
     Separator,
@@ -25,6 +32,7 @@ pub struct DropdownMenu {
     pub trigger_class: Option<String>,
     pub menu_class: Option<String>,
     pub item_class: Option<String>,
+    pub label_class: Option<String>,
     pub separator_class: Option<String>,
 }
 
@@ -46,6 +54,7 @@ impl Renderable for DropdownMenu {
                 <div
                     role="menu"
                     id=(self.id.as_str())
+                    popover="manual"
                     data-menu-content
                     data-state="closed"
                     hidden
@@ -53,6 +62,11 @@ impl Renderable for DropdownMenu {
                 >
                     @for entry in &self.items {
                         @match entry {
+                            MenuEntry::Label(text) => {
+                                <div role="presentation" data-menu-label class=(self.label_class.as_deref())>
+                                    (text.as_str())
+                                </div>
+                            }
                             MenuEntry::Item { id, label, href, disabled } => {
                                 @if let Some(url) = href.as_deref() {
                                     <a
@@ -79,6 +93,21 @@ impl Renderable for DropdownMenu {
                                         (label.as_str())
                                     </button>
                                 }
+                            }
+                            MenuEntry::Checkbox { id, label, checked, disabled } => {
+                                <button
+                                    type="button"
+                                    role="menuitemcheckbox"
+                                    id=(id.as_str())
+                                    tabindex="-1"
+                                    aria-checked=(if *checked { "true" } else { "false" })
+                                    data-state=(if *checked { "checked" } else { "unchecked" })
+                                    disabled[*disabled]
+                                    data-disabled=[(*disabled).then_some("")]
+                                    class=(self.item_class.as_deref())
+                                >
+                                    (label.as_str())
+                                </button>
                             }
                             MenuEntry::Separator => {
                                 <div role="separator" class=(self.separator_class.as_deref())></div>

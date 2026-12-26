@@ -123,6 +123,19 @@
   --demo-swatch-serif: #f5efe3;
   --demo-swatch-mono: #07120e;
   --demo-swatch-brutalist: #ffe047;
+
+  /* chamfer-ui runtime CSS variables */
+  --nested-dialogs: 0;
+  --anchor-width: 180px;
+  --anchor-height: 36px;
+  --available-width: 100vw;
+  --available-height: 320px;
+  --transform-origin: top left;
+  --toast-index: 0;
+  --toast-height: 64px;
+  --toast-offset-y: 0px;
+  --toast-swipe-movement-x: 0px;
+  --toast-swipe-movement-y: 0px;
 }
 
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {

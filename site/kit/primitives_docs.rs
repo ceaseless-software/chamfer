@@ -122,7 +122,7 @@ pub const DOCS: &[PrimitiveDoc] = &[
             ("children", "R: Renderable", "Any hypertext body content"),
             ("*_class", "Option<String>", "dialog, header, title, close, body"),
         ],
-        data_attrs: &["data-state=\"open|closed\"", "data-closing", "data-dialog-close"],
+        data_attrs: &["data-state", "data-closing", "data-nested", "--nested-dialogs"],
     },
     PrimitiveDoc {
         slug: "alert-dialog",
@@ -261,7 +261,7 @@ pub const DOCS: &[PrimitiveDoc] = &[
             ("children", "R: Renderable", "Popover body content"),
             ("*_class", "Option<String>", "root, trigger, panel"),
         ],
-        data_attrs: &["data-state", "data-side", "data-align", "data-closing"],
+        data_attrs: &["popover=\"manual\"", "--available-height", "--transform-origin", "data-side"],
     },
     PrimitiveDoc {
         slug: "dropdown-menu",
@@ -273,24 +273,26 @@ pub const DOCS: &[PrimitiveDoc] = &[
     id: "row-actions".into(),
     trigger_label: "Actions".into(),
     items: vec![
+        MenuEntry::Label("View".into()),
+        MenuEntry::Checkbox {
+            id: "lines".into(),
+            label: "Line numbers".into(),
+            checked: true,
+            disabled: false,
+        },
+        MenuEntry::Separator,
         MenuEntry::Item {
             id: "edit".into(),
             label: "Edit".into(),
             href: None,
             disabled: false,
         },
-        MenuEntry::Separator,
-        MenuEntry::Item {
-            id: "del".into(),
-            label: "Archive".into(),
-            href: None,
-            disabled: true,
-        },
     ],
     root_class: Some(s::FLOAT_ROOT.into()),
     trigger_class: Some(s::MENU_TRIGGER.into()),
     menu_class: Some(s::MENU_LIST.into()),
     item_class: Some(s::MENU_ITEM.into()),
+    label_class: Some(s::MENU_LABEL.into()),
     separator_class: Some(s::MENU_SEP.into()),
 }"#,
         props: &[
@@ -299,7 +301,7 @@ pub const DOCS: &[PrimitiveDoc] = &[
             ("items", "Vec<MenuEntry>", "Item (button or href link) / Separator"),
             ("*_class", "Option<String>", "root, trigger, menu, item, separator"),
         ],
-        data_attrs: &["data-state", "data-highlighted", "data-disabled", "data-closing"],
+        data_attrs: &["popover=\"manual\"", "role=\"menuitemcheckbox\"", "data-highlighted"],
     },
     PrimitiveDoc {
         slug: "tooltip",
@@ -380,7 +382,7 @@ pub const DOCS: &[PrimitiveDoc] = &[
             ("options", "Vec<SelectOption>", "value, label, disabled"),
             ("*_class", "Option<String>", "root, trigger, list, option"),
         ],
-        data_attrs: &["role=\"listbox\"", "data-state", "data-highlighted", "data-closing"],
+        data_attrs: &["popover=\"manual\"", "--anchor-width", "--available-height", "data-highlighted"],
     },
     PrimitiveDoc {
         slug: "radio-group",
@@ -489,6 +491,6 @@ pub const DOCS: &[PrimitiveDoc] = &[
             ("toast_class", "Option<String>", "Individual toast card class"),
             ("close_class", "Option<String>", "Dismiss button class"),
         ],
-        data_attrs: &["data-tone=\"info|success|danger\"", "data-closing", "data-toast-trigger"],
+        data_attrs: &["popover=\"manual\"", "--toast-index", "--toast-offset-y", "data-expanded", "data-swiping"],
     },
 ];

@@ -24,7 +24,9 @@ impl Renderable for ToastRegion {
     fn render_to(&self, buffer: &mut hypertext::Buffer) {
         rsx! {
             <ch-toast-region
-                role="status"
+                popover="manual"
+                role="region"
+                aria-label="Notifications"
                 aria-live="polite"
                 aria-atomic="false"
                 data-toast-class=(self.toast_class.as_deref())

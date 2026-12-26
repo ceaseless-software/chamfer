@@ -79,6 +79,7 @@ impl<R: Renderable> Renderable for Popover<R> {
                 </button>
                 <div
                     id=(self.id.as_str())
+                    popover="manual"
                     data-popover-content
                     data-state="closed"
                     data-side=(side)

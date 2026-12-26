@@ -34,6 +34,7 @@ impl<R: Renderable> Renderable for Tooltip<R> {
                 <span
                     role="tooltip"
                     id=(self.id.as_str())
+                    popover="manual"
                     data-tooltip-content
                     data-state="closed"
                     data-side=(side)

@@ -8,32 +8,30 @@ class ChPopover extends HTMLElement {
     const panel = this.querySelector('[data-popover-content]');
     if (!trigger || !panel) return;
 
-    const pref = this.dataset.side || 'bottom';
+    const C = window.__ch;
+    const opts = { side: this.dataset.side || 'bottom', align: this.dataset.align || 'start', offset: 6 };
     const isOpen = () => this.dataset.state === 'open';
-    const pos = () => window.__chPos(this, trigger, panel, pref);
+    const pos = () => C.float.position(this, trigger, panel, opts);
 
-    const setOpen = (open) => {
+    const setOpen = (open, restoreFocus) => {
       const s = open ? 'open' : 'closed';
       this.dataset.state = s;
       trigger.dataset.state = s;
       trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
       panel.dataset.state = s;
       if (open) {
-        panel.removeAttribute('data-closing');
-        panel.hidden = false;
-        pos();
+        C.float.show(this, trigger, panel, opts);
+        C.layers.push({ el: panel, branch: this, closeOnEsc: true, closeOnOutside: true, onDismiss: (r) => setOpen(false, r === 'escape') });
       } else {
-        window.__chHide(panel, 400);
+        C.layers.pop(panel);
+        C.hide(panel, 400);
+        if (restoreFocus) trigger.focus();
       }
     };
 
-    trigger.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!isOpen()); }, { signal: ac.signal });
-    document.addEventListener('pointerdown', (e) => { if (isOpen() && !this.contains(e.target)) setOpen(false); }, { signal: ac.signal });
-    document.addEventListener('focusin', (e) => { if (isOpen() && !this.contains(e.target)) setOpen(false); }, { signal: ac.signal });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) { setOpen(false); trigger.focus(); } }, { signal: ac.signal });
-    const onView = () => { if (isOpen()) pos(); };
-    window.addEventListener('scroll', onView, { capture: true, passive: true, signal: ac.signal });
-    window.addEventListener('resize', onView, { signal: ac.signal });
+    trigger.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!isOpen(), false); }, { signal: ac.signal });
+    C.float.watch(isOpen, pos, ac.signal);
+    ac.signal.addEventListener('abort', () => C.layers.pop(panel));
   }
   disconnectedCallback() { this._ac?.abort(); }
 }

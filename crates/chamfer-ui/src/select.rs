@@ -52,6 +52,7 @@ impl Renderable for Select {
                 <ul
                     role="listbox"
                     id=(list_id)
+                    popover="manual"
                     data-select-list
                     data-state="closed"
                     hidden

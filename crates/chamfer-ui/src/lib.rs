@@ -1,3 +1,4 @@
+pub mod a_core;
 pub mod accordion;
 pub mod alert_dialog;
 pub mod collapsible;
@@ -13,6 +14,9 @@ pub mod tabs;
 pub mod toast;
 pub mod tooltip;
 
+pub use a_core::{
+    DialogBody, DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogRoot, DialogTitle,
+};
 pub use accordion::{Accordion, AccordionItem, AccordionMode};
 pub use alert_dialog::AlertDialog;
 pub use collapsible::Collapsible;
@@ -175,15 +179,23 @@ mod tests {
         .into_inner();
         assert!(pop.contains("data-side=\"bottom\""));
         assert!(pop.contains("data-align=\"start\""));
+        assert!(pop.contains("popover=\"manual\""));
 
         let menu = DropdownMenu {
             id: "m1".into(),
             trigger_label: "Actions".into(),
             items: vec![
+                MenuEntry::Label("View".into()),
                 MenuEntry::Item {
                     id: "mi1".into(),
                     label: "Edit".into(),
                     href: None,
+                    disabled: false,
+                },
+                MenuEntry::Checkbox {
+                    id: "mc1".into(),
+                    label: "Line numbers".into(),
+                    checked: true,
                     disabled: false,
                 },
                 MenuEntry::Separator,
@@ -192,12 +204,16 @@ mod tests {
             trigger_class: None,
             menu_class: None,
             item_class: None,
+            label_class: None,
             separator_class: None,
         }
         .render()
         .into_inner();
         assert!(menu.contains("role=\"menu\""));
         assert!(menu.contains("role=\"menuitem\""));
+        assert!(menu.contains("role=\"menuitemcheckbox\""));
+        assert!(menu.contains("data-menu-label"));
+        assert!(menu.contains("popover=\"manual\""));
         assert!(menu.contains("role=\"separator\""));
 
         let tip = Tooltip {
@@ -213,6 +229,7 @@ mod tests {
         .into_inner();
         assert!(tip.contains("role=\"tooltip\""));
         assert!(tip.contains("data-delay-ms=\"150\""));
+        assert!(tip.contains("popover=\"manual\""));
 
         let sw = Switch {
             id: "sw1".into(),
@@ -284,6 +301,8 @@ mod tests {
         }
         .render()
         .into_inner();
+        assert!(toast.contains("role=\"region\""));
+        assert!(toast.contains("popover=\"manual\""));
         assert!(toast.contains("aria-live=\"polite\""));
         assert!(toast.contains("data-tone=\"success\""));
 
@@ -311,5 +330,28 @@ mod tests {
         let field_html = field.render().into_inner();
         assert!(field_html.contains("data-invalid"));
         assert!(field_html.contains("role=\"alert\""));
+
+        let composed = DialogRoot {
+            id: "comp1".into(),
+            modal: true,
+            dialog_class: None,
+            children: rsx! {
+                (DialogHeader {
+                    class: None,
+                    children: rsx! {
+                        (DialogTitle { dialog_id: "comp1".into(), text: "Title".into(), class: None })
+                        (DialogClose { label: "Close".into(), class: None })
+                    },
+                })
+                (DialogDescription { dialog_id: "comp1".into(), text: "Desc".into(), class: None })
+                (DialogBody { class: None, children: "Body" })
+                (DialogFooter { class: None, children: "Foot" })
+            },
+        }
+        .render()
+        .into_inner();
+        assert!(composed.contains("aria-labelledby=\"comp1-title\""));
+        assert!(composed.contains("aria-describedby=\"comp1-desc\""));
+        assert!(composed.contains("data-modal=\"true\""));
     }
 }

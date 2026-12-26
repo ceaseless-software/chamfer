@@ -41,6 +41,17 @@ fn render_theme_toggle() -> impl Renderable {
 fn render_preview(slug: &'static str) -> String {
     match slug {
         "dialog" => {
+            let nested = Dialog {
+                id: "prim-dialog-nested".into(),
+                title: "Nested dialog".into(),
+                close_label: "Close nested dialog".into(),
+                dialog_class: Some(p::DIALOG.into()),
+                header_class: Some(p::DIALOG_HEAD.into()),
+                title_class: Some(p::DIALOG_TITLE.into()),
+                close_class: Some(p::DIALOG_CLOSE.into()),
+                body_class: Some(p::DIALOG_BODY.into()),
+                children: "Press Escape once to close only this inner dialog—the parent stays open and scroll-locked.",
+            };
             let dialog = Dialog {
                 id: "prim-dialog".into(),
                 title: "Dialog primitive".into(),
@@ -50,11 +61,17 @@ fn render_preview(slug: &'static str) -> String {
                 title_class: Some(p::DIALOG_TITLE.into()),
                 close_class: Some(p::DIALOG_CLOSE.into()),
                 body_class: Some(p::DIALOG_BODY.into()),
-                children: "Press Escape, click outside, or use Close to dismiss smoothly and restore focus.",
+                children: rsx! {
+                    <p class=(p::DIALOG_COPY)>"Press Escape, click outside, or use Close to dismiss smoothly and restore focus."</p>
+                    <div class=(p::DIALOG_ACTIONS)>
+                        <button type="button" class=(p::BTN) data-open-dialog="prim-dialog-nested">"Open nested dialog"</button>
+                    </div>
+                },
             };
             rsx! {
                 <button type="button" class=(p::BTN_PRIMARY) data-open-dialog="prim-dialog">"Open dialog"</button>
                 (&dialog)
+                (&nested)
             }.render().into_inner()
         }
         "alert-dialog" => {
@@ -176,13 +193,28 @@ fn render_preview(slug: &'static str) -> String {
                 panel_class: Some(p::FLOAT_PANEL.into()),
                 children: "Origin-aware floating panel with collision flip, Escape dismiss, and outside-click close.",
             };
-            popover.render().into_inner()
+            rsx! {
+                <div class=(p::CLIP_DEMO)>
+                    <span class=(p::CLIP_NOTE)>"Inside overflow: hidden"</span>
+                    (&popover)
+                </div>
+            }
+            .render()
+            .into_inner()
         }
         "dropdown-menu" => {
             let menu = DropdownMenu {
                 id: "prim-menu".into(),
                 trigger_label: "Actions".into(),
                 items: vec![
+                    MenuEntry::Label("View".into()),
+                    MenuEntry::Checkbox {
+                        id: "m-lines".into(),
+                        label: "Show line numbers".into(),
+                        checked: true,
+                        disabled: false,
+                    },
+                    MenuEntry::Separator,
                     MenuEntry::Item {
                         id: "m-edit".into(),
                         label: "Edit".into(),
@@ -207,6 +239,7 @@ fn render_preview(slug: &'static str) -> String {
                 trigger_class: Some(p::MENU_TRIGGER.into()),
                 menu_class: Some(p::MENU_LIST.into()),
                 item_class: Some(p::MENU_ITEM.into()),
+                label_class: Some(p::MENU_LABEL.into()),
                 separator_class: Some(p::MENU_SEP.into()),
             };
             menu.render().into_inner()
@@ -369,6 +402,7 @@ fn render_preview(slug: &'static str) -> String {
                     data-toast-title="Saved changes"
                     data-toast-description="All 14 primitives passed checks."
                     data-toast-tone="success"
+                    data-toast-action-label="Undo"
                 >"Success toast"</button>
                 <button
                     type="button"
