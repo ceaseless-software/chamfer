@@ -1,5 +1,5 @@
 use crate::{
-    kit::primitives_docs::{render_doc_tabs, DOCS},
+    kit::primitives_docs::{render_authoring_tabs, render_doc_tabs, render_testing_tabs, DOCS},
     kit_styles::primitives_page as p,
     KIT_CSS_HASH,
 };
@@ -470,6 +470,8 @@ pub fn render_primitives_page(asset_prefix: &str, js_hash: &str) -> String {
                             @for doc in DOCS {
                                 <a href=(format!("#kit-{}", doc.slug)) class=(p::JUMP_LINK)>(doc.title)</a>
                             }
+                            <a href="#authoring" class=(p::JUMP_LINK)>"Authoring guide"</a>
+                            <a href="#testing" class=(p::JUMP_LINK)>"Component testing"</a>
                         </nav>
                     </header>
 
@@ -495,6 +497,53 @@ pub fn render_primitives_page(asset_prefix: &str, js_hash: &str) -> String {
                                 </div>
                             </section>
                         }
+                        <section id="authoring" class=(p::DOC_CARD)>
+                            <div class=(p::DOC_PREVIEW)>
+                                <div class=(p::DOC_HEAD)>
+                                    <div class=(p::DOC_TITLE_ROW)>
+                                        <h2 class=(p::CARD_TITLE)>"Build your own component"</h2>
+                                        <span class=(p::TAG_BADGE)>"5-rule contract"</span>
+                                    </div>
+                                    <span class=(p::KEY_HINT)>"3-file triad"</span>
+                                </div>
+                                <p class=(p::DOC_SUMMARY)>
+                                    "How to write reusable Chamfer components—for your own app or as a publishable crate—without React, Shadow DOM, or global listeners."
+                                </p>
+                                <ol class=(p::RULE_LIST)>
+                                    <li><strong>"Owned props & 3-file triad:"</strong>" Keep "<code>"<name>.rs"</code>", optional "<code>"<name>.module.css"</code>", and optional "<code>"<name>.client.js"</code>" in one folder with owned "<code>"String"</code>"/"<code>"Vec"</code>" props."</li>
+                                    <li><strong>"Headless state contract:"</strong>" Expose "<code>"Option<String>"</code>" class slots and signal state only via ARIA, "<code>"data-state"</code>", and CSS vars—never inline styles or raw hex."</li>
+                                    <li><strong>"Swap-safe Light-DOM lifecycle:"</strong>" Abort any prior "<code>"AbortController"</code>" at the top of "<code>"connectedCallback()"</code>", pass "<code>"{ signal }"</code>", abort on disconnect, and guard "<code>"customElements.get()"</code>"."</li>
+                                    <li><strong>"Top-layer & shared core hooks:"</strong>" Use "<code>"popover=\"manual\""</code>" + "<code>"window.__ch.float"</code>" for overlays, "<code>"window.__ch.layers"</code>" for Escape stacking, and "<code>"window.__ch.scrollLock"</code>" for modals."</li>
+                                    <li><strong>"Publishable UI crate:"</strong>" Run "<code>"chamfer::compile_client_js"</code>" in "<code>"build.rs"</code>", export "<code>"pub const CLIENT_JS"</code>", and concat it in the host app."</li>
+                                </ol>
+                            </div>
+                            <div class=(p::DOC_CODE)>
+                                (render_authoring_tabs())
+                            </div>
+                        </section>
+
+                        <section id="testing" class=(p::DOC_CARD)>
+                            <div class=(p::DOC_PREVIEW)>
+                                <div class=(p::DOC_HEAD)>
+                                    <div class=(p::DOC_TITLE_ROW)>
+                                        <h2 class=(p::CARD_TITLE)>"Component testing"</h2>
+                                        <span class=(p::TAG_BADGE)>"Rust + Playwright"</span>
+                                    </div>
+                                    <span class=(p::KEY_HINT)>"2-layer Vitest flow"</span>
+                                </div>
+                                <p class=(p::DOC_SUMMARY)>
+                                    "Pair 0 ms Rust unit tests for SSR markup and ARIA invariants with real-browser Playwright assertions against this harness."
+                                </p>
+                                <ol class=(p::RULE_LIST)>
+                                    <li><strong>"Layer 1 — cargo test (0 ms):"</strong>" Render structs directly via "<code>".render().into_inner()"</code>" to verify ARIA wiring, "<code>"data-state"</code>", and CSP-clean JS bundles."</li>
+                                    <li><strong>"Layer 2 — Playwright (real browser):"</strong>" Drive every interactive contract against "<code>"/primitives"</code>" with "<code>"node site/e2e/primitives.mjs"</code>": scroll lock, Escape stacks, top-layer positioning, keyboard modality, and swipe gestures."</li>
+                                    <li><strong>"No JSDOM emulation:"</strong>" Real Chromium tests native "<code>"<dialog>"</code>", "<code>"popover=\"manual\""</code>", "<code>":starting-style"</code>", and "<code>"getComputedStyle()"</code>" accurately."</li>
+                                </ol>
+                            </div>
+                            <div class=(p::DOC_CODE)>
+                                (render_testing_tabs())
+                            </div>
+                        </section>
                     </div>
                 </main>
                 (&toast_region)

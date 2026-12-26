@@ -240,6 +240,7 @@ mod tests {
             "https://livewire.laravel.com/docs/morphing",
             "https://livewire.laravel.com/docs/nesting",
             "https://livewire.laravel.com/docs/wire-model#live-updating",
+            "/primitives#authoring",
             "data-icon=\"folder\"",
             "data-icon=\"html\"",
             "data-icon=\"css\"",
@@ -293,5 +294,15 @@ mod tests {
         assert!(html.contains("Props &amp; API"));
         assert!(html.contains("data-toast-trigger"));
         assert!(html.contains("hl-k"));
+        for marker in [
+            "id=\"authoring\"",
+            "id=\"testing\"",
+            "Build your own component",
+            "Component testing",
+            "rating.rs",
+            "rating.client.js",
+        ] {
+            assert!(html.contains(marker), "missing guide marker {marker}");
+        }
     }
 }

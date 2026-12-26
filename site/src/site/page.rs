@@ -790,6 +790,10 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                 <p class=(s::COOKBOOK_NOTE)>"Fails cargo build when CSS or JS exceeds your byte ceiling and keeps styles.rs untouched on value-only edits."</p>
                             </div>
                         </div>
+                        <p class=(s::BODY_SM)>
+                            "Want to build and test your own reusable component? "
+                            <a href="/primitives#authoring" class=(s::CITE_PHRASE)>"Read the 5-rule authoring & testing guide →"</a>
+                        </p>
                     </section>
 
                     <section id="governance" class=(s::SECTION)>

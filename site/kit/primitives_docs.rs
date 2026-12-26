@@ -17,17 +17,17 @@ pub struct PrimitiveDoc {
     pub data_attrs: &'static [&'static str],
 }
 
-pub fn render_doc_tabs(doc: &PrimitiveDoc) -> impl Renderable {
-    let highlighted = highlight_code(doc.usage_rs, "rs", &[], HighlightTone::Neutral)
+fn render_code_panel(file_label: &str, code: &str, ext: &str) -> String {
+    let highlighted = highlight_code(code, ext, &[], HighlightTone::Neutral)
         .replace(page_styles::CODE_LINE_NUM, p::CODE_LINE_NUM)
         .replace(page_styles::CODE_LINE_TEXT, p::CODE_LINE_TEXT)
         .replace(page_styles::CODE_LINE, p::CODE_LINE);
-    let usage_html = rsx! {
+    rsx! {
         <div class=(p::CODE_WRAP)>
             <div class=(p::CODE_BAR)>
-                <span class=(p::CODE_FILE)>(format!("{}.rs", doc.slug.replace('-', "_")))</span>
+                <span class=(p::CODE_FILE)>(file_label)</span>
                 (CopyButton {
-                    text: doc.usage_rs.into(),
+                    text: code.into(),
                     label: "Copy".into(),
                     copied_label: "Copied".into(),
                     button_class: Some(p::COPY_BTN.into()),
@@ -37,7 +37,198 @@ pub fn render_doc_tabs(doc: &PrimitiveDoc) -> impl Renderable {
         </div>
     }
     .render()
+    .into_inner()
+}
+
+pub fn render_authoring_tabs() -> impl Renderable {
+    let rs = r#"#[derive(Clone)]
+pub struct Rating {
+    pub name: String,
+    pub value: u8,
+    pub root_class: Option<String>,
+    pub star_class: Option<String>,
+}
+
+impl Renderable for Rating {
+    fn render_to(&self, buf: &mut hypertext::Buffer) {
+        rsx! {
+            <ch-rating
+                data-value=(self.value.to_string())
+                class=(self.root_class.as_deref())
+            >
+                @for n in 1..=5u8 {
+                    <button
+                        type="button"
+                        data-star=(n.to_string())
+                        data-state=(if n <= self.value {
+                            "active"
+                        } else {
+                            "inactive"
+                        })
+                        class=(self.star_class.as_deref())
+                    >(n.to_string())</button>
+                }
+                <input
+                    type="hidden"
+                    name=(self.name.as_str())
+                    value=(self.value.to_string())
+                />
+            </ch-rating>
+        }.render_to(buf);
+    }
+}"#;
+
+    let css = r#".root {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.star {
+  padding: 6px 10px;
+  border: 1px solid var(--site-border);
+  border-radius: var(--radius-sm);
+  background: var(--site-surface);
+  color: var(--site-ink-2);
+  cursor: pointer;
+
+  &[data-state="active"] {
+    background: var(--site-accent-soft);
+    border-color: var(--site-accent);
+    color: var(--site-accent);
+  }
+}"#;
+
+    let js = r#"class ChRating extends HTMLElement {
+  connectedCallback() {
+    this._ac?.abort();
+    const ac = new AbortController();
+    this._ac = ac;
+    const input = this.querySelector('input');
+    const btns = [...this.querySelectorAll('[data-star]')];
+    for (const btn of btns) {
+      btn.addEventListener('click', () => {
+        const val = Number(btn.dataset.star || '0');
+        if (input) input.value = String(val);
+        for (const b of btns) {
+          const on = Number(b.dataset.star || '0') <= val;
+          b.dataset.state = on ? 'active' : 'inactive';
+        }
+      }, { signal: ac.signal });
+    }
+  }
+  disconnectedCallback() {
+    this._ac?.abort();
+  }
+}
+if (!customElements.get('ch-rating')) {
+  customElements.define('ch-rating', ChRating);
+}"#;
+
+    Tabs {
+        id_prefix: "authoring-tabs".into(),
+        aria_label: "Reusable component example".into(),
+        orientation: TabOrientation::Horizontal,
+        items: vec![
+            TabItem {
+                id: "rs".into(),
+                label: "rating.rs".into(),
+                content: render_code_panel("rating.rs", rs, "rs"),
+                is_code: false,
+                is_raw_html: true,
+            },
+            TabItem {
+                id: "css".into(),
+                label: "rating.module.css".into(),
+                content: render_code_panel("rating.module.css", css, "css"),
+                is_code: false,
+                is_raw_html: true,
+            },
+            TabItem {
+                id: "js".into(),
+                label: "rating.client.js".into(),
+                content: render_code_panel("rating.client.js", js, "js"),
+                is_code: false,
+                is_raw_html: true,
+            },
+        ],
+        root_class: Some(p::DOC_TABS_ROOT.into()),
+        list_class: Some(p::DOC_TABS_LIST.into()),
+        tab_class: Some(p::DOC_TAB_BTN.into()),
+        panel_class: Some(p::DOC_TAB_PANEL.into()),
+        code_class: None,
+    }
+}
+
+pub fn render_testing_tabs() -> impl Renderable {
+    let rs = r#"#[test]
+fn dialog_renders_aria_and_closed_state() {
+    let html = Dialog {
+        id: "d1".into(),
+        title: "Settings".into(),
+        close_label: "Close".into(),
+        dialog_class: None,
+        header_class: None,
+        title_class: None,
+        close_class: None,
+        body_class: None,
+        children: "body",
+    }
+    .render()
     .into_inner();
+    assert!(html.contains("aria-labelledby=\"d1-title\""));
+    assert!(html.contains("data-state=\"closed\""));
+}"#;
+
+    let mjs = r#"// Run against live /primitives preview:
+// BASE_URL=http://127.0.0.1:8796 node site/e2e/primitives.mjs
+await page.locator('[data-open-dialog="prim-dialog"]').click();
+await page.locator('[data-open-dialog="prim-dialog-nested"]')
+  .click();
+await page.keyboard.press('Escape');
+// Only inner closes; parent stays open & scroll-locked
+const state = await page.evaluate(() => ({
+  outer: document.querySelector(
+    '[data-dialog-id="prim-dialog"] dialog'
+  ).open,
+  inner: document.querySelector(
+    '[data-dialog-id="prim-dialog-nested"] dialog'
+  ).open,
+}));"#;
+
+    Tabs {
+        id_prefix: "testing-tabs".into(),
+        aria_label: "Component testing examples".into(),
+        orientation: TabOrientation::Horizontal,
+        items: vec![
+            TabItem {
+                id: "rust".into(),
+                label: "cargo test (.rs)".into(),
+                content: render_code_panel("lib.rs", rs, "rs"),
+                is_code: false,
+                is_raw_html: true,
+            },
+            TabItem {
+                id: "pw".into(),
+                label: "Playwright (.mjs)".into(),
+                content: render_code_panel("site/e2e/primitives.mjs", mjs, "js"),
+                is_code: false,
+                is_raw_html: true,
+            },
+        ],
+        root_class: Some(p::DOC_TABS_ROOT.into()),
+        list_class: Some(p::DOC_TABS_LIST.into()),
+        tab_class: Some(p::DOC_TAB_BTN.into()),
+        panel_class: Some(p::DOC_TAB_PANEL.into()),
+        code_class: None,
+    }
+}
+
+pub fn render_doc_tabs(doc: &PrimitiveDoc) -> impl Renderable {
+    let usage_html = render_code_panel(
+        &format!("{}.rs", doc.slug.replace('-', "_")),
+        doc.usage_rs,
+        "rs",
+    );
 
     let props_html = rsx! {
         <div class=(p::PROPS_WRAP)>

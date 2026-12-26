@@ -176,6 +176,26 @@
   color: var(--site-ink-2);
 }
 
+.ruleList {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--site-ink-2);
+
+  & strong {
+    color: var(--site-ink);
+  }
+
+  & code {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+}
+
 .stage {
   margin-top: 4px;
   padding: 20px;
