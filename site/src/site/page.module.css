@@ -610,13 +610,13 @@
 }
 
 .treeHeadBad {
-  background: var(--site-err-bg);
-  color: var(--site-err-fg);
+  background: var(--site-code-head);
+  color: var(--site-ink-3);
 }
 
 .treeHeadGood {
-  background: var(--site-ok-bg);
-  color: var(--site-ok-fg);
+  background: var(--site-code-head);
+  color: var(--site-ink);
 }
 
 .treeBody {
@@ -640,12 +640,10 @@
   white-space: pre;
 }
 
-.treeLineBad {
-  background: var(--site-err-bg);
-}
-
+.treeLineBad,
 .treeLineGood {
-  background: var(--site-ok-bg);
+  background: var(--site-focus-line-bg);
+  box-shadow: inset 3px 0 0 var(--site-focus-line-bar);
 }
 
 .treePath {
@@ -686,16 +684,16 @@
 }
 
 .treeLineBad .treeNote {
-  color: var(--site-err-fg);
+  color: var(--site-ink-2);
 }
 
 .treeLineGood .treeNote {
-  color: var(--site-ok-fg);
+  color: var(--site-accent);
 }
 
 .treeLineGood .treeDir,
 .treeLineGood .treeIconFolder {
-  color: var(--site-ok-fg);
+  color: var(--site-accent);
 }
 
 .treeFootBad,
@@ -707,13 +705,13 @@
 }
 
 .treeFootBad {
-  background: var(--site-err-bg);
-  color: var(--site-err-fg);
+  background: var(--site-surface-2);
+  color: var(--site-ink-2);
 }
 
 .treeFootGood {
-  background: var(--site-ok-bg);
-  color: var(--site-ok-fg);
+  background: var(--site-accent-soft);
+  color: var(--site-ink);
 }
 
 /* Askama pitfalls 2x2 grid */
