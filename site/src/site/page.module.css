@@ -1610,46 +1610,6 @@
   color: var(--term-prompt);
 }
 
-.roadmapGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.roadmapCard {
-  padding: 18px 20px;
-  background: var(--site-surface);
-  border: 1px solid var(--site-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--site-shadow-sm);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.roadmapStep {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  color: var(--site-accent);
-}
-
-.roadmapTitle {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  color: var(--site-ink);
-}
-
-.roadmapBody {
-  margin: 0;
-  font-size: 0.88rem;
-  line-height: 1.55;
-  color: var(--site-ink-2);
-}
-
 .footer {
   border-top: 1px solid var(--site-border);
   background: var(--site-surface);
@@ -1680,8 +1640,7 @@
   .featureGrid,
   .cookbookGrid,
   .compareCodeGrid,
-  .deployGrid,
-  .roadmapGrid {
+  .deployGrid {
     grid-template-columns: 1fr;
   }
 

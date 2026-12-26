@@ -251,6 +251,21 @@ mod tests {
             assert!(html.contains(needle), "missing source needle {needle}");
         }
         assert!(!html.contains("--icon-html"), "leftover --icon-html token");
+        assert!(
+            !html.contains("Roadmap to publishing"),
+            "leftover Roadmap section"
+        );
+        assert!(
+            !html.contains("Deploy &amp; Roadmap"),
+            "leftover Deploy & Roadmap eyebrow"
+        );
+        let deploy_pos = html.find("id=\"deploy\"").expect("missing deploy");
+        let compare_pos = html.find("id=\"compare\"").expect("missing compare");
+        let faq_pos = html.find("id=\"faq\"").expect("missing faq");
+        assert!(
+            deploy_pos < compare_pos && compare_pos < faq_pos,
+            "expected deploy < compare < faq order"
+        );
     }
 
     #[test]

@@ -306,8 +306,8 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                             <a href="#spa-vs-ssr">"SPA vs SSR"</a>
                             <a href="#askama">"Askama"</a>
                             <a href="#governance">"Governance"</a>
-                            <a href="#compare">"Compare"</a>
                             <a href="#deploy">"Deploy"</a>
+                            <a href="#compare">"Compare"</a>
                             <a href="#faq">"FAQ"</a>
                             (SiteThemeToggle)
                         </nav>
@@ -855,9 +855,70 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                         </p>
                     </section>
 
+                    <section id="deploy" class=(s::SECTION)>
+                        <div class=(s::SECTION_HEAD)>
+                            <span class=(s::EYEBROW)>"09 · Deploy"</span>
+                            <h2 class=(s::H2)>"One Rust binary: live server or 0 ms static export"</h2>
+                            <p class=(s::SECTION_LEAD)>
+                                "This very site runs identically as an Axum server on a VPS or as a static folder on Cloudflare Pages—no Astro, no Node, no separate build tool."
+                            </p>
+                        </div>
+                        <div class=(s::DEPLOY_GRID)>
+                            <div class=(s::DEPLOY_TERM)>
+                                <div class=(s::DEPLOY_TERM_BAR)>
+                                    <span>"Live dev server with CSS hot-swap"</span>
+                                    (CopyButton {
+                                        text: "chamfer-site serve --dev --bind 0.0.0.0:8796".into(),
+                                        label: "Copy".into(),
+                                        copied_label: "Copied".into(),
+                                        button_class: Some(s::TERM_COPY_BTN.into()),
+                                    })
+                                </div>
+                                <pre class=(s::DEPLOY_TERM_PRE)>
+                                    <span class=(s::BENTO_PROMPT)>"$ "</span>"chamfer-site serve --dev --bind 0.0.0.0:8796\n"
+                                    <span class=(s::BENTO_MUTED)>"chamfer-site listening on http://0.0.0.0:8796 (live CSS hot-swap enabled)"</span>
+                                </pre>
+                            </div>
+                            <div class=(s::DEPLOY_TERM)>
+                                <div class=(s::DEPLOY_TERM_BAR)>
+                                    <span>"Static export (Cloudflare Pages)"</span>
+                                    (CopyButton {
+                                        text: "chamfer-site export dist".into(),
+                                        label: "Copy".into(),
+                                        copied_label: "Copied".into(),
+                                        button_class: Some(s::TERM_COPY_BTN.into()),
+                                    })
+                                </div>
+                                <pre class=(s::DEPLOY_TERM_PRE)>
+                                    <span class=(s::BENTO_PROMPT)>"$ "</span>"chamfer-site export dist\n"
+                                    <span class=(s::BENTO_MUTED)>"Exported static site to dist in 0.9 s\n  index.html, tokens.css, chamfer.<hash>.css/js, fonts/"</span>
+                                </pre>
+                            </div>
+                        </div>
+
+                        <div class=(s::HOOK_CALLOUT)>
+                            <span class=(s::HOOK_BADGE)>"ZERO NODE_MODULES"</span>
+                            <div class=(s::HOOK_COPY)>
+                                <strong>"Zero node_modules in your repo, CI, or Docker image."</strong>
+                                <p>"Compare a single-binary Rust Dockerfile against shipping Node, npm, and a separate frontend build stage just to render scoped CSS."</p>
+                            </div>
+                        </div>
+
+                        <div class=(s::DEPLOY_GRID)>
+                            <div class=(s::CODE_CARD)>
+                                <div class=(s::CODE_CARD_HEAD_GOOD)>"Dockerfile · Chamfer (1 runtime, 1 lockfile)"</div>
+                                <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(docker_rust_html.as_str()))</code></pre>
+                            </div>
+                            <div class=(s::CODE_CARD)>
+                                <div class=(s::CODE_CARD_HEAD_BAD)>"Dockerfile · Rust API + Node/Vite frontend"</div>
+                                <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(docker_node_html.as_str()))</code></pre>
+                            </div>
+                        </div>
+                    </section>
+
                     <section id="compare" class=(s::SECTION)>
                         <div class=(s::SECTION_HEAD)>
-                            <span class=(s::EYEBROW)>"09 · Honest Comparisons"</span>
+                            <span class=(s::EYEBROW)>"10 · Honest Comparisons"</span>
                             <h2 class=(s::H2)>"Honest comparisons"</h2>
                             <p class=(s::SECTION_LEAD)>
                                 "No single UI architecture wins every project. Here is where each alternative genuinely shines—and note that Chamfer itself is hypermedia-agnostic: it pairs cleanly with plain HTML (this site uses zero HTMX), HTMX + Idiomorph, or Datastar."
@@ -1131,90 +1192,6 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                 <li>"Teams already standardized on an existing React/Vue design system with dozens of bespoke JS widgets."</li>
                                 <li>"Continuous server-pushed collaborative apps where your team already runs Elixir/BEAM (Phoenix LiveView is purpose-built for that)."</li>
                             </ul>
-                        </div>
-                    </section>
-
-                    <section id="deploy" class=(s::SECTION)>
-                        <div class=(s::SECTION_HEAD)>
-                            <span class=(s::EYEBROW)>"10 · Deploy & Roadmap"</span>
-                            <h2 class=(s::H2)>"One Rust binary: live server or 0 ms static export"</h2>
-                            <p class=(s::SECTION_LEAD)>
-                                "This very site runs identically as an Axum server on a VPS or as a static folder on Cloudflare Pages—no Astro, no Node, no separate build tool."
-                            </p>
-                        </div>
-                        <div class=(s::DEPLOY_GRID)>
-                            <div class=(s::DEPLOY_TERM)>
-                                <div class=(s::DEPLOY_TERM_BAR)>
-                                    <span>"Live dev server with CSS hot-swap"</span>
-                                    (CopyButton {
-                                        text: "chamfer-site serve --dev --bind 0.0.0.0:8796".into(),
-                                        label: "Copy".into(),
-                                        copied_label: "Copied".into(),
-                                        button_class: Some(s::TERM_COPY_BTN.into()),
-                                    })
-                                </div>
-                                <pre class=(s::DEPLOY_TERM_PRE)>
-                                    <span class=(s::BENTO_PROMPT)>"$ "</span>"chamfer-site serve --dev --bind 0.0.0.0:8796\n"
-                                    <span class=(s::BENTO_MUTED)>"chamfer-site listening on http://0.0.0.0:8796 (live CSS hot-swap enabled)"</span>
-                                </pre>
-                            </div>
-                            <div class=(s::DEPLOY_TERM)>
-                                <div class=(s::DEPLOY_TERM_BAR)>
-                                    <span>"Static export (Cloudflare Pages)"</span>
-                                    (CopyButton {
-                                        text: "chamfer-site export dist".into(),
-                                        label: "Copy".into(),
-                                        copied_label: "Copied".into(),
-                                        button_class: Some(s::TERM_COPY_BTN.into()),
-                                    })
-                                </div>
-                                <pre class=(s::DEPLOY_TERM_PRE)>
-                                    <span class=(s::BENTO_PROMPT)>"$ "</span>"chamfer-site export dist\n"
-                                    <span class=(s::BENTO_MUTED)>"Exported static site to dist in 0.9 s\n  index.html, tokens.css, chamfer.<hash>.css/js, fonts/"</span>
-                                </pre>
-                            </div>
-                        </div>
-
-                        <div class=(s::HOOK_CALLOUT)>
-                            <span class=(s::HOOK_BADGE)>"ZERO NODE_MODULES"</span>
-                            <div class=(s::HOOK_COPY)>
-                                <strong>"Zero node_modules in your repo, CI, or Docker image."</strong>
-                                <p>"Compare a single-binary Rust Dockerfile against shipping Node, npm, and a separate frontend build stage just to render scoped CSS."</p>
-                            </div>
-                        </div>
-
-                        <div class=(s::DEPLOY_GRID)>
-                            <div class=(s::CODE_CARD)>
-                                <div class=(s::CODE_CARD_HEAD_GOOD)>"Dockerfile · Chamfer (1 runtime, 1 lockfile)"</div>
-                                <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(docker_rust_html.as_str()))</code></pre>
-                            </div>
-                            <div class=(s::CODE_CARD)>
-                                <div class=(s::CODE_CARD_HEAD_BAD)>"Dockerfile · Rust API + Node/Vite frontend"</div>
-                                <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(docker_node_html.as_str()))</code></pre>
-                            </div>
-                        </div>
-                    </section>
-
-                    <section class=(s::SECTION)>
-                        <div class=(s::SECTION_HEAD)>
-                            <h2 class=(s::H2)>"Roadmap to publishing"</h2>
-                        </div>
-                        <div class=(s::ROADMAP_GRID)>
-                            <article class=(s::ROADMAP_CARD)>
-                                <span class=(s::ROADMAP_STEP)>"STEP 01"</span>
-                                <h3 class=(s::ROADMAP_TITLE)>"Battle-test in production"</h3>
-                                <p class=(s::ROADMAP_BODY)>"Migrate all remaining server templates to surface the real 20–25 primitives every Rust web app needs."</p>
-                            </article>
-                            <article class=(s::ROADMAP_CARD)>
-                                <span class=(s::ROADMAP_STEP)>"STEP 02"</span>
-                                <h3 class=(s::ROADMAP_TITLE)>"Publish chamfer on crates.io"</h3>
-                                <p class=(s::ROADMAP_BODY)>"Release the standalone Lightning CSS + Light-DOM JS governance compiler crate with zero Node dependencies."</p>
-                            </article>
-                            <article class=(s::ROADMAP_CARD)>
-                                <span class=(s::ROADMAP_STEP)>"STEP 03"</span>
-                                <h3 class=(s::ROADMAP_TITLE)>"Ship the headless registry"</h3>
-                                <p class=(s::ROADMAP_BODY)>"Publish copy-paste unstyled .rs + .client.js primitives alongside starter token skins such as Soft Rim · Nordic Mist."</p>
-                            </article>
                         </div>
                     </section>
 
