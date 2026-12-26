@@ -866,6 +866,14 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
 
                         (StackQuadrantDiagram)
 
+                        <div class=(s::COMPARE_SUBHEAD)>
+                            <span class=(s::EYEBROW)>"STACK-BY-STACK MATRIX"</span>
+                            <h3 class=(s::COMPARE_SUBTITLE)>"Where each alternative shines, and where Chamfer wins"</h3>
+                            <p class=(s::BODY_SM)>
+                                "Side-by-side breakdown across Rust templates, Go, Elixir/BEAM, utility CSS, modern JS meta-frameworks, Rust WASM, and companion hypermedia."
+                            </p>
+                        </div>
+
                         <div tabindex="0" role="region" aria-labelledby="compare-table-caption" class=(s::COMPARE_WRAP)>
                             <table class=(s::COMPARE_TABLE)>
                                 <caption id="compare-table-caption" class=(s::SR_ONLY)>
@@ -937,9 +945,9 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                         </td>
                                         <td class=(s::COMPARE_WIN_CELL)>
                                             <ul class=(s::BULLETS)>
-                                                <li><strong>"Stateless HTTP & full CDN/edge caching:"</strong>" LiveView keeps "<a href="#src-12" class=(s::CITE_PHRASE)>"socket.assigns in a per-tab BEAM process"</a>" and cannot edge-cache dynamic views. Chamfer serves stateless HTTP (or 0 ms static exports) that cache cleanly on Cloudflare/Nginx with zero per-tab server RAM."</li>
-                                                <li><strong>"Resilient on flaky mobile networks:"</strong>" LiveView interactions round-trip over the WebSocket unless manually scripted; dropped connections freeze and remount state. Chamfer's Light-DOM Custom Elements (tabs, dialogs, toggles) respond locally in 0 ms even offline."</li>
-                                                <li><strong>"Zero sticky sessions & compile-time CSS governance:"</strong>" Rolling deploys cause zero WebSocket reconnect storms, and Cargo enforces static Rust types plus CSS Modules/token AST checks (Phoenix defaults to untyped Tailwind/global CSS)."</li>
+                                                <li><strong>"Stateless HTTP, single render & full CDN caching:"</strong>" LiveView runs "<a href="#src-12" class=(s::CITE_PHRASE)>"mount/3 twice (dead HTTP + WebSocket)"</a>", holds socket.assigns in a per-tab BEAM process, and cannot edge-cache dynamic views. Chamfer renders once over stateless HTTP (or 0 ms static export) with zero per-tab RAM."</li>
+                                                <li><strong>"Resilient on flaky mobile networks & rolling deploys:"</strong>" Non-scripted clicks round-trip over the WebSocket; dropped connections or deploys trigger reconnect storms and can wipe transient state without explicit "<a href="#src-16" class=(s::CITE_PHRASE)>"recovery handling"</a>". Chamfer's Light-DOM Custom Elements respond locally in 0 ms even offline."</li>
+                                                <li><strong>"Clean JS interop & compile-time CSS governance:"</strong>" No fighting DOM patches with "<a href="#src-16" class=(s::CITE_PHRASE)>"phx-hook and phx-update=\"ignore\""</a>" escape hatches—plus Rust's static type system and Cargo CSS Modules/token AST checks (Phoenix defaults to untyped Tailwind/global CSS)."</li>
                                             </ul>
                                         </td>
                                     </tr>
@@ -1230,7 +1238,7 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                     <span class=(s::FAQ_CHEVRON) aria-hidden="true">"+"</span>
                                 </summary>
                                 <p class=(s::FAQ_BODY)>
-                                    "Phoenix LiveView keeps UI state on the server inside a persistent BEAM process per browser tab ("<code>"socket.assigns"</code>", with "<code>"streams"</code>" to cap list memory) and pushes DOM diffs over a WebSocket, using "<a href="#src-12" class=(s::CITE_PHRASE)>"Phoenix.LiveView.JS commands"</a>" to avoid round-trips for local transitions. That makes LiveView awesome for live collaborative dashboards and presence, at the cost of per-tab server RAM, non-CDN-cacheable dynamic pages, sticky deploys, and disconnects on flaky mobile networks. Chamfer takes the stateless HTTP + Light-DOM Custom Element path: plain cacheable HTML (or 0 ms static export), instant offline-capable local UI controls, Rust's static type system, and compile-time CSS Modules + token governance inside Cargo."
+                                    "Phoenix LiveView keeps UI state inside a persistent BEAM process per browser tab ("<code>"socket.assigns"</code>", with "<code>"streams"</code>" to cap list memory) and pushes DOM diffs over a WebSocket, running "<a href="#src-12" class=(s::CITE_PHRASE)>"mount/3 twice (dead HTTP + WebSocket)"</a>" unless guarded with "<code>"connected?(socket)"</code>". It uses "<a href="#src-12" class=(s::CITE_PHRASE)>"Phoenix.LiveView.JS commands"</a>" to avoid round-trips for simple transitions, and shines for live collaborative dashboards and presence. The production trade-offs are real: per-tab server RAM, non-CDN-cacheable dynamic pages, thundering-herd reconnects and transient state loss during deploys or mobile drops (requiring explicit "<a href="#src-16" class=(s::CITE_PHRASE)>"recovery handling"</a>"), and fighting DOM patches with "<code>"phx-hook"</code>" / "<code>"phx-update=\"ignore\""</code>" escape hatches when integrating third-party JS widgets. Chamfer takes the stateless HTTP + Light-DOM Custom Element path: single render, cacheable HTML (or 0 ms static export), offline-capable local controls, Rust's static type system, and compile-time CSS Modules + token governance inside Cargo."
                                 </p>
                             </details>
 
@@ -1388,16 +1396,18 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                             <li id="src-12" class=(s::SOURCE_ITEM)>
                                 <span class=(s::SOURCE_NUM)>"[12]"</span>
                                 <div class=(s::SOURCE_BODY)>
-                                    <a href="https://hexdocs.pm/phoenix_live_view/Phoenix.LiveView.html" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Phoenix.LiveView Docs"</a>
+                                    <a href="https://hexdocs.pm/phoenix_live_view/Phoenix.LiveView.html#module-life-cycle" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Phoenix.LiveView Lifecycle Docs"</a>
                                     " & "
                                     <a href="https://hexdocs.pm/phoenix_live_view/Phoenix.LiveView.JS.html" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Phoenix.LiveView.JS Docs"</a>
-                                    ": Documents stateful server-side "
+                                    ": Documents the two-phase "
+                                    <code>"mount/3"</code>
+                                    " lifecycle (dead HTTP render + WebSocket connect), stateful "
                                     <code>"socket.assigns"</code>
-                                    " over persistent WebSockets, "
+                                    ", "
                                     <code>"streams"</code>
                                     " for bounding server memory on large collections, and declarative "
                                     <code>"JS"</code>
-                                    " commands for local client transitions without a server round-trip."
+                                    " commands for local client transitions."
                                 </div>
                             </li>
                             <li id="src-13" class=(s::SOURCE_ITEM)>
@@ -1427,6 +1437,19 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                     ": Explains Qwik's serialization of component boundaries and "
                                     <code>"$"</code>
                                     " QRL event handlers into HTML to resume execution lazily without traditional hydration, along with its serializability requirements."
+                                </div>
+                            </li>
+                            <li id="src-16" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[16]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://hexdocs.pm/phoenix_live_view/js-interop.html" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Phoenix LiveView JS Interop Docs"</a>
+                                    " & "
+                                    <a href="https://hexdocs.pm/phoenix_live_view/form-bindings.html#recovery-following-crashes-or-disconnects" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"LiveView Form Recovery Docs"</a>
+                                    ": Documents "
+                                    <code>"phx-hook"</code>
+                                    ", "
+                                    <code>"phx-update=\"ignore\""</code>
+                                    " DOM-patching caveats, and the explicit recovery machinery required when stateful WebSocket connections crash or disconnect."
                                 </div>
                             </li>
                         </ol>

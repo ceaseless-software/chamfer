@@ -1291,6 +1291,25 @@
   border: 0;
 }
 
+.compareSubhead {
+  margin-top: 20px;
+  padding-top: 28px;
+  border-top: 1px solid var(--site-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 74ch;
+}
+
+.compareSubtitle {
+  margin: 0;
+  font-size: 1.24rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--site-ink);
+}
+
 .compareWrap {
   overflow-x: auto;
   max-inline-size: 100%;
