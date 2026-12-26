@@ -102,6 +102,8 @@ mod tests {
         assert!(!lower.contains("forumshelf"));
         assert!(!lower.contains("daylatch"));
 
+        assert!(html.contains("M5 2H19L22 5V7H2V5Z"));
+        assert!(html.contains("type=\"image/svg+xml\""));
         for id in [
             "id=\"mission\"",
             "id=\"why\"",
@@ -303,6 +305,8 @@ mod tests {
         assert!(overview.contains("shadcn/ui"));
         assert!(overview.contains("id=\"overview\""));
         assert!(overview.contains("aria-current=\"page\""));
+        assert!(overview.contains("M5 2H19L22 5V7H2V5Z"));
+        assert!(overview.contains("type=\"image/svg+xml\""));
         for slug in primitives_slugs() {
             assert!(
                 overview.contains(&format!("/primitives/{slug}")),
@@ -374,6 +378,8 @@ mod tests {
     fn guides_routes_render_chamfer_authoring_and_testing() {
         let html = render_guides("/assets");
         assert!(html.contains("cargo add chamfer"));
+        assert!(html.contains("M5 2H19L22 5V7H2V5Z"));
+        assert!(html.contains("type=\"image/svg+xml\""));
         assert!(!html.contains("cargo add chamfer chamfer-ui"));
         assert!(html.contains("id=\"authoring\""));
         assert!(html.contains("aria-current=\"page\""));

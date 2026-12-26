@@ -67,6 +67,22 @@
   cursor: pointer;
 }
 
+.brandLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--site-ink);
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--site-accent);
+  }
+}
+
 .backLink {
   font-family: var(--font-mono);
   font-size: 0.8rem;
@@ -1566,6 +1582,7 @@
     flex-shrink: 0;
   }
 
+  .topLeft .brandLink,
   .topLeft .backLink,
   .topBarInner .rowFlex .backLink,
   .topTitle,

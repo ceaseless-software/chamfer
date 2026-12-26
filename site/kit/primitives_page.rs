@@ -5,6 +5,7 @@ use crate::{
         DEFAULT_GUIDE_SLUG, DEFAULT_SLUG, DOCS, GUIDE_SLUGS,
     },
     kit_styles::primitives_page as p,
+    site::brand::{CHAMFER_FAVICON_HREF, CHAMFER_LOGO_SVG},
     KIT_CSS_HASH,
 };
 use chamfer_ui::{
@@ -995,6 +996,7 @@ pub fn render_guide_route(slug: &str, asset_prefix: &str, js_hash: &str) -> Opti
                     <meta name="color-scheme" content="light dark" />
                     <script src=(theme_init_href) blocking="render"></script>
                     <title>(page_title)</title>
+                    <link rel="icon" type="image/svg+xml" href=(CHAMFER_FAVICON_HREF) />
                     <link rel="stylesheet" href=(tokens_href) />
                     <link rel="stylesheet" href=(css_href) />
                     <script src=(js_href) defer></script>
@@ -1012,7 +1014,10 @@ pub fn render_guide_route(slug: &str, asset_prefix: &str, js_hash: &str) -> Opti
                                     (Raw::dangerously_create(MENU_ICON))
                                     <span>"Guides"</span>
                                 </button>
-                                <a href="/" class=(p::BACK_LINK)>"← Chamfer"</a>
+                                <a href="/" class=(p::BRAND_LINK)>
+                                    (Raw::dangerously_create(CHAMFER_LOGO_SVG))
+                                    <span>"Chamfer"</span>
+                                </a>
                                 <span class=(p::KEY_HINT)>"/"</span>
                                 <span class=(p::TOP_TITLE)>"guides"</span>
                                 <span class=(p::TAG_BADGE)>"chamfer"</span>
@@ -1195,6 +1200,7 @@ fn render_primitives_shell(slug: &str, asset_prefix: &str, js_hash: &str) -> Str
                     <meta name="color-scheme" content="light dark" />
                     <script src=(theme_init_href) blocking="render"></script>
                     <title>(page_title)</title>
+                    <link rel="icon" type="image/svg+xml" href=(CHAMFER_FAVICON_HREF) />
                     <link rel="stylesheet" href=(tokens_href) />
                     <link rel="stylesheet" href=(css_href) />
                     <script src=(js_href) defer></script>
@@ -1212,7 +1218,10 @@ fn render_primitives_shell(slug: &str, asset_prefix: &str, js_hash: &str) -> Str
                                     (Raw::dangerously_create(MENU_ICON))
                                     <span>"Components"</span>
                                 </button>
-                                <a href="/" class=(p::BACK_LINK)>"← Chamfer"</a>
+                                <a href="/" class=(p::BRAND_LINK)>
+                                    (Raw::dangerously_create(CHAMFER_LOGO_SVG))
+                                    <span>"Chamfer"</span>
+                                </a>
                                 <span class=(p::KEY_HINT)>"/"</span>
                                 <span class=(p::TOP_TITLE)>"chamfer-ui"</span>
                                 <span class=(p::TAG_BADGE)>"33 primitives"</span>

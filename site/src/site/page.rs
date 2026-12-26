@@ -7,6 +7,7 @@ use crate::{
         tabs::{TabItem, Tabs},
     },
     site::{
+        brand::{CHAMFER_FAVICON_HREF, CHAMFER_LOGO_SVG},
         code_block::{highlight_code, HighlightTone},
         demo_skins::SkinPlayground,
         diagrams::{
@@ -288,7 +289,7 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                 <script src=(theme_init_href) blocking="render"></script>
                 <title>"Chamfer — Zero-Node UI components for Rust servers"</title>
                 <meta name="description" content="Organize Rust server UI around components instead of global file silos: Lightning CSS Modules, Light-DOM Custom Elements, and headless primitives." />
-                <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2313161b'/%3E%3Crect x='4' y='4' width='8' height='8' rx='1' fill='none' stroke='%23f8f8f6' stroke-width='1.5'/%3E%3C/svg%3E" />
+                <link rel="icon" type="image/svg+xml" href=(CHAMFER_FAVICON_HREF) />
                 <link rel="stylesheet" href=(tokens_href) />
                 <link rel="stylesheet" href=(css_href) />
                 <script src=(js_href) defer></script>
@@ -297,7 +298,10 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                 <header class=(s::NAV_BAR)>
                     <div class=(s::NAV_INNER)>
                         <div class=(s::WORDMARK_WRAP)>
-                            <a href="#top" class=(s::WORDMARK)>"Chamfer"</a>
+                            <a href="#top" class=(s::WORDMARK)>
+                                (Raw::dangerously_create(CHAMFER_LOGO_SVG))
+                                <span>"Chamfer"</span>
+                            </a>
                             <span class=(s::VERSION_BADGE)>"v0.1 · Rust"</span>
                         </div>
                         <nav class=(s::NAV_LINKS) aria-label="Primary">
