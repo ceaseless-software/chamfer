@@ -6,6 +6,10 @@ pub(crate) mod styles {
     include!(concat!(env!("OUT_DIR"), "/styles.rs"));
 }
 
+pub mod tokens {
+    include!(concat!(env!("OUT_DIR"), "/tokens.rs"));
+}
+
 pub const TOKENS_CSS: &str = include_str!("../static/tokens.css");
 pub const SITE_CSS: &str = include_str!(concat!(env!("OUT_DIR"), "/site.bundle.css"));
 pub const SITE_CSS_HASH: &str = include_str!(concat!(env!("OUT_DIR"), "/site.bundle.hash"));
@@ -40,7 +44,7 @@ mod tests {
 
         for id in [
             "id=\"why\"",
-            "id=\"apps-vs-sites\"",
+            "id=\"spa-vs-ssr\"",
             "id=\"askama\"",
             "id=\"playground\"",
             "id=\"capabilities\"",
@@ -48,12 +52,15 @@ mod tests {
             "id=\"benchmarks\"",
             "id=\"compare\"",
             "id=\"deploy\"",
+            "id=\"sources\"",
         ] {
             assert!(html.contains(id), "missing section {id}");
         }
 
+        assert_eq!(tokens::SITE_ACCENT, "--site-accent");
+
         for phrase in [
-            "Apps vs content sites",
+            "SPA vs SSR vs content sites",
             "PARSE + HYDRATE",
             "FINAL HTML + 16 KB",
             "If you use Askama today",
@@ -62,16 +69,22 @@ mod tests {
             "SSR or SEO",
             "role=\"img\"",
             "silos-vs-components-title",
+            "silos-vs-components-mobile-title",
             "ssr-sequence-title",
+            "ssr-sequence-mobile-title",
             "build-pipeline-title",
+            "build-pipeline-mobile-title",
             "stack-quadrant-title",
+            "stack-quadrant-mobile-title",
             "EXPLORER · TRADITIONAL RUST TEMPLATES",
             "EXPLORER · CSS-KIT COMPONENT WORKSPACE",
             "zero package.json / node_modules",
-            "Zero-recompile CSS edits",
-            "Orphan &amp; duplicate-stem guards",
+            "Browser targets &amp; modern CSS",
+            "KB budgets &amp; typed tokens.rs",
             "Built for AI coding agents",
             "<ck-copy",
+            "Further Reading · Practitioner Evidence",
+            "Askama Issue #826",
         ] {
             assert!(html.contains(phrase), "missing thesis phrase {phrase}");
         }

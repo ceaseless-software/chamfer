@@ -251,7 +251,8 @@
   gap: 10px;
 }
 
-.diagramScroll {
+.diagramDesktop {
+  display: block;
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -262,10 +263,26 @@
   box-shadow: var(--site-shadow-sm);
 }
 
-.diagramScroll svg {
+.diagramDesktop svg {
   display: block;
   width: 100%;
   min-width: 960px;
+  height: auto;
+}
+
+.diagramMobile {
+  display: none;
+  width: 100%;
+  border: 1px solid var(--site-border);
+  border-radius: var(--radius-md);
+  background: var(--site-bg);
+  box-shadow: var(--site-shadow-sm);
+  overflow: hidden;
+}
+
+.diagramMobile svg {
+  display: block;
+  width: 100%;
   height: auto;
 }
 
@@ -276,14 +293,148 @@
   max-width: 78ch;
 }
 
+@media (max-width: 768px) {
+  .diagramDesktop {
+    display: none;
+  }
+
+  .diagramMobile {
+    display: block;
+  }
+}
+
 @media print {
-  .diagramScroll {
+  .diagramDesktop {
+    display: block;
     overflow-x: visible;
   }
 
-  .diagramScroll svg {
+  .diagramMobile {
+    display: none;
+  }
+
+  .diagramDesktop svg {
     min-width: 0;
   }
+}
+
+/* 3-way SPA vs SSR vs Server-First cards */
+.archGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.archCard,
+.archCardWin {
+  padding: 18px 20px;
+  background: var(--site-surface);
+  border: 1px solid var(--site-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--site-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.archCardWin {
+  border-color: var(--site-ok-ring);
+  background: var(--site-ok-bg);
+}
+
+.archTag,
+.archTagWin {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--site-ink-3);
+}
+
+.archTagWin {
+  color: var(--site-ok-fg);
+}
+
+.archTitle {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--site-ink);
+}
+
+.archBody {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--site-ink-2);
+}
+
+.tradeoffNote {
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--site-border-strong);
+  background: var(--site-surface-2);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--site-ink-2);
+  max-width: 78ch;
+}
+
+.fnRef {
+  margin-left: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.72em;
+  vertical-align: super;
+  color: var(--site-accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.fnRef:hover {
+  text-decoration: underline;
+}
+
+.sourcesList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 78ch;
+}
+
+.sourceItem {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 8px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--site-ink-2);
+  scroll-margin-top: 84px;
+}
+
+.sourceNum {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--site-accent);
+}
+
+.sourceBody code {
+  font-size: 0.82rem;
+}
+
+.sourceLink {
+  font-weight: 600;
+  color: var(--site-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.sourceLink:hover {
+  color: var(--site-accent);
 }
 
 /* VS Code–style ASCII folder-tree comparison */
@@ -773,6 +924,7 @@
   }
 
   .hero,
+  .archGrid,
   .treeGrid,
   .pitfallGrid,
   .featureGrid,

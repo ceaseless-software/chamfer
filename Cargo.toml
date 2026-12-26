@@ -7,8 +7,9 @@ license = "MIT"
 
 [dependencies]
 axum = "0.8"
+css-kit = { path = "../neoforum/crates/css-kit" }
 hypertext = "0.12.1"
-tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "time"] }
 tower-http = { version = "0.6", features = ["compression-zstd", "compression-gzip"] }
 
 [build-dependencies]

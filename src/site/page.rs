@@ -169,6 +169,15 @@ css-kit error: bad.module.css: `composes:` is disallowed"#
                     .into(),
                 is_code: true,
             },
+            TabItem {
+                id: "budget".into(),
+                label: "Bundle budget".into(),
+                content: r#"/* Rejected at cargo build when max_css_bytes / max_js_bytes trips */
+css-kit error: CSS bundle size (71204 B) exceeds configured budget (65536 B)
+css-kit js error: Client JS bundle size (19412 B) exceeds configured budget (16384 B)"#
+                    .into(),
+                is_code: true,
+            },
         ],
         list_class: Some(s::CODE_TAB_LIST.into()),
         tab_class: Some(s::CODE_TAB.into()),
@@ -201,7 +210,7 @@ css-kit error: bad.module.css: `composes:` is disallowed"#
                         </div>
                         <nav class=(s::NAV_LINKS) aria-label="Primary">
                             <a href="#why">"Why"</a>
-                            <a href="#apps-vs-sites">"Apps vs Sites"</a>
+                            <a href="#spa-vs-ssr">"SPA vs SSR"</a>
                             <a href="#askama">"Askama"</a>
                             <a href="#playground">"Playground"</a>
                             <a href="#capabilities">"Features"</a>
@@ -401,13 +410,31 @@ css-kit error: bad.module.css: `composes:` is disallowed"#
                         </div>
                     </section>
 
-                    <section id="apps-vs-sites" class=(s::SECTION)>
+                    <section id="spa-vs-ssr" class=(s::SECTION)>
                         <div class=(s::SECTION_HEAD)>
-                            <span class=(s::EYEBROW)>"02 · Performance"</span>
-                            <h2 class=(s::H2)>"Apps vs content sites: why React, Vue, and Next.js are slower here"</h2>
+                            <span class=(s::EYEBROW)>"02 · SPA vs SSR"</span>
+                            <h2 class=(s::H2)>"SPA vs SSR vs content sites: why you don't always want React or Vue"</h2>
                             <p class=(s::SECTION_LEAD)>
-                                "Not every web project is a client-side app. Spreadsheets, design tools, and offline-first canvases genuinely need megabytes of client state and React or Vue. A forum, documentation site, or marketing portal does not: it is server-rendered text, links, and light interactivity where SSR, SEO, and raw load speed decide how fast it feels."
+                                "Not every web project needs a client-side application framework. Compare the three real options before defaulting to React or Vue:"
                             </p>
+                        </div>
+
+                        <div class=(s::ARCH_GRID)>
+                            <article class=(s::ARCH_CARD)>
+                                <span class=(s::ARCH_TAG)>"OPTION A · CLIENT SPA"</span>
+                                <h3 class=(s::ARCH_TITLE)>"React / Vue CSR"</h3>
+                                <p class=(s::ARCH_BODY)>"Great for thick client apps behind a login—editors, spreadsheets, canvases, offline tools—where SSR and SEO do not matter."</p>
+                            </article>
+                            <article class=(s::ARCH_CARD)>
+                                <span class=(s::ARCH_TAG)>"OPTION B · SSR-BOLTED SPA"</span>
+                                <h3 class=(s::ARCH_TITLE)>"Next.js / Nuxt"</h3>
+                                <p class=(s::ARCH_BODY)>"Adds a Node server, duplicate JSON serialization, 150–300 KB JS download, and a 2nd hydration pass on mobile CPUs just to get SEO on a content site."<a href="#src-1" class=(s::FN_REF)>"[1]"</a></p>
+                            </article>
+                            <article class=(s::ARCH_CARD_WIN)>
+                                <span class=(s::ARCH_TAG_WIN)>"OPTION C · SERVER-FIRST"</span>
+                                <h3 class=(s::ARCH_TITLE)>"css-kit + hypertext"</h3>
+                                <p class=(s::ARCH_BODY)>"Sends final HTML once with zero hydration—giving forums, docs, portals, and CRUD apps React/Vue-style components at native Rust speed."<a href="#src-2" class=(s::FN_REF)>"[2]"</a></p>
+                            </article>
                         </div>
 
                         (SsrSequenceDiagram)
@@ -491,6 +518,13 @@ customElements.define('ck-dialog', CkDialog);"#</code></pre>
                             <li><strong>"Zero specificity wars:"</strong>" css-kit hashes every class name (e.g. dialog_a1b2c3_dialog) and puts output inside @layer, so editing one component can never bleed into another."</li>
                             <li><strong>"No dead-code fear:"</strong>" Rust's #[deny(dead_code)] fails compilation the moment a CSS class in a module is no longer referenced in its paired .rs file."</li>
                         </ul>
+
+                        <div class=(s::TRADEOFF_NOTE)>
+                            <strong>"Honest trade-off:"</strong>
+                            " Inline Rust macros (hypertext / Maud) mean non-Rust web designers cannot edit standalone .html files in isolation"
+                            <a href="#src-3" class=(s::FN_REF)>"[3]"</a>
+                            ". For Rust-native and AI-assisted teams, trading separate template files for compile-time guarantees, typed structs, and zero LLVM template walls is usually a clear win."
+                        </div>
                     </section>
 
                     <section id="playground" class=(s::SECTION)>
@@ -516,28 +550,28 @@ customElements.define('ck-dialog', CkDialog);"#</code></pre>
                         <div class=(s::FEATURE_GRID)>
                             <article class=(s::FEATURE_CARD)>
                                 <span class=(s::FEATURE_NUM)>"01"</span>
-                                <h3 class=(s::FEATURE_TITLE)>"Zero-recompile CSS edits"</h3>
-                                <p class=(s::FEATURE_BODY)>"Changing a color, padding, or grid value leaves styles.rs untouched on disk when class names don't change, skipping downstream Rust recompiles (~399 ms)."</p>
+                                <h3 class=(s::FEATURE_TITLE)>"Browser targets & modern CSS"</h3>
+                                <p class=(s::FEATURE_BODY)>"Write native & nesting, OKLCH colors, and range media queries (width <= 720px). Lightning CSS lowers and vendor-prefixes for your configured Targets—zero PostCSS."<a href="#src-4" class=(s::FN_REF)>"[4]"</a></p>
                             </article>
                             <article class=(s::FEATURE_CARD)>
                                 <span class=(s::FEATURE_NUM)>"02"</span>
-                                <h3 class=(s::FEATURE_TITLE)>"Orphan & duplicate-stem guards"</h3>
-                                <p class=(s::FEATURE_BODY)>"Delete modal.rs and cargo build fails on leftover modal.module.css or modal.client.js. Duplicate module stems across directories fail before they collide."</p>
+                                <h3 class=(s::FEATURE_TITLE)>"KB budgets & typed tokens.rs"</h3>
+                                <p class=(s::FEATURE_BODY)>"Set max_css_bytes and max_js_bytes to fail cargo build on silent bloat, and emit typed Rust constants for every token defined in tokens.css."</p>
                             </article>
                             <article class=(s::FEATURE_CARD)>
                                 <span class=(s::FEATURE_NUM)>"03"</span>
-                                <h3 class=(s::FEATURE_TITLE)>"Built for AI coding agents"</h3>
-                                <p class=(s::FEATURE_BODY)>"Style drift disappears when Cargo rejects unknown tokens, raw hex, !important, dead CSS classes, and eval() in under 400 ms before code review."</p>
+                                <h3 class=(s::FEATURE_TITLE)>"Scoped @keyframes & orphan guards"</h3>
+                                <p class=(s::FEATURE_BODY)>"Two modules can both define @keyframes fadeIn without colliding. Deleting modal.rs fails the build on leftover .module.css or .client.js; duplicate stems are rejected."</p>
                             </article>
                             <article class=(s::FEATURE_CARD)>
                                 <span class=(s::FEATURE_NUM)>"04"</span>
-                                <h3 class=(s::FEATURE_TITLE)>"Minified @layer + immutable hashes"</h3>
-                                <p class=(s::FEATURE_BODY)>"Lightning CSS minifies every module, wraps output in a deterministic @layer, and stamps 12-char FNV-1a hashes for max-age=31536000, immutable caching."</p>
+                                <h3 class=(s::FEATURE_TITLE)>"Zero-recompile CSS & --dev hot-swap"</h3>
+                                <p class=(s::FEATURE_BODY)>"Value-only edits leave styles.rs untouched on disk (~399 ms cargo check). Pass --dev to serve to hot-swap CSS in place without recompiling Rust."</p>
                             </article>
                             <article class=(s::FEATURE_CARD)>
                                 <span class=(s::FEATURE_NUM)>"05"</span>
-                                <h3 class=(s::FEATURE_TITLE)>"HTMX + Idiomorph harmony"</h3>
-                                <p class=(s::FEATURE_BODY)>"Light-DOM Custom Elements auto-mount on every partial swap and clean up listeners via AbortController in disconnectedCallback()—zero htmx:afterSwap glue."</p>
+                                <h3 class=(s::FEATURE_TITLE)>"Built for AI coding agents"</h3>
+                                <p class=(s::FEATURE_BODY)>"Style drift disappears when Cargo rejects unknown tokens, raw hex, !important, dead CSS classes, and eval() in under 400 ms before code review."</p>
                             </article>
                             <article class=(s::FEATURE_CARD)>
                                 <span class=(s::FEATURE_NUM)>"06"</span>
@@ -552,7 +586,7 @@ customElements.define('ck-dialog', CkDialog);"#</code></pre>
                             <span class=(s::EYEBROW)>"06 · Compile Governance"</span>
                             <h2 class=(s::H2)>"Design rules enforced by Cargo, not willpower"</h2>
                             <p class=(s::SECTION_LEAD)>
-                                "Style guides drift the moment multiple people—or multiple AI coding agents—ship UI quickly. Moving eight core rules into the build-time AST compiler turns taste and CSP discipline into hard compile checks."
+                                "Style guides drift the moment multiple people—or multiple AI coding agents—ship UI quickly. Moving nine core rules into the build-time AST compiler turns taste, budgets, and CSP discipline into hard compile checks."
                             </p>
                         </div>
                         (BuildPipelineDiagram)
@@ -743,13 +777,13 @@ customElements.define('ck-dialog', CkDialog);"#</code></pre>
                         <div class=(s::DEPLOY_GRID)>
                             <div class=(s::CODE_CARD)>
                                 <div class=(s::CODE_CARD_HEAD_ROW)>
-                                    <span>"Live server (Axum)"</span>
+                                    <span>"Live dev server with CSS hot-swap"</span>
                                     (CopyButton {
-                                        text: "css-kit-site serve --bind 0.0.0.0:8796".into(),
+                                        text: "css-kit-site serve --dev --bind 0.0.0.0:8796".into(),
                                         button_class: Some(s::COPY_BTN.into()),
                                     })
                                 </div>
-                                <pre class=(s::CODE_PRE)><code>"css-kit-site serve --bind 0.0.0.0:8796"</code></pre>
+                                <pre class=(s::CODE_PRE)><code>"css-kit-site serve --dev --bind 0.0.0.0:8796"</code></pre>
                             </div>
                             <div class=(s::CODE_CARD)>
                                 <div class=(s::CODE_CARD_HEAD_ROW)>
@@ -785,6 +819,51 @@ customElements.define('ck-dialog', CkDialog);"#</code></pre>
                                 <p class=(s::ROADMAP_BODY)>"Publish copy-paste unstyled .rs + .client.js primitives alongside starter token skins such as Soft Rim · Nordic Mist."</p>
                             </article>
                         </div>
+                    </section>
+
+                    <section id="sources" class=(s::SECTION)>
+                        <div class=(s::SECTION_HEAD)>
+                            <span class=(s::EYEBROW)>"Further Reading · Practitioner Evidence"</span>
+                            <h2 class=(s::H2)>"Sources & references"</h2>
+                        </div>
+                        <ol class=(s::SOURCES_LIST)>
+                            <li id="src-1" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[1]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://infrequently.org/" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Alex Russell — The Performance Inequality Gap (infrequently.org, 2024–2026)"</a>
+                                    ": Documents the CPU gap between developer laptops and 75th-percentile mobile phones, main-thread blocking from JS hydration, and low soft-navigation counts on content sites."
+                                </div>
+                            </li>
+                            <li id="src-2" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[2]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://htmx.org/essays/" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"HTMX Essays & Real-World MPA Migrations (htmx.org)"</a>
+                                    ": Practitioner reports on replacing React/Next.js SPAs with server-rendered HTML fragments to remove duplicate JSON APIs, client caches, and state-sync bugs."
+                                </div>
+                            </li>
+                            <li id="src-3" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[3]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://github.com/rinja-rs/askama/issues/826" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Askama Issue #826 & Performance Docs"</a>
+                                    ": Tracks proc-macro compile times scaling with template count; official docs recommend "
+                                    <code>"askama_derive opt-level = 3"</code>
+                                    " and nightly "
+                                    <code>"-Z threads=16"</code>
+                                    ". Community threads also note the trade-off of inline Rust macros for non-Rust designers."
+                                </div>
+                            </li>
+                            <li id="src-4" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[4]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://lightningcss.dev/" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Lightning CSS (lightningcss.dev)"</a>
+                                    ": Rust-native CSS parser, bundler, minifier, and CSS Modules compiler supporting browser "
+                                    <code>"Targets"</code>
+                                    ", native nesting, OKLCH, range media queries, and scoped "
+                                    <code>"@keyframes"</code>
+                                    "."
+                                </div>
+                            </li>
+                        </ol>
                     </section>
                 </main>
 

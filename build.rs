@@ -12,7 +12,10 @@ fn main() {
         out_css_path: out_dir.join("site.bundle.css"),
         out_hash_path: out_dir.join("site.bundle.hash"),
         out_rs_path: out_dir.join("styles.rs"),
+        out_tokens_rs_path: Some(out_dir.join("tokens.rs")),
         layer_name: Some("kit_site".into()),
+        targets: css_kit::modern_targets(),
+        max_css_bytes: Some(64 * 1024),
         require_paired_rs: true,
         emit_cargo_directives: true,
     };
@@ -28,6 +31,7 @@ fn main() {
         src_dir,
         out_js_path: out_dir.join("site.bundle.js"),
         out_hash_path: out_dir.join("site.bundle.js.hash"),
+        max_js_bytes: Some(16 * 1024),
         require_paired_rs: true,
         emit_cargo_directives: true,
     };

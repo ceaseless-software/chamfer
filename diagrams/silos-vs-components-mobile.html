@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Global Silos vs Concern Components (Mobile)</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Mona Sans', system-ui, sans-serif; background: #f8f8f6; color: #13161b; padding: 1rem; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 360px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="diagram-container">
+    <svg viewBox="0 0 360 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="silos-vs-components-mobile-title silos-vs-components-mobile-desc">
+      <title id="silos-vs-components-mobile-title">Global Silos vs Concern Components</title>
+      <desc id="silos-vs-components-mobile-desc">Vertical mobile comparison showing global HTML, CSS, and JS files bleeding into one shared scope versus isolated component folders emitting scoped CSS and Custom Elements.</desc>
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#414954"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b8431e"/></marker>
+      </defs>
+
+      <rect width="100%" height="100%" fill="#f8f8f6"/>
+
+      <!-- Zone 1: Before -->
+      <rect x="12" y="12" width="336" height="240" rx="8" fill="rgba(19,22,27,0.02)" stroke="rgba(19,22,27,0.12)" stroke-width="0.8"/>
+      <rect x="24" y="16" width="164" height="12" rx="2" fill="#f8f8f6"/>
+      <text x="106" y="25" fill="#5b6472" font-size="8" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">BEFORE · GLOBAL SILOS</text>
+
+      <!-- Arrows Zone 1 -->
+      <line x1="180" y1="92" x2="180" y2="180" stroke="#414954" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+
+      <!-- 3 stacked global files -->
+      <rect x="28" y="40" width="96" height="52" rx="6" fill="#f8f8f6"/>
+      <rect x="28" y="40" width="96" height="52" rx="6" fill="#ffffff" stroke="#13161b" stroke-width="1"/>
+      <text x="76" y="64" fill="#13161b" font-size="11" font-weight="600" font-family="'Mona Sans', system-ui, sans-serif" text-anchor="middle">modal.html</text>
+      <text x="76" y="80" fill="#414954" font-size="8" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">templates/</text>
+
+      <rect x="132" y="40" width="96" height="52" rx="6" fill="#f8f8f6"/>
+      <rect x="132" y="40" width="96" height="52" rx="6" fill="#ffffff" stroke="#13161b" stroke-width="1"/>
+      <text x="180" y="64" fill="#13161b" font-size="11" font-weight="600" font-family="'Mona Sans', system-ui, sans-serif" text-anchor="middle">app.css</text>
+      <text x="180" y="80" fill="#414954" font-size="8" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">6k lines global</text>
+
+      <rect x="236" y="40" width="96" height="52" rx="6" fill="#f8f8f6"/>
+      <rect x="236" y="40" width="96" height="52" rx="6" fill="#ffffff" stroke="#13161b" stroke-width="1"/>
+      <text x="284" y="64" fill="#13161b" font-size="11" font-weight="600" font-family="'Mona Sans', system-ui, sans-serif" text-anchor="middle">app.js</text>
+      <text x="284" y="80" fill="#414954" font-size="8" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">global listeners</text>
+
+      <!-- Connectors from left/right files down to shared scope -->
+      <path d="M 76,92 V 136 Q 76,144 84,144 H 172 Q 180,144 180,152 V 180" fill="none" stroke="#414954" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+      <path d="M 284,92 V 136 Q 284,144 276,144 H 188 Q 180,144 180,152 V 180" fill="none" stroke="#414954" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+
+      <!-- Shared Global box -->
+      <rect x="64" y="180" width="232" height="56" rx="6" fill="#f8f8f6"/>
+      <rect x="64" y="180" width="232" height="56" rx="6" fill="rgba(19,22,27,0.04)" stroke="rgba(19,22,27,0.38)" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="180" y="204" fill="#13161b" font-size="12" font-weight="600" font-family="'Mona Sans', system-ui, sans-serif" text-anchor="middle">Shared Global Scope</text>
+      <text x="180" y="220" fill="#414954" font-size="9" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">cascade + JS bleed</text>
+
+      <!-- Zone 2: After -->
+      <rect x="12" y="272" width="336" height="232" rx="8" fill="rgba(19,22,27,0.02)" stroke="rgba(19,22,27,0.12)" stroke-width="0.8"/>
+      <rect x="24" y="276" width="196" height="12" rx="2" fill="#f8f8f6"/>
+      <text x="122" y="285" fill="#5b6472" font-size="8" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">AFTER · CONCERN COMPONENTS</text>
+
+      <!-- Arrows Zone 2 -->
+      <line x1="176" y1="348" x2="208" y2="348" stroke="#b8431e" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+      <line x1="176" y1="436" x2="208" y2="436" stroke="#414954" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+      <!-- Row 1: dialog/ (FOCAL) -->
+      <rect x="28" y="316" width="148" height="64" rx="6" fill="#f8f8f6"/>
+      <rect x="28" y="316" width="148" height="64" rx="6" fill="rgba(184,67,30,0.08)" stroke="#b8431e" stroke-width="1.2"/>
+      <text x="102" y="344" fill="#13161b" font-size="12" font-weight="600" font-family="'Mona Sans', system-ui, sans-serif" text-anchor="middle">dialog/</text>
+      <text x="102" y="362" fill="#414954" font-size="8" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">.rs · .css · .client.js</text>
+
+      <rect x="208" y="316" width="124" height="64" rx="6" fill="#f8f8f6"/>
+      <rect x="208" y="316" width="124" height="64" rx="6" fill="rgba(19,22,27,0.04)" stroke="#414954" stroke-width="1"/>
+      <text x="270" y="344" fill="#13161b" font-size="11" font-weight="600" font-family="'Mona Sans', system-ui, sans-serif" text-anchor="middle">dialog_&lt;hash&gt;</text>
+      <text x="270" y="362" fill="#414954" font-size="8" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">isolated CSS + CE</text>
+
+      <!-- Row 2: tabs/ -->
+      <rect x="28" y="404" width="148" height="64" rx="6" fill="#f8f8f6"/>
+      <rect x="28" y="404" width="148" height="64" rx="6" fill="#ffffff" stroke="#13161b" stroke-width="1"/>
+      <text x="102" y="432" fill="#13161b" font-size="12" font-weight="600" font-family="'Mona Sans', system-ui, sans-serif" text-anchor="middle">tabs/</text>
+      <text x="102" y="450" fill="#414954" font-size="8" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">.rs · .css · .client.js</text>
+
+      <rect x="208" y="404" width="124" height="64" rx="6" fill="#f8f8f6"/>
+      <rect x="208" y="404" width="124" height="64" rx="6" fill="rgba(19,22,27,0.04)" stroke="#414954" stroke-width="1"/>
+      <text x="270" y="432" fill="#13161b" font-size="11" font-weight="600" font-family="'Mona Sans', system-ui, sans-serif" text-anchor="middle">tabs_&lt;hash&gt;</text>
+      <text x="270" y="450" fill="#414954" font-size="8" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">isolated CSS + CE</text>
+
+      <!-- Legend -->
+      <line x1="12" y1="520" x2="348" y2="520" stroke="rgba(19,22,27,0.12)" stroke-width="0.8"/>
+      <rect x="16" y="532" width="12" height="10" rx="2" fill="rgba(184,67,30,0.08)" stroke="#b8431e" stroke-width="1"/>
+      <text x="34" y="540" fill="#414954" font-size="9" font-family="'Mona Sans', system-ui, sans-serif">Focal module</text>
+      <rect x="128" y="532" width="12" height="10" rx="2" fill="rgba(19,22,27,0.04)" stroke="#414954" stroke-width="1"/>
+      <text x="146" y="540" fill="#414954" font-size="9" font-family="'Mona Sans', system-ui, sans-serif">Scoped output</text>
+      <line x1="236" y1="537" x2="260" y2="537" stroke="#414954" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="266" y="540" fill="#414954" font-size="9" font-family="'Mona Sans', system-ui, sans-serif">Global bleed</text>
+    </svg>
+  </div>
+</body>
+</html>
