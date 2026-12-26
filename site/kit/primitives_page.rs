@@ -63,10 +63,10 @@ fn render_preview(slug: &'static str) -> String {
                 title: "Delete this item?".into(),
                 description: Some("Backdrop click is locked on AlertDialog so destructive actions stay intentional.".into()),
                 close_on_escape: true,
-                dialog_class: Some(p::DIALOG.into()),
-                title_class: Some(p::DIALOG_TITLE.into()),
-                description_class: Some(p::FIELD_HINT.into()),
-                body_class: Some(p::DIALOG_BODY.into()),
+                dialog_class: Some(p::ALERT_DIALOG.into()),
+                title_class: Some(p::ALERT_TITLE.into()),
+                description_class: Some(p::ALERT_DESC.into()),
+                body_class: Some(p::ALERT_BODY.into()),
                 children: rsx! {
                     <div class=(p::DIALOG_ACTIONS)>
                         <button type="button" class=(p::BTN) data-alert-cancel autofocus>"Cancel"</button>
@@ -204,7 +204,7 @@ fn render_preview(slug: &'static str) -> String {
                     },
                 ],
                 root_class: Some(p::FLOAT_ROOT.into()),
-                trigger_class: Some(p::BTN.into()),
+                trigger_class: Some(p::MENU_TRIGGER.into()),
                 menu_class: Some(p::MENU_LIST.into()),
                 item_class: Some(p::MENU_ITEM.into()),
                 separator_class: Some(p::MENU_SEP.into()),

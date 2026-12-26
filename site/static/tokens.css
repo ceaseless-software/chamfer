@@ -263,7 +263,7 @@
   --demo-radius-ctrl: 0px;
 }
 
-@layer base, chamfer_site;
+@layer base, chamfer_site, chamfer_kit;
 
 @layer base {
   *, *::before, *::after {

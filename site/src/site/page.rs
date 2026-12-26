@@ -870,7 +870,7 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                             <span class=(s::EYEBROW)>"STACK-BY-STACK MATRIX"</span>
                             <h3 class=(s::COMPARE_SUBTITLE)>"Where each alternative shines, and where Chamfer wins"</h3>
                             <p class=(s::BODY_SM)>
-                                "Side-by-side breakdown across Rust templates, Go, Elixir/BEAM, utility CSS, modern JS meta-frameworks, Rust WASM, and companion hypermedia."
+                                "Side-by-side breakdown across Rust templates, Go, Elixir/BEAM, Rails/Hotwire, PHP/Livewire, utility CSS, modern JS meta-frameworks, Rust WASM, and companion hypermedia."
                             </p>
                         </div>
 
@@ -947,7 +947,49 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                             <ul class=(s::BULLETS)>
                                                 <li><strong>"Stateless HTTP, single render & full CDN caching:"</strong>" LiveView runs "<a href="#src-12" class=(s::CITE_PHRASE)>"mount/3 twice (dead HTTP + WebSocket)"</a>", holds socket.assigns in a per-tab BEAM process, and cannot edge-cache dynamic views. Chamfer renders once over stateless HTTP (or 0 ms static export) with zero per-tab RAM."</li>
                                                 <li><strong>"Resilient on flaky mobile networks & rolling deploys:"</strong>" Non-scripted clicks round-trip over the WebSocket; dropped connections or deploys trigger reconnect storms and can wipe transient state without explicit "<a href="#src-16" class=(s::CITE_PHRASE)>"recovery handling"</a>". Chamfer's Light-DOM Custom Elements respond locally in 0 ms even offline."</li>
-                                                <li><strong>"Clean JS interop & compile-time CSS governance:"</strong>" No fighting DOM patches with "<a href="#src-16" class=(s::CITE_PHRASE)>"phx-hook and phx-update=\"ignore\""</a>" escape hatches—plus Rust's static type system and Cargo CSS Modules/token AST checks (Phoenix defaults to untyped Tailwind/global CSS)."</li>
+                                                <li><strong>"Clean JS interop & compile-time CSS governance:"</strong>" No fighting DOM patches with "<a href="#src-16" class=(s::CITE_PHRASE)>"phx-hook and phx-update=\"ignore\""</a>" escape hatches—practitioners report "<a href="#src-17" class=(s::CITE_PHRASE)>"brittle JS hooks, markup/JS state desync, and bolting on Alpine or LiveSvelte"</a>"—plus Rust's static type system and Cargo CSS Modules/token AST checks (Phoenix defaults to untyped Tailwind/global CSS)."</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <th scope="row" class=(s::COMPARE_STACK)>
+                                            <span class=(s::COMPARE_STACK_NAME)>"Hotwire / Turbo + Stimulus (Rails / Ruby)"</span>
+                                            <span class=(s::COMPARE_KIND)>"HTML-over-the-wire · Ruby"</span>
+                                        </th>
+                                        <td class=(s::COMPARE_RUNTIME)>"Ruby/Rails · Turbo Drive/Frames/Streams + Stimulus"</td>
+                                        <td>
+                                            <ul class=(s::BULLETS)>
+                                                <li>"Fast Rails productivity for server-rendered CRUD apps using Turbo Drive navigation, Frames, and Action Cable Streams without an SPA."</li>
+                                                <li>"Progressive enhancement over standard ERB templates and form submissions."</li>
+                                            </ul>
+                                        </td>
+                                        <td class=(s::COMPARE_WIN_CELL)>
+                                            <ul class=(s::BULLETS)>
+                                                <li><strong>"No Turbo Drive cache-snapshot bugs:"</strong>" Turbo caches mutated <body> snapshots requiring manual "<a href="#src-18" class=(s::CITE_PHRASE)>"turbo:before-cache widget teardown"</a>", and Turbo morphing can clash with third-party widget state; Chamfer uses stateless HTML + self-cleaning Light-DOM Custom Elements (disconnectedCallback + AbortController)."</li>
+                                                <li><strong>"Real component boundaries & compile-time CSS governance:"</strong>" Stimulus glues imperative JS controllers via data-* attributes onto ERB/Tailwind templates without compile-time CSS token or dead-class checks; Chamfer colocates typed Rust markup, hashed CSS Modules, and Light-DOM JS in one folder."</li>
+                                                <li><strong>"Single Rust binary vs. Ruby/Redis/Action Cable:"</strong>" Deterministic Rust memory and p99 latency without Ruby GC overhead or Action Cable WebSocket scaling infrastructure."</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <th scope="row" class=(s::COMPARE_STACK)>
+                                            <span class=(s::COMPARE_STACK_NAME)>"Laravel Livewire + Alpine (PHP)"</span>
+                                            <span class=(s::COMPARE_KIND)>"AJAX component diffs · PHP"</span>
+                                        </th>
+                                        <td class=(s::COMPARE_RUNTIME)>"PHP/Laravel · JSON snapshots + Alpine morph"</td>
+                                        <td>
+                                            <ul class=(s::BULLETS)>
+                                                <li>"Full-stack PHP teams building reactive CRUD forms, tables, and admin dashboards inside Blade templates with zero separate SPA repo."</li>
+                                                <li>"Seamless pairing with Laravel validation, Eloquent models, and Alpine for quick local toggles."</li>
+                                            </ul>
+                                        </td>
+                                        <td class=(s::COMPARE_WIN_CELL)>
+                                            <ul class=(s::BULLETS)>
+                                                <li><strong>"Zero snapshot bloat & wire:key morphing bugs:"</strong>" Livewire embeds serialized component snapshots/checksums in HTML and round-trips wire:model.live updates over HTTP ("<a href="#src-19" class=(s::CITE_PHRASE)>"morphing, wire:key & live updates"</a>"), requiring strict wire:key discipline across loops and nested components to prevent DOM-diff mismatches."</li>
+                                                <li><strong>"Clean local vs. server split with strict zero-eval CSP:"</strong>" Chamfer's Light-DOM Custom Elements respond locally in 0 ms under strict static CSP (default Alpine evaluates attribute expressions unless switched to its CSP build), and static export needs zero PHP runtime."</li>
+                                                <li><strong>"Compile-time Rust types & CSS AST guardrails:"</strong>" Static Rust types + Cargo token/color/dead-code checks vs. dynamic PHP/Blade + untyped Tailwind."</li>
                                             </ul>
                                         </td>
                                     </tr>
@@ -1238,7 +1280,7 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                     <span class=(s::FAQ_CHEVRON) aria-hidden="true">"+"</span>
                                 </summary>
                                 <p class=(s::FAQ_BODY)>
-                                    "Phoenix LiveView keeps UI state inside a persistent BEAM process per browser tab ("<code>"socket.assigns"</code>", with "<code>"streams"</code>" to cap list memory) and pushes DOM diffs over a WebSocket, running "<a href="#src-12" class=(s::CITE_PHRASE)>"mount/3 twice (dead HTTP + WebSocket)"</a>" unless guarded with "<code>"connected?(socket)"</code>". It uses "<a href="#src-12" class=(s::CITE_PHRASE)>"Phoenix.LiveView.JS commands"</a>" to avoid round-trips for simple transitions, and shines for live collaborative dashboards and presence. The production trade-offs are real: per-tab server RAM, non-CDN-cacheable dynamic pages, thundering-herd reconnects and transient state loss during deploys or mobile drops (requiring explicit "<a href="#src-16" class=(s::CITE_PHRASE)>"recovery handling"</a>"), and fighting DOM patches with "<code>"phx-hook"</code>" / "<code>"phx-update=\"ignore\""</code>" escape hatches when integrating third-party JS widgets. Chamfer takes the stateless HTTP + Light-DOM Custom Element path: single render, cacheable HTML (or 0 ms static export), offline-capable local controls, Rust's static type system, and compile-time CSS Modules + token governance inside Cargo."
+                                    "Phoenix LiveView keeps UI state inside a persistent BEAM process per browser tab ("<code>"socket.assigns"</code>", with "<code>"streams"</code>" to cap list memory) and pushes DOM diffs over a WebSocket, running "<a href="#src-12" class=(s::CITE_PHRASE)>"mount/3 twice (dead HTTP + WebSocket)"</a>" unless guarded with "<code>"connected?(socket)"</code>". It uses "<a href="#src-12" class=(s::CITE_PHRASE)>"Phoenix.LiveView.JS commands"</a>" to avoid round-trips for simple transitions, and shines for live collaborative dashboards and presence. The production trade-offs are real: per-tab server RAM, non-CDN-cacheable dynamic pages, thundering-herd reconnects and transient state loss during deploys or mobile drops (requiring explicit "<a href="#src-16" class=(s::CITE_PHRASE)>"recovery handling"</a>"), and fighting DOM patches with "<code>"phx-hook"</code>" / "<code>"phx-update=\"ignore\""</code>" escape hatches when integrating third-party JS widgets—"<a href="#src-17" class=(s::CITE_PHRASE)>"first-hand reports"</a>" note JS hooks turning brittle, markup/JS state desync, teams bolting on Alpine or LiveSvelte for local interactions, and component/controller ceremony. Chamfer takes the stateless HTTP + Light-DOM Custom Element path: single render, cacheable HTML (or 0 ms static export), offline-capable local controls, Rust's static type system, and compile-time CSS Modules + token governance inside Cargo."
                                 </p>
                             </details>
 
@@ -1450,6 +1492,41 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                     ", "
                                     <code>"phx-update=\"ignore\""</code>
                                     " DOM-patching caveats, and the explicit recovery machinery required when stateful WebSocket connections crash or disconnect."
+                                </div>
+                            </li>
+                            <li id="src-17" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[17]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://dnlytras.com/blog/on-liveview/" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Dimitrios Lytras — My experience with Phoenix LiveView (Jan 2025)"</a>
+                                    ": First-hand production report documenting JS hooks growing brittle, server-markup vs. client-JS desync, teams bolting on Alpine or LiveSvelte, and LiveView/controller boundary friction."
+                                </div>
+                            </li>
+                            <li id="src-18" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[18]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://turbo.hotwired.dev/handbook/building" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Hotwire Turbo Handbook — Building Your Turbo Application"</a>
+                                    " & "
+                                    <a href="https://turbo.hotwired.dev/handbook/drive#caching" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Turbo Drive Caching Docs"</a>
+                                    ": Documents Turbo Drive "
+                                    <code>"<body>"</code>
+                                    " snapshot caching, "
+                                    <code>"turbo:before-cache"</code>
+                                    " widget teardown requirements, and lifecycle hooks across navigation and streams."
+                                </div>
+                            </li>
+                            <li id="src-19" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[19]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://livewire.laravel.com/docs/morphing" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Laravel Livewire Docs — Morphing"</a>
+                                    ", "
+                                    <a href="https://livewire.laravel.com/docs/nesting" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Nesting"</a>
+                                    ", & "
+                                    <a href="https://livewire.laravel.com/docs/wire-model#live-updating" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Live Updating"</a>
+                                    ": Documents DOM morphing and "
+                                    <code>"wire:key"</code>
+                                    " tracking pitfalls on loops/nested components, serialized component snapshots, and "
+                                    <code>"wire:model.live"</code>
+                                    " network round-trips."
                                 </div>
                             </li>
                         </ol>

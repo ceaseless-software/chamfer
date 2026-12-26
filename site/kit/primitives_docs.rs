@@ -135,7 +135,10 @@ pub const DOCS: &[PrimitiveDoc] = &[
     title: "Delete this item?".into(),
     description: Some("This cannot be undone.".into()),
     close_on_escape: true,
-    dialog_class: Some(s::DIALOG.into()),
+    dialog_class: Some(s::ALERT_DIALOG.into()),
+    title_class: Some(s::ALERT_TITLE.into()),
+    description_class: Some(s::ALERT_DESC.into()),
+    body_class: Some(s::ALERT_BODY.into()),
     children: rsx! {
         <button data-alert-cancel>"Cancel"</button>
         <button data-alert-action>"Confirm"</button>
@@ -270,12 +273,22 @@ pub const DOCS: &[PrimitiveDoc] = &[
     id: "row-actions".into(),
     trigger_label: "Actions".into(),
     items: vec![
-        MenuEntry::Item { id: "edit".into(), label: "Edit".into(), href: None, disabled: false },
+        MenuEntry::Item {
+            id: "edit".into(),
+            label: "Edit".into(),
+            href: None,
+            disabled: false,
+        },
         MenuEntry::Separator,
-        MenuEntry::Item { id: "del".into(), label: "Archive".into(), href: None, disabled: true },
+        MenuEntry::Item {
+            id: "del".into(),
+            label: "Archive".into(),
+            href: None,
+            disabled: true,
+        },
     ],
     root_class: Some(s::FLOAT_ROOT.into()),
-    trigger_class: Some(s::BTN.into()),
+    trigger_class: Some(s::MENU_TRIGGER.into()),
     menu_class: Some(s::MENU_LIST.into()),
     item_class: Some(s::MENU_ITEM.into()),
     separator_class: Some(s::MENU_SEP.into()),
@@ -301,7 +314,9 @@ pub const DOCS: &[PrimitiveDoc] = &[
     delay_ms: 220,
     root_class: Some(s::TOOLTIP_WRAP.into()),
     content_class: Some(s::TOOLTIP_CONTENT.into()),
-    trigger: rsx! { <button class=(s::BTN)>"Hover me"</button> },
+    trigger: rsx! {
+        <button class=(s::BTN)>"Hover me"</button>
+    },
 }"#,
         props: &[
             ("id", "String", "Wired to trigger aria-describedby"),
@@ -379,8 +394,16 @@ pub const DOCS: &[PrimitiveDoc] = &[
     value: Some("free".into()),
     orientation: RadioOrientation::Horizontal,
     options: vec![
-        RadioOption { value: "free".into(), label: "Free".into(), disabled: false },
-        RadioOption { value: "pro".into(), label: "Pro".into(), disabled: false },
+        RadioOption {
+            value: "free".into(),
+            label: "Free".into(),
+            disabled: false,
+        },
+        RadioOption {
+            value: "pro".into(),
+            label: "Pro".into(),
+            disabled: false,
+        },
     ],
     root_class: Some(s::RADIO_GROUP.into()),
     item_class: Some(s::RADIO_ITEM.into()),
@@ -455,7 +478,11 @@ pub const DOCS: &[PrimitiveDoc] = &[
     items: vec![],
 }
 // Trigger from plain HTML with zero JS:
-// <button data-toast-trigger data-toast-title="Saved" data-toast-tone="success">"Save"</button>"#,
+// <button
+//   data-toast-trigger
+//   data-toast-title="Saved"
+//   data-toast-tone="success"
+// >"Save"</button>"#,
         props: &[
             ("items", "Vec<ToastItem>", "Optional SSR initial toasts"),
             ("region_class", "Option<String>", "Fixed container class"),

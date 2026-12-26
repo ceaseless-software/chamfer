@@ -447,13 +447,17 @@
   border: 1px solid var(--site-err-ring);
   background: var(--site-err-bg);
   color: var(--site-err-fg);
+
+  &:hover {
+    opacity: 0.9;
+  }
 }
 
 /* Dialog & AlertDialog — top-layer animation */
-.dialog {
+.dialog,
+.alertDialog {
   max-width: 440px;
   width: calc(100% - 32px);
-  padding: 0;
   border: 1px solid var(--site-border-strong);
   border-radius: var(--radius-md);
   background: var(--site-surface);
@@ -471,7 +475,16 @@
   }
 }
 
-.dialog::backdrop {
+.dialog {
+  padding: 0;
+}
+
+.alertDialog {
+  padding: 20px 22px;
+}
+
+.dialog::backdrop,
+.alertDialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
   background-color: transparent;
@@ -482,7 +495,8 @@
   transition-behavior: allow-discrete;
 }
 
-.dialog[open]:where(:not([data-closing])) {
+.dialog[open]:where(:not([data-closing])),
+.alertDialog[open]:where(:not([data-closing])) {
   opacity: 1;
 
   @starting-style {
@@ -506,6 +520,24 @@
       backdrop-filter: blur(0px);
     }
   }
+}
+
+.alertTitle {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--site-ink);
+}
+
+.alertDesc {
+  margin: 0 0 18px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--site-ink-2);
+}
+
+.alertBody {
+  padding: 0;
 }
 
 .dialogHead {
@@ -540,6 +572,11 @@
 
   &:active {
     transform: scale(0.94);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--site-focus);
+    outline-offset: 2px;
   }
 }
 
@@ -843,6 +880,51 @@
   color: var(--site-ink-2);
 }
 
+.menuTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid var(--site-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms var(--ease-out);
+
+  &::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-right: 1.75px solid var(--site-ink-3);
+    border-bottom: 1.75px solid var(--site-ink-3);
+    transform: rotate(45deg);
+    transition: transform 160ms var(--ease-out);
+    margin-top: -2px;
+  }
+
+  &[aria-expanded="true"]::after {
+    transform: rotate(225deg);
+    margin-top: 2px;
+  }
+
+  &:hover {
+    background: var(--site-surface-2);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--site-focus);
+    outline-offset: 2px;
+  }
+}
+
 .menuList {
   display: flex;
   flex-direction: column;
@@ -1119,6 +1201,10 @@
   color: var(--site-ink);
   font-size: 0.9rem;
 
+  &[aria-invalid="true"] {
+    border-color: var(--site-err-ring);
+  }
+
   &:focus-visible {
     outline: 2px solid var(--site-focus);
     outline-offset: 1px;
@@ -1219,10 +1305,16 @@
   &:hover {
     background: var(--site-surface-2);
   }
+
+  &:focus-visible {
+    outline: 2px solid var(--site-focus);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .dialog,
+  .alertDialog,
   .accordionContent,
   .collapsiblePanel,
   .floatPanel,
