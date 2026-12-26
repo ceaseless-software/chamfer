@@ -39,7 +39,7 @@ impl Renderable for SsrSequenceDiagram {
         render_responsive_diagram(
             include_str!("../../static/diagrams/ssr-sequence.svg"),
             include_str!("../../static/diagrams/ssr-sequence-mobile.svg"),
-            "JS SSR frameworks send HTML plus duplicate JSON, fetch a 150–300 KB bundle, and hydrate the DOM a second time. Rust SSR with Chamfer returns final HTML once with zero hydration.",
+            "Client SPAs wait on JS + JSON before painting; SSR-bolted SPAs ship data twice and freeze clicks during hydration; Chamfer + Rust SSR returns final HTML once and is interactive immediately.",
         )
         .render_to(buffer);
     }
