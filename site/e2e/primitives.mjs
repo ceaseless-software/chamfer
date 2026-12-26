@@ -17,7 +17,7 @@ async function loadPlaywright() {
 const { chromium } = await loadPlaywright();
 const BASE = (process.env.BASE_URL || 'http://127.0.0.1:8796').replace(/\/$/, '');
 
-const ALL_COUNT = 19;
+const ALL_COUNT = 20;
 
 const errors = [];
 const checks = [];
@@ -43,13 +43,20 @@ try {
   page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
 
-  // 0. /primitives renders sidebar shell with Dialog active + Styles (.css) + live crate source tabs
+  // 0. /primitives renders Overview hero with Radix/Base UI/shadcn context + sidebar links
   await page.goto(`${BASE}/primitives`, { waitUntil: 'networkidle' });
   const primNav = page.getByRole('navigation', { name: 'Primitives' });
   const navCount = await primNav.getByRole('link').count();
   const activeHref = await primNav.locator('a[aria-current="page"]').getAttribute('href');
-  assert(activeHref === '/primitives/dialog' && navCount === ALL_COUNT,
-    `Sidebar active state & links (active=${activeHref}, links=${navCount})`);
+  const heroHeading = await page.getByRole('heading', { level: 1, name: 'Headless accessible primitives for Chamfer.' }).isVisible();
+  assert(heroHeading && activeHref === '/primitives' && navCount === ALL_COUNT,
+    `Overview hero & sidebar active state (hero=${heroHeading}, active=${activeHref}, links=${navCount})`);
+
+  // Navigate to Dialog via sidebar
+  await primNav.getByRole('link', { name: 'Dialog', exact: true }).click();
+  await page.waitForURL('**/primitives/dialog');
+  const dlgActive = await primNav.locator('a[aria-current="page"]').getAttribute('href');
+  assert(dlgActive === '/primitives/dialog', 'Sidebar click navigates from Overview to /primitives/dialog');
 
   // Verify Styles (.css) and live crate source tabs underneath preview
   await page.getByRole('tab', { name: 'Styles (.css)' }).click();
@@ -127,19 +134,21 @@ try {
   const shUnlocked = await page.evaluate(() => getComputedStyle(document.documentElement).overflow !== 'hidden');
   assert(shLocked && shUnlocked, 'Sheet opens, locks scroll, and closes on Escape');
 
-  // 4. Command palette (Ctrl+K) filters & navigates via Enter
+  // 4. Command palette (Ctrl+K) — verify no clipped focus outline, filters & navigates via Enter
   await page.goto(`${BASE}/primitives/command`, { waitUntil: 'networkidle' });
   const cmdOv = await checkPreOverflow(page, 'command');
   if (cmdOv) overflows.push(cmdOv);
   await page.keyboard.press('Control+k');
   const cmdDlg = page.getByRole('dialog', { name: 'Command palette' });
   await cmdDlg.waitFor({ state: 'visible' });
-  await cmdDlg.getByRole('searchbox').fill('slider');
+  const cmdSearch = cmdDlg.getByRole('searchbox');
+  const cmdOutline = await cmdSearch.evaluate((el) => getComputedStyle(el).outlineStyle);
+  await cmdSearch.fill('slider');
   await page.waitForTimeout(100);
   const visCount = await cmdDlg.getByRole('option').filter({ visible: true }).count();
   await page.keyboard.press('Enter');
   await page.waitForURL('**/primitives/slider');
-  assert(visCount === 1, `Command palette Ctrl+K filter & Enter navigate (vis=${visCount})`);
+  assert(cmdOutline === 'none' && visCount === 1, `Command palette Ctrl+K clean focus, filter & Enter navigate (outline=${cmdOutline}, vis=${visCount})`);
 
   // 5. Slider keyboard ArrowRight updates aria-valuenow & hidden input
   const slOv = await checkPreOverflow(page, 'slider');

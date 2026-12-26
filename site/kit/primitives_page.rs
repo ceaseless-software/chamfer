@@ -533,6 +533,18 @@ fn render_nav_tree(active_slug: &str) -> String {
             })
         </div>
         <nav aria-label="Primitives">
+            <div class=(p::NAV_GROUP)>
+                <div class=(p::NAV_GROUP_LABEL)>"Getting started"</div>
+                <ul class=(p::NAV_LIST)>
+                    <li>
+                        <a
+                            href="/primitives"
+                            class=(p::NAV_LINK)
+                            aria-current=(if active_slug == "overview" { Some("page") } else { None })
+                        >"Overview"</a>
+                    </li>
+                </ul>
+            </div>
             @for category in CATEGORIES {
                 <div class=(p::NAV_GROUP)>
                     <div class=(p::NAV_GROUP_LABEL)>(*category)</div>
@@ -599,26 +611,40 @@ fn render_guides_nav_tree(active_slug: &str) -> String {
 
 fn render_pager(active_slug: &str) -> String {
     let slugs = primitive_slugs();
-    let Some(idx) = slugs.iter().position(|s| *s == active_slug) else {
-        return String::new();
+    let (prev, next) = if active_slug == "overview" {
+        (None, slugs.first().map(|s| (*s, slug_title(s))))
+    } else {
+        let Some(idx) = slugs.iter().position(|s| *s == active_slug) else {
+            return String::new();
+        };
+        let prev = if idx == 0 {
+            Some(("overview", "Overview"))
+        } else {
+            slugs.get(idx - 1).map(|s| (*s, slug_title(s)))
+        };
+        let next = slugs.get(idx + 1).map(|s| (*s, slug_title(s)));
+        (prev, next)
     };
-    let prev = idx.checked_sub(1).and_then(|i| slugs.get(i).copied());
-    let next = slugs.get(idx + 1).copied();
 
     rsx! {
         <nav class=(p::PAGER) aria-label="Pagination">
-            @if let Some(prev_slug) = prev {
-                <a href=(format!("/primitives/{prev_slug}")) class=(p::PAGER_LINK)>
+            @if let Some((prev_slug, prev_label)) = prev {
+                @let prev_href = if prev_slug == "overview" {
+                    "/primitives".to_string()
+                } else {
+                    format!("/primitives/{prev_slug}")
+                };
+                <a href=(prev_href) class=(p::PAGER_LINK)>
                     <span class=(p::PAGER_DIR)>"← Previous"</span>
-                    <span class=(p::PAGER_TITLE)>(slug_title(prev_slug))</span>
+                    <span class=(p::PAGER_TITLE)>(prev_label)</span>
                 </a>
             } @else {
                 <span></span>
             }
-            @if let Some(next_slug) = next {
+            @if let Some((next_slug, next_label)) = next {
                 <a href=(format!("/primitives/{next_slug}")) class=(format!("{} {}", p::PAGER_LINK, p::PAGER_NEXT))>
                     <span class=(p::PAGER_DIR)>"Next →"</span>
-                    <span class=(p::PAGER_TITLE)>(slug_title(next_slug))</span>
+                    <span class=(p::PAGER_TITLE)>(next_label)</span>
                 </a>
             }
         </nav>
@@ -841,22 +867,86 @@ pub fn render_guide_route(slug: &str, asset_prefix: &str, js_hash: &str) -> Opti
     )
 }
 
+fn render_overview_article() -> String {
+    rsx! {
+        <article id="overview" class=(p::DOC_ARTICLE)>
+            <section class=(p::OVERVIEW_HERO)>
+                <span class=(p::TAG_BADGE)>"chamfer-ui · Headless Primitive Library"</span>
+                <h1 class=(p::H1)>"Headless accessible primitives for Chamfer."</h1>
+                <p class=(p::DOC_SUMMARY)>
+                    "Built on the Chamfer paradigm—Rust (hypertext) markup, scoped Lightning CSS, and Light-DOM Custom Elements—and inspired by Radix UI, Base UI, Reka UI, and shadcn/ui. Every primitive ships unstyled with WAI-ARIA APG keyboard, focus, and top-layer behavior out of the box, themed strictly through your own tokens.css and .module.css."
+                </p>
+                <div class=(p::ROW_FLEX)>
+                    <a href=(format!("/primitives/{DEFAULT_SLUG}")) class=(p::BTN_PRIMARY)>"Explore primitives →"</a>
+                    <button type="button" class=(p::BTN) data-open-command="prim-cmd">"Quick jump (⌘K)"</button>
+                </div>
+            </section>
+
+            <div class=(p::PILLAR_GRID)>
+                <div class=(p::PILLAR_CARD)>
+                    <h2 class=(p::PILLAR_TITLE)>"Unstyled & token-driven"</h2>
+                    <p class=(p::PILLAR_BODY)>"Typed Option<String> class slots, data-state hooks, and CSS variables—zero Shadow DOM styling walls."</p>
+                </div>
+                <div class=(p::PILLAR_CARD)>
+                    <h2 class=(p::PILLAR_TITLE)>"WAI-ARIA APG accessible"</h2>
+                    <p class=(p::PILLAR_BODY)>"Roving tabindex, focus restoration, nested Escape stacks, zero-shift scroll lock, and proper screen-reader roles."</p>
+                </div>
+                <div class=(p::PILLAR_CARD)>
+                    <h2 class=(p::PILLAR_TITLE)>"Browser-native primitives"</h2>
+                    <p class=(p::PILLAR_BODY)>"Built on native <dialog>, popover=\"manual\", @starting-style, and interpolate-size with zero JS framework or WASM."</p>
+                </div>
+                <div class=(p::PILLAR_CARD)>
+                    <h2 class=(p::PILLAR_TITLE)>"Copy-paste ready"</h2>
+                    <p class=(p::PILLAR_BODY)>"Every component pairs a live preview with Rust usage, a compile-validated .module.css recipe, props API, and crate source."</p>
+                </div>
+            </div>
+
+            @for category in CATEGORIES {
+                <section class=(p::CATALOG_SECTION)>
+                    <div class=(p::NAV_GROUP_LABEL)>(*category)</div>
+                    <div class=(p::CATALOG_GRID)>
+                        @for doc in DOCS {
+                            @if doc.category == *category {
+                                <a href=(format!("/primitives/{}", doc.slug)) class=(p::CATALOG_CARD)>
+                                    <div class=(p::DOC_TITLE_ROW)>
+                                        <span class=(p::CATALOG_TITLE)>(doc.title)</span>
+                                        <span class=(p::TAG_BADGE)>(doc.tag)</span>
+                                    </div>
+                                    <p class=(p::CATALOG_BODY)>(doc.summary)</p>
+                                </a>
+                            }
+                        }
+                    </div>
+                </section>
+            }
+        </article>
+    }
+    .render()
+    .into_inner()
+}
+
 pub fn render_primitives_page(asset_prefix: &str, js_hash: &str) -> String {
-    render_primitives_route(DEFAULT_SLUG, asset_prefix, js_hash)
-        .expect("default primitive slug must exist")
+    render_primitives_shell("overview", asset_prefix, js_hash)
 }
 
 pub fn render_primitives_route(slug: &str, asset_prefix: &str, js_hash: &str) -> Option<String> {
     if !is_valid_slug(slug) {
         return None;
     }
+    Some(render_primitives_shell(slug, asset_prefix, js_hash))
+}
 
+fn render_primitives_shell(slug: &str, asset_prefix: &str, js_hash: &str) -> String {
     let prefix = asset_prefix.trim_end_matches('/');
     let tokens_href = format!("{prefix}/tokens.css");
     let theme_init_href = format!("{prefix}/theme-init.js");
     let css_href = format!("{prefix}/kit.{KIT_CSS_HASH}.css");
     let js_href = format!("{prefix}/chamfer.{js_hash}.js");
-    let page_title = format!("{} — chamfer-ui Primitives", slug_title(slug));
+    let page_title = if slug == "overview" {
+        "chamfer-ui — Headless Accessible Primitives for Chamfer".to_string()
+    } else {
+        format!("{} — chamfer-ui Primitives", slug_title(slug))
+    };
 
     let toast_region = ToastRegion {
         region_class: Some(p::TOAST_REGION.into()),
@@ -913,11 +1003,14 @@ pub fn render_primitives_route(slug: &str, asset_prefix: &str, js_hash: &str) ->
         children: Raw::dangerously_create(nav_sheet_html.as_str()),
     };
 
-    let article_html = render_active_article(slug);
+    let article_html = if slug == "overview" {
+        render_overview_article()
+    } else {
+        render_active_article(slug)
+    };
     let pager_html = render_pager(slug);
 
-    Some(
-        rsx! {
+    rsx! {
             <!DOCTYPE html>
             <html lang="en">
                 <head>
@@ -967,12 +1060,11 @@ pub fn render_primitives_route(slug: &str, asset_prefix: &str, js_hash: &str) ->
                     </div>
 
                     (&nav_sheet)
-                    (&toast_region)
-                    (&command_palette)
-                </body>
-            </html>
-        }
-        .render()
-        .into_inner(),
-    )
+                (&toast_region)
+                (&command_palette)
+            </body>
+        </html>
+    }
+    .render()
+    .into_inner()
 }

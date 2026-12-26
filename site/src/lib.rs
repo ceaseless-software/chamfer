@@ -296,13 +296,21 @@ mod tests {
 
     #[test]
     fn primitives_routes_render_sidebar_active_item_and_live_sources() {
-        let html = render_primitives("/assets");
+        let overview = render_primitives("/assets");
+        assert!(overview.contains("Headless accessible primitives for Chamfer."));
+        assert!(overview.contains("Radix UI"));
+        assert!(overview.contains("Base UI"));
+        assert!(overview.contains("shadcn/ui"));
+        assert!(overview.contains("id=\"overview\""));
+        assert!(overview.contains("aria-current=\"page\""));
         for slug in primitives_slugs() {
             assert!(
-                html.contains(&format!("/primitives/{slug}")),
-                "missing sidebar link for {slug}"
+                overview.contains(&format!("/primitives/{slug}")),
+                "missing sidebar/catalog link for {slug}"
             );
         }
+
+        let html = render_primitives_route("dialog", "/assets").expect("dialog route");
         assert!(html.contains("id=\"kit-dialog\""));
         assert!(html.contains("aria-current=\"page\""));
         assert!(html.contains("Usage (.rs)"));

@@ -690,20 +690,26 @@ pub const DOCS: &[PrimitiveDoc] = &[
 }
 
 .cmdInput {
+  box-sizing: border-box;
   width: 100%;
-  padding: 13px 16px;
+  padding: 14px 16px;
   border: 0;
   border-bottom: 1px solid var(--site-border);
   background: var(--site-surface);
   color: var(--site-ink);
   font-size: 0.92rem;
   outline: none;
+
+  &:focus {
+    border-bottom-color: var(--site-accent);
+  }
 }
 
 .cmdList {
-  max-height: 320px;
+  max-height: min(360px, 60dvh);
   overflow-y: auto;
-  padding: 6px;
+  padding: 8px;
+  scroll-padding-block: 8px;
 }"#,
         source_rs_name: "command.rs",
         source_rs: include_str!("../../crates/chamfer-ui/src/command.rs"),
@@ -746,12 +752,14 @@ pub const DOCS: &[PrimitiveDoc] = &[
   margin: 0;
   z-index: 50;
   min-width: 240px;
+  max-width: 280px;
   padding: 12px 14px;
   border: 1px solid var(--site-border-strong);
   border-radius: var(--radius-sm);
   background: var(--site-surface);
   color: var(--site-ink-2);
   font-size: 0.86rem;
+  line-height: 1.5;
   box-shadow: var(--site-shadow-md);
   transform-origin: var(--transform-origin, top left);
   max-height: min(320px, var(--available-height, 320px));
@@ -825,8 +833,8 @@ pub const DOCS: &[PrimitiveDoc] = &[
   z-index: 50;
   display: flex;
   flex-direction: column;
-  min-width: 184px;
-  padding: 4px;
+  min-width: 210px;
+  padding: 6px;
   border: 1px solid var(--site-border-strong);
   border-radius: var(--radius-sm);
   background: var(--site-surface);
