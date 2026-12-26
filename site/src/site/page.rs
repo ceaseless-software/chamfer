@@ -1012,13 +1012,14 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                             <ul class=(s::BULLETS)>
                                                 <li>"Real-time collaborative UIs, live dashboards, and presence where server-pushed diffs over BEAM processes shine with minimal JS."</li>
                                                 <li>"Declarative "<a href="#src-12" class=(s::CITE_PHRASE)>"Phoenix.LiveView.JS commands"</a>" and streams reduce boilerplate for server-driven updates."</li>
+                                                <li>"LiveView 1.1/1.2 added "<a href="#src-24" class=(s::CITE_PHRASE)>"ColocatedHook / ColocatedCSS"</a>" for component-adjacent JS and @scope styles."</li>
                                             </ul>
                                         </td>
                                         <td class=(s::COMPARE_WIN_CELL)>
                                             <ul class=(s::BULLETS)>
                                                 <li><strong>"Stateless HTTP, single render & full CDN caching:"</strong>" LiveView runs "<a href="#src-12" class=(s::CITE_PHRASE)>"mount/3 twice (dead HTTP + WebSocket)"</a>", holds socket.assigns in a per-tab BEAM process, and cannot edge-cache dynamic views. Chamfer renders once over stateless HTTP (or 0 ms static export) with zero per-tab RAM."</li>
                                                 <li><strong>"Resilient on flaky mobile networks & rolling deploys:"</strong>" Non-scripted clicks round-trip over the WebSocket; dropped connections or deploys trigger reconnect storms and can wipe transient state without explicit "<a href="#src-16" class=(s::CITE_PHRASE)>"recovery handling"</a>". Chamfer's Light-DOM Custom Elements respond locally in 0 ms even offline."</li>
-                                                <li><strong>"Clean JS interop & compile-time CSS governance:"</strong>" No fighting DOM patches with "<a href="#src-16" class=(s::CITE_PHRASE)>"phx-hook and phx-update=\"ignore\""</a>" escape hatches—practitioners report "<a href="#src-17" class=(s::CITE_PHRASE)>"brittle JS hooks, markup/JS state desync, and bolting on Alpine or LiveSvelte"</a>"—plus Rust's static type system and Cargo CSS Modules/token AST checks (Phoenix defaults to untyped Tailwind/global CSS)."</li>
+                                                <li><strong>"Clean JS interop & compile-time CSS governance:"</strong>" Even with colocated hooks (which still extract into _build/.../phoenix-colocated for esbuild/Tailwind), interactive widgets still navigate "<a href="#src-16" class=(s::CITE_PHRASE)>"phx-hook and phx-update=\"ignore\""</a>" DOM-patch boundaries—practitioners report "<a href="#src-17" class=(s::CITE_PHRASE)>"brittle JS hooks, markup/JS state desync, and bolting on Alpine or LiveSvelte"</a>"—whereas Chamfer compiles CSS Modules, token AST checks, and Light-DOM JS inside Cargo."</li>
                                             </ul>
                                         </td>
                                     </tr>
@@ -1067,21 +1068,22 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
 
                                     <tr>
                                         <th scope="row" class=(s::COMPARE_STACK)>
-                                            <span class=(s::COMPARE_STACK_NAME)>"Tailwind CSS"</span>
+                                            <span class=(s::COMPARE_STACK_NAME)>"Tailwind CSS (v4)"</span>
                                             <span class=(s::COMPARE_KIND)>"Utility CSS"</span>
                                         </th>
-                                        <td class=(s::COMPARE_RUNTIME)>"Node / CLI watcher · any runtime"</td>
+                                        <td class=(s::COMPARE_RUNTIME)>"Standalone Oxide CLI or Node/Vite · any runtime"</td>
                                         <td>
                                             <ul class=(s::BULLETS)>
                                                 <li>"Unmatched speed for rapid prototyping and huge copy-paste ecosystems (shadcn, Basecoat)."</li>
-                                                <li>"Colocates styling decisions right on the element without inventing class names."</li>
+                                                <li>"Colocates styling on the element, and v4's "<a href="#src-20" class=(s::CITE_PHRASE)>"Oxide standalone CLI"</a>" compiles CSS fast without Node.js."</li>
                                             </ul>
                                         </td>
                                         <td class=(s::COMPARE_WIN_CELL)>
                                             <ul class=(s::BULLETS)>
-                                                <li>"Zero Node, npm, or separate CSS watcher—everything builds inside Cargo."</li>
-                                                <li>"Clean, readable HTML templates without 15-class utility strings on every div."</li>
-                                                <li>"Enforces semantic design tokens and bans hardcoded colors or !important by AST check."</li>
+                                                <li><strong>"Configurable browser targets vs. v4's Baseline cliff:"</strong>" Tailwind v4 requires "<a href="#src-20" class=(s::CITE_PHRASE)>"Safari 16.4+, Chrome 111+, and Firefox 128+"</a>" because it relies on un-polyfillable @property, color-mix(), and oklch()—breaking older mobile/enterprise webviews unless you stay on v3.4. Chamfer uses Lightning CSS Targets so you control browser lowering explicitly."</li>
+                                                <li><strong>"Compile-time typo & dead-CSS checks:"</strong>" Tailwind's JIT scanner silently ignores misspelled utilities (bg-blu-500). Chamfer generates typed Rust constants under #[deny(dead_code)] so typos, unknown tokens, raw hex, !important, and unused rules fail cargo build."</li>
+                                                <li><strong>"Pure Cargo dep vs. external binary & @source traps:"</strong>" Standalone Tailwind still requires fetching/pinning OS-specific binaries outside Cargo, drops legacy JS plugins, and needs manual @source directives for external UI libs or monorepos. Chamfer runs inside build.rs via crates.io."</li>
+                                                <li><strong>"Clean templates + colocated .client.js:"</strong>" Semantic .module.css keeps Rust markup readable without 15-class utility strings, and Chamfer bundles CSP-safe Light-DOM Custom Elements in the same pipeline."</li>
                                             </ul>
                                         </td>
                                     </tr>
@@ -1122,7 +1124,7 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                         <td class=(s::COMPARE_WIN_CELL)>
                                             <ul class=(s::BULLETS)>
                                                 <li><strong>"Single Rust stack instead of a split JS frontend:"</strong>" Both require a Node/Edge JS runtime and split types, auth, and containers if your backend is Rust. Chamfer renders directly from your Rust domain structs."</li>
-                                                <li><strong>"No hydration tax or QRL serialization constraints:"</strong>" SvelteKit still hydrates pages on load ("<a href="#src-14" class=(s::CITE_PHRASE)>"turning off csr disables Svelte interactivity"</a>"); Qwik avoids hydration by imposing strict $ QRL serialization rules, micro-chunk debugging, and a smaller third-party ecosystem."</li>
+                                                <li><strong>"No hydration tax or QRL serialization constraints:"</strong>" SvelteKit still hydrates pages on load ("<a href="#src-14" class=(s::CITE_PHRASE)>"turning off csr disables Svelte interactivity"</a>"; Svelte 5 custom elements with shadow: 'none' drop native <slot> projection and still need Node/JS for SSR); Qwik avoids hydration by imposing strict $ QRL serialization rules, micro-chunk debugging, and a smaller third-party ecosystem."</li>
                                                 <li><strong>"Standard browser primitives & strict static CSP:"</strong>" Chamfer ships one static, content-hashed IIFE with zero eval, zero serialized framework state blobs, and compile-time design-token enforcement."</li>
                                             </ul>
                                         </td>
@@ -1130,7 +1132,7 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
 
                                     <tr>
                                         <th scope="row" class=(s::COMPARE_STACK)>
-                                            <span class=(s::COMPARE_STACK_NAME)>"React / Vue / Next.js"</span>
+                                            <span class=(s::COMPARE_STACK_NAME)>"React / Vue / Next.js (incl. RSC)"</span>
                                             <span class=(s::COMPARE_KIND)>"JS SPA / meta-framework"</span>
                                         </th>
                                         <td class=(s::COMPARE_RUNTIME)>"Node SSR + 150–300 KB client JS"</td>
@@ -1145,6 +1147,49 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                                 <li>"Dramatically faster on SSR/SEO content sites: skips the 150–300 KB JS download, duplicate JSON payload, and 2nd hydration pass."</li>
                                                 <li>"One language, one repo, and one compiled binary—no Node server, duplicate JSON API, or type-sync layer."</li>
                                                 <li>"Gives Rust teams Vue/React-style component boundaries without turning a forum or docs site into a JavaScript app."</li>
+                                                <li><strong>"No RSC serialization boundary or Flight surface:"</strong>" React Server Components split trees with \"use client\" contagion, serialize props across a custom Flight protocol, and add a server deserialization attack surface ("<a href="#src-27" class=(s::CITE_PHRASE)>"CVE-2025-55182"</a>"). Chamfer emits plain HTML directly from Rust structs."</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <th scope="row" class=(s::COMPARE_STACK)>
+                                            <span class=(s::COMPARE_STACK_NAME)>"Inertia.js (Laravel / Rails / Rust + React/Vue/Svelte)"</span>
+                                            <span class=(s::COMPARE_KIND)>"Monolith-backed SPA adapter"</span>
+                                        </th>
+                                        <td class=(s::COMPARE_RUNTIME)>"Backend + client SPA (+ Node v22+ SSR sidecar)"</td>
+                                        <td>
+                                            <ul class=(s::BULLETS)>
+                                                <li>"Authenticated monolith apps where teams want React, Vue, or Svelte pages driven by server controllers without building a separate REST or GraphQL API."</li>
+                                                <li>"v2 adds prefetching, deferred props, and partial reloads while keeping backend routing and auth."</li>
+                                            </ul>
+                                        </td>
+                                        <td class=(s::COMPARE_WIN_CELL)>
+                                            <ul class=(s::BULLETS)>
+                                                <li><strong>"Zero Node SSR sidecar in production:"</strong>" Inertia SSR requires supervising a persistent "<a href="#src-25" class=(s::CITE_PHRASE)>"Node.js server (port 13714)"</a>" and dual client+SSR Vite bundles alongside your backend. Chamfer renders HTML natively inside one Rust binary."</li>
+                                                <li><strong>"No hydration mismatch or deferred-prop SEO gaps:"</strong>" Inertia still ships a full JS framework bundle to hydrate every page, and deferred props fetch only after client mount. Chamfer streams complete, SEO-ready HTML on the first byte."</li>
+                                                <li><strong>"One toolchain & compile-time CSS governance:"</strong>" No split Vite/npm pipeline or untyped utility classes—Rust types, CSS Modules, and Light-DOM JS compile together in Cargo."</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <th scope="row" class=(s::COMPARE_STACK)>
+                                            <span class=(s::COMPARE_STACK_NAME)>".NET Blazor (Static SSR + .razor.css + SignalR / WASM)"</span>
+                                            <span class=(s::COMPARE_KIND)>"Compiled SSR + CSS isolation"</span>
+                                        </th>
+                                        <td class=(s::COMPARE_RUNTIME)>".NET SSR · optional SignalR WebSocket or WASM"</td>
+                                        <td>
+                                            <ul class=(s::BULLETS)>
+                                                <li>"Closest compiled-language cousin: C# Razor components with "<a href="#src-26" class=(s::CITE_PHRASE)>"build-time .razor.css isolation"</a>" bundled into one static stylesheet."</li>
+                                                <li>"Strong full-stack C# productivity for teams already standardized on .NET."</li>
+                                            </ul>
+                                        </td>
+                                        <td class=(s::COMPARE_WIN_CELL)>
+                                            <ul class=(s::BULLETS)>
+                                                <li><strong>"0 ms local UI without SignalR lag or WASM weight:"</strong>" Interactive Blazor forces either stateful SignalR WebSocket round-trips (same reconnect/latency trade-offs as LiveView) or multi-MB .NET WASM downloads with prerender flashes. Chamfer uses tiny Light-DOM Custom Elements for instant local UI."</li>
+                                                <li><strong>"AST design-token & CSP governance:"</strong>" Blazor scopes selectors via [b-...] attributes but does not enforce semantic tokens, ban raw hex/!important, or audit JS for strict zero-eval CSP."</li>
+                                                <li><strong>"Single native Rust binary:"</strong>" Deterministic memory with no CLR/GC runtime overhead and native static HTML export for edge CDNs."</li>
                                             </ul>
                                         </td>
                                     </tr>
@@ -1154,18 +1199,18 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                             <span class=(s::COMPARE_STACK_NAME)>"Leptos / Dioxus (Rust WASM)"</span>
                                             <span class=(s::COMPARE_KIND)>"Rust WASM"</span>
                                         </th>
-                                        <td class=(s::COMPARE_RUNTIME)>"300 KB–2 MB WASM + hydration"</td>
+                                        <td class=(s::COMPARE_RUNTIME)>"40 KB–2 MB WASM + hydration (or #[island])"</td>
                                         <td>
                                             <ul class=(s::BULLETS)>
-                                                <li>"Great when you genuinely need heavy client-side Rust logic or offline reactivity."</li>
-                                                <li>"Fine-grained signals in Rust without writing a line of JavaScript."</li>
+                                                <li>"Great when you genuinely need heavy client-side Rust logic, complex offline reactivity, or shared browser/server Rust algorithms."</li>
+                                                <li><a href="#src-23" class=(s::CITE_PHRASE)>"Leptos Islands Mode (#[island])"</a>" keeps non-island HTML at 0 B WASM and shrinks interactive client payloads to ~40–50 KB compressed."</li>
                                             </ul>
                                         </td>
                                         <td class=(s::COMPARE_WIN_CELL)>
                                             <ul class=(s::BULLETS)>
-                                                <li>"Avoids 300 KB–2 MB WASM downloads and client hydration waterfalls on reading-heavy sites."</li>
-                                                <li>"Uses standard browser primitives (<dialog>, Custom Elements, CSS vars) directly."</li>
-                                                <li>"Pairs naturally with plain HTTP caching, Speculation Rules prefetch, and progressive enhancement."</li>
+                                                <li><strong>"True 0 B WASM & single Cargo target:"</strong>" Even with #[island], Leptos requires wasm32-unknown-unknown, cargo-leptos, dual ssr/hydrate feature flags, opaque <leptos-children> boundaries, and a WASM bootstrap payload. Chamfer compiles one native Rust binary with plain cargo build."</li>
+                                                <li><strong>"Standard browser primitives & zero hydration:"</strong>" Uses <dialog>, Custom Elements, and CSS vars directly (~1–3 KB JS per control) with no island serialization boundary."</li>
+                                                <li><strong>"Built-in CSS Modules & AST governance:"</strong>" Ships compile-time scoped CSS, token checks, and hot-swap --dev CSS out of the box (Leptos delegates styling to Tailwind or stylance)."</li>
                                             </ul>
                                         </td>
                                     </tr>
@@ -1199,7 +1244,8 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                             <ul class=(s::BULLETS)>
                                 <li>"Offline-first canvas, spreadsheet, or Figma-class editors where all state lives in the browser."</li>
                                 <li>"Heavy client-side CRDT multiplayer apps that require constant sub-50ms local graph updates."</li>
-                                <li>"Teams already standardized on an existing React/Vue design system with dozens of bespoke JS widgets."</li>
+                                <li>"Teams already standardized on a React/Vue design system with dozens of bespoke JS widgets (Vite or Inertia fits better)."</li>
+                                <li>"Heavy client-side Rust state or shared browser/server algorithms (Leptos Islands or Dioxus fits better)."</li>
                                 <li>"Continuous server-pushed collaborative apps where your team already runs Elixir/BEAM (Phoenix LiveView is purpose-built for that)."</li>
                             </ul>
                         </div>
@@ -1267,7 +1313,7 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                     <span class=(s::FAQ_CHEVRON) aria-hidden="true">"+"</span>
                                 </summary>
                                 <p class=(s::FAQ_BODY)>
-                                    "Phoenix LiveView keeps UI state inside a persistent BEAM process per browser tab ("<code>"socket.assigns"</code>", with "<code>"streams"</code>" to cap list memory) and pushes DOM diffs over a WebSocket, running "<a href="#src-12" class=(s::CITE_PHRASE)>"mount/3 twice (dead HTTP + WebSocket)"</a>" unless guarded with "<code>"connected?(socket)"</code>". It uses "<a href="#src-12" class=(s::CITE_PHRASE)>"Phoenix.LiveView.JS commands"</a>" to avoid round-trips for simple transitions, and shines for live collaborative dashboards and presence. The production trade-offs are real: per-tab server RAM, non-CDN-cacheable dynamic pages, thundering-herd reconnects and transient state loss during deploys or mobile drops (requiring explicit "<a href="#src-16" class=(s::CITE_PHRASE)>"recovery handling"</a>"), and fighting DOM patches with "<code>"phx-hook"</code>" / "<code>"phx-update=\"ignore\""</code>" escape hatches when integrating third-party JS widgets—"<a href="#src-17" class=(s::CITE_PHRASE)>"first-hand reports"</a>" note JS hooks turning brittle, markup/JS state desync, teams bolting on Alpine or LiveSvelte for local interactions, and component/controller ceremony. Chamfer takes the stateless HTTP + Light-DOM Custom Element path: single render, cacheable HTML (or 0 ms static export), offline-capable local controls, Rust's static type system, and compile-time CSS Modules + token governance inside Cargo."
+                                    "Phoenix LiveView keeps UI state inside a persistent BEAM process per browser tab ("<code>"socket.assigns"</code>", with "<code>"streams"</code>" to cap list memory) and pushes DOM diffs over a WebSocket, running "<a href="#src-12" class=(s::CITE_PHRASE)>"mount/3 twice (dead HTTP + WebSocket)"</a>" unless guarded with "<code>"connected?(socket)"</code>". It uses "<a href="#src-12" class=(s::CITE_PHRASE)>"Phoenix.LiveView.JS commands"</a>" to avoid round-trips for simple transitions, and LiveView 1.1/1.2 added "<a href="#src-24" class=(s::CITE_PHRASE)>"ColocatedHook / ColocatedCSS"</a>" (still extracted into "<code>"_build/.../phoenix-colocated"</code>" for esbuild/Tailwind and tied to "<code>"phx-hook"</code>" / WebSocket lifecycles). It shines for live collaborative dashboards and presence. The production trade-offs are real: per-tab server RAM, non-CDN-cacheable dynamic pages, thundering-herd reconnects and transient state loss during deploys or mobile drops (requiring explicit "<a href="#src-16" class=(s::CITE_PHRASE)>"recovery handling"</a>"), and fighting DOM patches with "<code>"phx-hook"</code>" / "<code>"phx-update=\"ignore\""</code>" escape hatches when integrating third-party JS widgets—"<a href="#src-17" class=(s::CITE_PHRASE)>"first-hand reports"</a>" note JS hooks turning brittle, markup/JS state desync, teams bolting on Alpine or LiveSvelte for local interactions, and component/controller ceremony. Chamfer takes the stateless HTTP + Light-DOM Custom Element path: single render, cacheable HTML (or 0 ms static export), offline-capable local controls, Rust's static type system, and compile-time CSS Modules + token governance inside Cargo."
                                 </p>
                             </details>
 
@@ -1280,6 +1326,38 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                     <strong>"Astro"</strong>" is the closest JS cousin ("<a href="#src-13" class=(s::CITE_PHRASE)>"zero JS by default + static export"</a>"), great for TypeScript/content teams—but still brings Node/Vite, a separate backend boundary for Rust apps, framework runtimes inside interactive islands, and no compile-time CSS token governance. "
                                     <strong>"SvelteKit"</strong>" ships much smaller JS than React/Next.js, yet still runs a JS server/build toolchain and hydrates pages on load unless "<code>"csr"</code>" is disabled ("<a href="#src-14" class=(s::CITE_PHRASE)>"which removes Svelte interactivity"</a>"). "
                                     <strong>"Qwik"</strong>" bypasses initial hydration via "<a href="#src-15" class=(s::CITE_PHRASE)>"resumability"</a>" (serialized state + "<code>"$"</code>" QRL lazy chunks), trading hydration for strict serializability rules, micro-chunk debugging, a smaller ecosystem, and still living in Node/JS separate from Rust. Chamfer gives Rust teams that same sub-second HTML baseline inside one Cargo workspace, with zero "<code>"node_modules"</code>" and zero framework runtimes."
+                                </p>
+                            </details>
+
+                            <details id="faq-scope" class=(s::FAQ_ITEM)>
+                                <summary class=(s::FAQ_SUMMARY)>
+                                    <span>"Why compile CSS Modules when native CSS @scope is now Baseline?"</span>
+                                    <span class=(s::FAQ_CHEVRON) aria-hidden="true">"+"</span>
+                                </summary>
+                                <p class=(s::FAQ_BODY)>
+                                    "Four reasons: (1) strict static CSP ("<code>"style-src 'self'"</code>") blocks inline "<code>"<style>@scope"</code>" blocks without per-request nonces, which breaks edge CDN caching; (2) naive SSR duplicates inline "<code>"<style>"</code>" tags on every repeated list row; (3) "<strong>"@keyframes do NOT scope inside @scope"</strong>" ("<a href="#src-21" class=(s::CITE_PHRASE)>"MDN @scope"</a>")—animation names stay global, whereas Lightning CSS hashes "<code>"@keyframes"</code>" per module; and (4) "<code>"@scope"</code>" provides zero compile-time token validation, dead-class "<code>"#[deny(dead_code)]"</code>", raw-hex/"<code>"!important"</code>"/rounded-border AST bans, or KB budgets. The same CSP and duplication trade-offs rule out Declarative Shadow DOM (which also blocks global tokens and "<code>"@layer"</code>") and inline helpers like "<code>"css-scope-inline"</code>" / "<code>"surreal"</code>"."
+                                </p>
+                            </details>
+
+                            <details id="faq-tailwind-v4" class=(s::FAQ_ITEM)>
+                                <summary class=(s::FAQ_SUMMARY)>
+                                    <span>"Doesn't Tailwind CSS v4's standalone CLI also eliminate Node.js?"</span>
+                                    <span class=(s::FAQ_CHEVRON) aria-hidden="true">"+"</span>
+                                </summary>
+                                <p class=(s::FAQ_BODY)>
+                                    "Yes—Tailwind v4's "<a href="#src-20" class=(s::CITE_PHRASE)>"standalone Oxide CLI"</a>" compiles CSS quickly without Node.js. What it does not solve: (1) v4 raises the browser baseline to "<code>"Safari 16.4+"</code>", "<code>"Chrome 111+"</code>", and "<code>"Firefox 128+"</code>" via un-polyfillable "<code>"@property"</code>", "<code>"color-mix()"</code>", and "<code>"oklch()"</code>" (Chamfer lowers syntax explicitly via Lightning CSS "<code>"Targets"</code>"); (2) the JIT scanner silently ignores misspelled utility classes like "<code>"bg-blu-500"</code>" instead of failing the build; (3) teams must still fetch and pin OS-specific executables outside Cargo, lose legacy JS plugins, and configure "<code>"@source"</code>" directives for external UI libraries or monorepos; and (4) Tailwind only compiles CSS—no semantic "<code>".module.css"</code>" cleanliness, no "<code>".client.js"</code>" bundling, and no zero-eval CSP audits."
+                                </p>
+                            </details>
+
+                            <details id="faq-rust-css" class=(s::FAQ_ITEM)>
+                                <summary class=(s::FAQ_SUMMARY)>
+                                    <span>"Why build Chamfer instead of using stylance-rs, turf, or Svelte components?"</span>
+                                    <span class=(s::FAQ_CHEVRON) aria-hidden="true">"+"</span>
+                                </summary>
+                                <p class=(s::FAQ_BODY)>
+                                    <strong>"stylance-rs"</strong>" ("<a href="#src-22" class=(s::CITE_PHRASE)>"basro/stylance-rs"</a>") requires running an external "<code>"stylance-cli"</code>" binary outside "<code>"cargo build"</code>" and omits Lightning CSS target lowering, AST token governance, and "<code>".client.js"</code>" bundling. "
+                                    <strong>"turf"</strong>" ("<a href="#src-22" class=(s::CITE_PHRASE)>"turf docs.rs"</a>") compiles SCSS/CSS inside proc-macros ("<code>"grass"</code>" + "<code>"lightningcss"</code>"), avoiding a CLI but adding proc-macro compile overhead without design-system AST checks or JS bundling. "
+                                    <strong>"Svelte 5"</strong>" components still need Node/Vite for SSR, hydrate unless "<code>"csr = false"</code>" disables interactivity ("<a href="#src-14" class=(s::CITE_PHRASE)>"SvelteKit page options"</a>"), and drop native "<code>"<slot>"</code>" projection if compiled as Light-DOM custom elements ("<code>"shadow: 'none'"</code>"). Chamfer keeps typed markup, CSS Modules, AST guardrails, and CSP-safe JS in one Cargo build."
                                 </p>
                             </details>
 
@@ -1514,6 +1592,116 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                     " tracking pitfalls on loops/nested components, serialized component snapshots, and "
                                     <code>"wire:model.live"</code>
                                     " network round-trips."
+                                </div>
+                            </li>
+                            <li id="src-20" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[20]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://tailwindcss.com/docs/compatibility" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Tailwind CSS v4 Browser Support & Compatibility"</a>
+                                    " & "
+                                    <a href="https://tailwindcss.com/blog/standalone-cli" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Tailwind Standalone CLI"</a>
+                                    ": Documents v4's minimum baseline ("
+                                    <code>"Safari 16.4+"</code>
+                                    ", "
+                                    <code>"Chrome 111+"</code>
+                                    ", "
+                                    <code>"Firefox 128+"</code>
+                                    ") driven by "
+                                    <code>"@property"</code>
+                                    ", "
+                                    <code>"color-mix()"</code>
+                                    ", and "
+                                    <code>"oklch()"</code>
+                                    ", plus the standalone Oxide executable."
+                                </div>
+                            </li>
+                            <li id="src-21" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[21]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/@scope" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"MDN CSS @scope Reference"</a>
+                                    ": Explains "
+                                    <code>"@scope"</code>
+                                    " selector scoping roots/limits and why global declarations such as "
+                                    <code>"@keyframes"</code>
+                                    " remain document-scoped rather than module-hashed."
+                                </div>
+                            </li>
+                            <li id="src-22" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[22]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://github.com/basro/stylance-rs" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"stylance-rs"</a>
+                                    " & "
+                                    <a href="https://docs.rs/turf/latest/turf/" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"turf docs.rs"</a>
+                                    ": Rust CSS Modules crates: "
+                                    <code>"stylance-rs"</code>
+                                    " pairs "
+                                    <code>"import_style!"</code>
+                                    " with an external "
+                                    <code>"stylance-cli"</code>
+                                    " bundler; "
+                                    <code>"turf"</code>
+                                    " compiles SCSS/CSS inside proc-macros ("
+                                    <code>"grass"</code>
+                                    " + "
+                                    <code>"lightningcss"</code>
+                                    ") without design-token AST checks or "
+                                    <code>".client.js"</code>
+                                    " bundling."
+                                </div>
+                            </li>
+                            <li id="src-23" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[23]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://book.leptos.dev/islands.html" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Leptos Book — Islands Mode"</a>
+                                    ": Documents "
+                                    <code>"#[island]"</code>
+                                    " for server-only HTML by default with selective WASM islands, opaque "
+                                    <code>"<leptos-children>"</code>
+                                    " boundaries, and dual "
+                                    <code>"ssr"</code>
+                                    "/"
+                                    <code>"hydrate"</code>
+                                    " compilation."
+                                </div>
+                            </li>
+                            <li id="src-24" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[24]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://hexdocs.pm/phoenix_live_view/Phoenix.LiveView.ColocatedHook.html" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Phoenix.LiveView.ColocatedHook Docs"</a>
+                                    ": Documents LiveView 1.1/1.2 compile-time extraction of component-adjacent hooks/JS/CSS into "
+                                    <code>"_build/.../phoenix-colocated"</code>
+                                    " for frontend bundlers."
+                                </div>
+                            </li>
+                            <li id="src-25" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[25]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://inertiajs.com/server-side-rendering" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Inertia.js — Server-Side Rendering Docs"</a>
+                                    ": Documents Inertia's persistent Node.js SSR server (default port "
+                                    <code>"13714"</code>
+                                    "), dual client + SSR bundle build, and process supervision alongside the backend."
+                                </div>
+                            </li>
+                            <li id="src-26" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[26]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://learn.microsoft.com/en-us/aspnet/core/blazor/components/css-isolation" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Microsoft Learn — ASP.NET Core Blazor CSS Isolation"</a>
+                                    ": Documents build-time "
+                                    <code>".razor.css"</code>
+                                    " scoping ("
+                                    <code>"[b-...]"</code>
+                                    ") into "
+                                    <code>"{PROJECT_NAME}.styles.css"</code>
+                                    ", paired with Blazor's Static SSR, SignalR, or WASM interactivity modes."
+                                </div>
+                            </li>
+                            <li id="src-27" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[27]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"React Blog — Critical Security Vulnerability in React Server Components"</a>
+                                    ": Official disclosure of "
+                                    <code>"CVE-2025-55182"</code>
+                                    " (CVSS 10.0) in the React Server Components Flight deserialization protocol."
                                 </div>
                             </li>
                         </ol>
