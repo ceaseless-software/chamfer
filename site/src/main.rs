@@ -7,8 +7,9 @@ use axum::{
 };
 use chamfer::{compile_styles, CompileConfig};
 use chamfer_site::{
-    combined_js, combined_js_hash, render_index, render_primitives, KIT_CSS, KIT_CSS_HASH,
-    SITE_CSS, SITE_CSS_HASH, THEME_INIT_JS, TOKENS_CSS,
+    combined_js, combined_js_hash, primitives_slugs, render_index, render_primitives,
+    render_primitives_route, KIT_CSS, KIT_CSS_HASH, SITE_CSS, SITE_CSS_HASH, THEME_INIT_JS,
+    TOKENS_CSS,
 };
 use std::{
     fs,
@@ -151,7 +152,7 @@ fn spawn_dev_watcher(dev_assets: Arc<RwLock<DevAssets>>) {
                 out_tokens_rs_path: None,
                 layer_name: Some("chamfer_kit".into()),
                 targets: chamfer::modern_targets(),
-                max_css_bytes: Some(32 * 1024),
+                max_css_bytes: Some(40 * 1024),
                 require_paired_rs: true,
                 emit_cargo_directives: false,
             };
@@ -200,8 +201,26 @@ async fn index(State(state): State<AppState>) -> Response {
         .into_response()
 }
 
-async fn primitives_view(State(state): State<AppState>) -> Response {
+async fn primitives_index(State(state): State<AppState>) -> Response {
     let mut html = render_primitives("/assets");
+    let cache = if state.dev.is_some() {
+        html = html.replace("</body>", &format!("{DEV_RELOAD_SCRIPT}</body>"));
+        "no-store"
+    } else {
+        "no-cache"
+    };
+    (
+        StatusCode::OK,
+        [(header::CACHE_CONTROL, HeaderValue::from_static(cache))],
+        Html(html),
+    )
+        .into_response()
+}
+
+async fn primitives_detail(State(state): State<AppState>, Path(slug): Path<String>) -> Response {
+    let Some(mut html) = render_primitives_route(&slug, "/assets") else {
+        return (StatusCode::NOT_FOUND, "Not found").into_response();
+    };
     let cache = if state.dev.is_some() {
         html = html.replace("</body>", &format!("{DEV_RELOAD_SCRIPT}</body>"));
         "no-store"
@@ -398,12 +417,23 @@ fn export_static(out_dir: &FsPath) -> Result<(), String> {
         .map_err(|e| e.to_string())?;
     fs::write(fonts_dir.join("mona-sans-mono-vf.woff2"), FONT_MONO).map_err(|e| e.to_string())?;
 
+    let slugs = primitives_slugs();
+    for slug in &slugs {
+        let Some(page_html) = render_primitives_route(slug, "../..") else {
+            return Err(format!("failed to render primitive route {slug}"));
+        };
+        let dir = out_dir.join("primitives").join(slug);
+        fs::create_dir_all(&dir).map_err(|e| format!("create primitives/{slug}: {e}"))?;
+        fs::write(dir.join("index.html"), page_html.as_bytes()).map_err(|e| e.to_string())?;
+    }
+
     println!(
-        "Exported static site to {} in {} ms\n  index.html: {} B\n  primitives/index.html: {} B\n  tokens.css: {} B\n  {css_name}: {} B\n  {kit_css_name}: {} B\n  {js_name}: {} B",
+        "Exported static site to {} in {} ms\n  index.html: {} B\n  primitives/index.html: {} B (+ {} sub-pages)\n  tokens.css: {} B\n  {css_name}: {} B\n  {kit_css_name}: {} B\n  {js_name}: {} B",
         out_dir.display(),
         start.elapsed().as_millis(),
         html.len(),
         prim_html.len(),
+        slugs.len(),
         TOKENS_CSS.len(),
         SITE_CSS.len(),
         KIT_CSS.len(),
@@ -459,7 +489,10 @@ async fn main() {
 
             let app = Router::new()
                 .route("/", get(index))
-                .route("/primitives", get(primitives_view))
+                .route("/primitives", get(primitives_index))
+                .route("/primitives/", get(primitives_index))
+                .route("/primitives/{slug}", get(primitives_detail))
+                .route("/primitives/{slug}/", get(primitives_detail))
                 .route("/healthz", get(healthz))
                 .route("/dev/version", get(dev_version))
                 .route("/assets/tokens.css", get(tokens_css))

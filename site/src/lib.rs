@@ -49,6 +49,15 @@ pub fn render_primitives(asset_prefix: &str) -> String {
     kit::primitives_page::render_primitives_page(asset_prefix, &js_hash)
 }
 
+pub fn render_primitives_route(slug: &str, asset_prefix: &str) -> Option<String> {
+    let js_hash = combined_js_hash();
+    kit::primitives_page::render_primitives_route(slug, asset_prefix, &js_hash)
+}
+
+pub fn primitives_slugs() -> Vec<&'static str> {
+    kit::primitives_docs::all_slugs()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -240,7 +249,7 @@ mod tests {
             "https://livewire.laravel.com/docs/morphing",
             "https://livewire.laravel.com/docs/nesting",
             "https://livewire.laravel.com/docs/wire-model#live-updating",
-            "/primitives#authoring",
+            "/primitives/authoring",
             "data-icon=\"folder\"",
             "data-icon=\"html\"",
             "data-icon=\"css\"",
@@ -270,44 +279,67 @@ mod tests {
     }
 
     #[test]
-    fn primitives_page_renders_all_14_doc_cards_and_usage_tabs() {
+    fn primitives_routes_render_sidebar_active_item_and_live_sources() {
         let html = render_primitives("/assets");
-        for slug in [
-            "kit-dialog",
-            "kit-alert-dialog",
-            "kit-tabs",
-            "kit-accordion",
-            "kit-collapsible",
-            "kit-popover",
-            "kit-dropdown-menu",
-            "kit-tooltip",
-            "kit-switch",
-            "kit-select",
-            "kit-radio-group",
-            "kit-field",
-            "kit-copy-button",
-            "kit-checkbox",
-            "kit-sheet",
-            "kit-combobox",
-            "kit-command",
-            "kit-slider",
-            "kit-toast-region",
-        ] {
-            assert!(html.contains(slug), "missing doc card {slug}");
+        for slug in primitives_slugs() {
+            assert!(
+                html.contains(&format!("/primitives/{slug}")),
+                "missing sidebar link for {slug}"
+            );
         }
+        assert!(html.contains("id=\"kit-dialog\""));
+        assert!(html.contains("aria-current=\"page\""));
         assert!(html.contains("Usage (.rs)"));
         assert!(html.contains("Props &amp; API"));
-        assert!(html.contains("data-toast-trigger"));
+        assert!(html.contains("dialog.rs"));
+        assert!(html.contains("dialog.client.js"));
+        assert!(html.contains("pub struct Dialog"));
+        assert!(html.contains("class ChDialog"));
+        assert!(html.contains("prim-nav-sheet"));
         assert!(html.contains("hl-k"));
-        for marker in [
-            "id=\"authoring\"",
-            "id=\"testing\"",
-            "Build your own component",
-            "Component testing",
-            "rating.rs",
-            "rating.client.js",
-        ] {
-            assert!(html.contains(marker), "missing guide marker {marker}");
+
+        assert!(render_primitives_route("nonexistent", "/assets").is_none());
+
+        for doc in kit::primitives_docs::DOCS {
+            let route = render_primitives_route(doc.slug, "/assets")
+                .unwrap_or_else(|| panic!("missing route for {}", doc.slug));
+            assert!(
+                route.contains(&format!("id=\"kit-{}\"", doc.slug)),
+                "missing article id for {}",
+                doc.slug
+            );
+            assert!(
+                route.contains(&format!("href=\"/primitives/{}\" class=\"", doc.slug)),
+                "missing active sidebar link for {}",
+                doc.slug
+            );
+            assert!(
+                route.contains(doc.source_rs_name),
+                "missing source rs tab {} for {}",
+                doc.source_rs_name,
+                doc.slug
+            );
+            if let Some((js_name, _)) = doc.source_js {
+                assert!(
+                    route.contains(js_name),
+                    "missing source js tab {js_name} for {}",
+                    doc.slug
+                );
+            }
         }
+
+        let authoring = render_primitives_route("authoring", "/assets").expect("authoring route");
+        assert!(authoring.contains("id=\"authoring\""));
+        assert!(authoring.contains("Build your own component"));
+        assert!(authoring.contains("rating.rs"));
+        assert!(authoring.contains("rating.client.js"));
+
+        let testing = render_primitives_route("testing", "/assets").expect("testing route");
+        assert!(testing.contains("id=\"testing\""));
+        assert!(testing.contains("Component testing"));
+        assert!(testing.contains("site/e2e/primitives.mjs"));
+
+        let toast = render_primitives_route("toast-region", "/assets").expect("toast route");
+        assert!(toast.contains("data-toast-trigger"));
     }
 }

@@ -792,7 +792,7 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                         </div>
                         <p class=(s::BODY_SM)>
                             "Want to build and test your own reusable component? "
-                            <a href="/primitives#authoring" class=(s::CITE_PHRASE)>"Read the 5-rule authoring & testing guide →"</a>
+                            <a href="/primitives/authoring" class=(s::CITE_PHRASE)>"Read the 5-rule authoring & testing guide →"</a>
                         </p>
                     </section>
 

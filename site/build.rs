@@ -37,7 +37,7 @@ fn main() {
         out_tokens_rs_path: None,
         layer_name: Some("chamfer_kit".into()),
         targets: chamfer::modern_targets(),
-        max_css_bytes: Some(32 * 1024),
+        max_css_bytes: Some(40 * 1024),
         require_paired_rs: true,
         emit_cargo_directives: true,
     };

@@ -6,15 +6,60 @@ use crate::{
 use chamfer_ui::{CopyButton, TabItem, TabOrientation, Tabs};
 use hypertext::{prelude::*, Raw};
 
+pub const DEFAULT_SLUG: &str = "dialog";
+
+pub const CATEGORIES: &[&str] = &[
+    "Overlays",
+    "Menus & Floating",
+    "Disclosure & Nav",
+    "Form Controls",
+    "Feedback & Utilities",
+];
+
+pub const GUIDE_SLUGS: &[(&str, &str)] = &[
+    ("authoring", "Build your own"),
+    ("testing", "Component testing"),
+];
+
 pub struct PrimitiveDoc {
     pub slug: &'static str,
+    pub category: &'static str,
     pub title: &'static str,
     pub tag: &'static str,
     pub keyboard: &'static str,
     pub summary: &'static str,
     pub usage_rs: &'static str,
+    pub source_rs_name: &'static str,
+    pub source_rs: &'static str,
+    pub source_js: Option<(&'static str, &'static str)>,
     pub props: &'static [(&'static str, &'static str, &'static str)],
     pub data_attrs: &'static [&'static str],
+}
+
+pub fn all_slugs() -> Vec<&'static str> {
+    DOCS.iter()
+        .map(|d| d.slug)
+        .chain(GUIDE_SLUGS.iter().map(|(s, _)| *s))
+        .collect()
+}
+
+pub fn find_doc(slug: &str) -> Option<&'static PrimitiveDoc> {
+    DOCS.iter().find(|d| d.slug == slug)
+}
+
+pub fn is_valid_slug(slug: &str) -> bool {
+    find_doc(slug).is_some() || GUIDE_SLUGS.iter().any(|(s, _)| *s == slug)
+}
+
+pub fn slug_title(slug: &str) -> &str {
+    if let Some(doc) = find_doc(slug) {
+        return doc.title;
+    }
+    GUIDE_SLUGS
+        .iter()
+        .find(|(s, _)| *s == slug)
+        .map(|(_, t)| *t)
+        .unwrap_or(slug)
 }
 
 fn render_code_panel(file_label: &str, code: &str, ext: &str) -> String {
@@ -260,26 +305,48 @@ pub fn render_doc_tabs(doc: &PrimitiveDoc) -> impl Renderable {
     .render()
     .into_inner();
 
+    let mut items = vec![
+        TabItem {
+            id: "usage".into(),
+            label: "Usage (.rs)".into(),
+            content: usage_html,
+            is_code: false,
+            is_raw_html: true,
+        },
+        TabItem {
+            id: "props".into(),
+            label: "Props & API".into(),
+            content: props_html,
+            is_code: false,
+            is_raw_html: true,
+        },
+        TabItem {
+            id: "source-rs".into(),
+            label: doc.source_rs_name.into(),
+            content: render_code_panel(
+                &format!("crates/chamfer-ui/src/{}", doc.source_rs_name),
+                doc.source_rs,
+                "rs",
+            ),
+            is_code: false,
+            is_raw_html: true,
+        },
+    ];
+    if let Some((js_name, js_src)) = doc.source_js {
+        items.push(TabItem {
+            id: "source-js".into(),
+            label: js_name.into(),
+            content: render_code_panel(&format!("crates/chamfer-ui/src/{js_name}"), js_src, "js"),
+            is_code: false,
+            is_raw_html: true,
+        });
+    }
+
     Tabs {
         id_prefix: format!("doc-{}", doc.slug),
         aria_label: format!("{} documentation", doc.title),
         orientation: TabOrientation::Horizontal,
-        items: vec![
-            TabItem {
-                id: "usage".into(),
-                label: "Usage (.rs)".into(),
-                content: usage_html,
-                is_code: false,
-                is_raw_html: true,
-            },
-            TabItem {
-                id: "props".into(),
-                label: "Props & API".into(),
-                content: props_html,
-                is_code: false,
-                is_raw_html: true,
-            },
-        ],
+        items,
         root_class: Some(p::DOC_TABS_ROOT.into()),
         list_class: Some(p::DOC_TABS_LIST.into()),
         tab_class: Some(p::DOC_TAB_BTN.into()),
@@ -289,8 +356,10 @@ pub fn render_doc_tabs(doc: &PrimitiveDoc) -> impl Renderable {
 }
 
 pub const DOCS: &[PrimitiveDoc] = &[
+    // ── Overlays ──────────────────────────────────────────────────────────────
     PrimitiveDoc {
         slug: "dialog",
+        category: "Overlays",
         title: "Dialog",
         tag: "<ch-dialog>",
         keyboard: "Esc closes · focus restored",
@@ -306,6 +375,9 @@ pub const DOCS: &[PrimitiveDoc] = &[
     body_class: Some(s::DIALOG_BODY.into()),
     children: rsx! { <p>"Modal content here."</p> },
 }"#,
+        source_rs_name: "dialog.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/dialog.rs"),
+        source_js: Some(("dialog.client.js", include_str!("../../crates/chamfer-ui/src/dialog.client.js"))),
         props: &[
             ("id", "String", "Matched by [data-open-dialog=\"<id>\"]"),
             ("title", "String", "Wired to aria-labelledby"),
@@ -317,6 +389,7 @@ pub const DOCS: &[PrimitiveDoc] = &[
     },
     PrimitiveDoc {
         slug: "alert-dialog",
+        category: "Overlays",
         title: "AlertDialog",
         tag: "<ch-alert-dialog>",
         keyboard: "Backdrop locked · Esc optional",
@@ -335,6 +408,9 @@ pub const DOCS: &[PrimitiveDoc] = &[
         <button data-alert-action>"Confirm"</button>
     },
 }"#,
+        source_rs_name: "alert_dialog.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/alert_dialog.rs"),
+        source_js: Some(("alert_dialog.client.js", include_str!("../../crates/chamfer-ui/src/alert_dialog.client.js"))),
         props: &[
             ("id", "String", "Matched by [data-open-alert-dialog=\"<id>\"]"),
             ("title", "String", "Wired to aria-labelledby"),
@@ -345,92 +421,78 @@ pub const DOCS: &[PrimitiveDoc] = &[
         data_attrs: &["role=\"alertdialog\"", "data-state", "data-closing", "data-alert-cancel"],
     },
     PrimitiveDoc {
-        slug: "tabs",
-        title: "Tabs",
-        tag: "<ch-tabs>",
-        keyboard: "ArrowLeft/Right · Home · End",
-        summary: "WAI-ARIA tablist with roving tabindex, horizontal or vertical orientation, and zero-flash SSR first tab.",
-        usage_rs: r#"Tabs {
-    id_prefix: "settings".into(),
-    aria_label: "Account settings".into(),
-    orientation: TabOrientation::Horizontal,
-    items: vec![TabItem {
-        id: "general".into(),
-        label: "General".into(),
-        content: "Profile fields".into(),
-        is_code: false,
-        is_raw_html: false,
-    }],
-    list_class: Some(s::TABS_LIST.into()),
-    tab_class: Some(s::TAB_BTN.into()),
-    panel_class: Some(s::TAB_PANEL.into()),
-    ..Default::default()
+        slug: "sheet",
+        category: "Overlays",
+        title: "Sheet",
+        tag: "<ch-dialog data-sheet>",
+        keyboard: "Esc closes · backdrop click",
+        summary: "Edge-sliding drawer built on native <dialog> and <ch-dialog>—zero extra JS, inherits scroll lock and Escape stack.",
+        usage_rs: r#"Sheet {
+    id: "filters".into(),
+    title: "Filter results".into(),
+    description: Some("Adjust visibility.".into()),
+    close_label: "Close sheet".into(),
+    side: SheetSide::Right,
+    dialog_class: Some(s::SHEET_DIALOG.into()),
+    header_class: Some(s::DIALOG_HEAD.into()),
+    title_class: Some(s::DIALOG_TITLE.into()),
+    close_class: Some(s::DIALOG_CLOSE.into()),
+    body_class: Some(s::DIALOG_BODY.into()),
+    children: rsx! { <p>"Filters here."</p> },
 }"#,
+        source_rs_name: "sheet.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/sheet.rs"),
+        source_js: None,
         props: &[
-            ("id_prefix", "String", "Unique prefix for tab/panel IDs"),
-            ("aria_label", "String", "Accessible name for role=\"tablist\""),
-            ("orientation", "TabOrientation", "Horizontal or Vertical"),
-            ("items", "Vec<TabItem>", "id, label, content, is_code, is_raw_html"),
-            ("*_class", "Option<String>", "root, list, tab, panel, code"),
+            ("id", "String", "Matched by [data-open-dialog=\"<id>\"]"),
+            ("side", "SheetSide", "Right, Left, Top, or Bottom"),
+            ("title", "String", "Wired to aria-labelledby"),
+            ("description", "Option<String>", "Wired to aria-describedby"),
+            ("children", "R: Renderable", "Any hypertext drawer body"),
         ],
-        data_attrs: &["data-state=\"active|inactive\"", "aria-selected", "data-orientation"],
+        data_attrs: &["data-sheet", "data-side", "data-state", "data-closing"],
     },
     PrimitiveDoc {
-        slug: "accordion",
-        title: "Accordion",
-        tag: "<ch-accordion>",
-        keyboard: "ArrowUp/Down · Home · End",
-        summary: "Single or multi-open disclosure stack animating smoothly to intrinsic height via interpolate-size + data-closing.",
-        usage_rs: r#"Accordion {
-    id_prefix: "faq".into(),
-    mode: AccordionMode::Single,
-    items: vec![AccordionItem {
-        id: "a1".into(),
-        trigger: "Why Light DOM?".into(),
-        content: "Tokens flow right in.".into(),
-        default_open: true,
+        slug: "command",
+        category: "Overlays",
+        title: "Command",
+        tag: "<ch-command>",
+        keyboard: "⌘K / Ctrl+K · Arrow · Enter",
+        summary: "Grouped modal command palette with live search filtering, empty group hiding, keyboard shortcuts, and Escape stack.",
+        usage_rs: r##"Command {
+    id: "cmd".into(),
+    placeholder: "Jump to...".into(),
+    empty_text: "No match.".into(),
+    shortcut_key: Some("k".into()),
+    items: vec![CommandItem {
+        id: "go-slider".into(),
+        label: "Slider".into(),
+        href: Some("/primitives/slider".into()),
+        group: Some("Form Controls".into()),
+        shortcut: None,
         disabled: false,
     }],
-    root_class: Some(s::ACCORDION.into()),
-    item_class: Some(s::ACCORDION_ITEM.into()),
-    trigger_class: Some(s::ACCORDION_TRIGGER.into()),
-    content_class: Some(s::ACCORDION_CONTENT.into()),
-}"#,
+    dialog_class: Some(s::CMD_DIALOG.into()),
+    input_class: Some(s::CMD_INPUT.into()),
+    list_class: Some(s::CMD_LIST.into()),
+    ..Default::default()
+}"##,
+        source_rs_name: "command.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/command.rs"),
+        source_js: Some(("command.client.js", include_str!("../../crates/chamfer-ui/src/command.client.js"))),
         props: &[
-            ("id_prefix", "String", "Unique prefix for trigger/panel IDs"),
-            ("mode", "AccordionMode", "Single (exclusive) or Multiple"),
-            ("items", "Vec<AccordionItem>", "id, trigger, content, default_open, disabled"),
-            ("*_class", "Option<String>", "root, item, trigger, content"),
+            ("id", "String", "Matched by [data-open-command=\"<id>\"]"),
+            ("shortcut_key", "Option<String>", "Global Cmd/Ctrl + key opener"),
+            ("items", "Vec<CommandItem>", "Grouped links or action buttons"),
+            ("empty_text", "String", "Shown when no items match query"),
+            ("*_class", "Option<String>", "dialog, input, list, group, item"),
         ],
-        data_attrs: &["data-state=\"open|closed\"", "data-closing", "aria-expanded"],
+        data_attrs: &["data-shortcut", "data-command-item", "data-highlighted"],
     },
-    PrimitiveDoc {
-        slug: "collapsible",
-        title: "Collapsible",
-        tag: "<ch-collapsible>",
-        keyboard: "Enter/Space · Esc collapses",
-        summary: "Standalone single-trigger disclosure with interruptible height + opacity transitions and Escape dismissal.",
-        usage_rs: r#"Collapsible {
-    id: "more-info".into(),
-    trigger_label: "Toggle details".into(),
-    default_open: false,
-    disabled: false,
-    root_class: None,
-    trigger_class: Some(s::BTN.into()),
-    panel_class: Some(s::PANEL.into()),
-    children: "Hidden details revealed smoothly.",
-}"#,
-        props: &[
-            ("id", "String", "Panel ID wired to aria-controls"),
-            ("trigger_label", "String", "Button text"),
-            ("default_open", "bool", "Initial SSR state"),
-            ("disabled", "bool", "Disables trigger button"),
-            ("children", "R: Renderable", "Panel body"),
-        ],
-        data_attrs: &["data-state=\"open|closed\"", "data-closing", "aria-expanded"],
-    },
+    // ── Menus & Floating ──────────────────────────────────────────────────────
     PrimitiveDoc {
         slug: "popover",
+        category: "Menus & Floating",
         title: "Popover",
         tag: "<ch-popover>",
         keyboard: "Esc closes · outside click",
@@ -445,6 +507,9 @@ pub const DOCS: &[PrimitiveDoc] = &[
     panel_class: Some(s::FLOAT_PANEL.into()),
     children: "Contextual actions and controls.",
 }"#,
+        source_rs_name: "popover.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/popover.rs"),
+        source_js: Some(("popover.client.js", include_str!("../../crates/chamfer-ui/src/popover.client.js"))),
         props: &[
             ("id", "String", "Panel ID wired to aria-controls"),
             ("side", "PopoverSide", "Top, Bottom, Left, Right (auto-flips)"),
@@ -456,6 +521,7 @@ pub const DOCS: &[PrimitiveDoc] = &[
     },
     PrimitiveDoc {
         slug: "dropdown-menu",
+        category: "Menus & Floating",
         title: "DropdownMenu",
         tag: "<ch-menu>",
         keyboard: "ArrowUp/Down · typeahead · Esc",
@@ -486,6 +552,9 @@ pub const DOCS: &[PrimitiveDoc] = &[
     label_class: Some(s::MENU_LABEL.into()),
     separator_class: Some(s::MENU_SEP.into()),
 }"#,
+        source_rs_name: "dropdown_menu.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/dropdown_menu.rs"),
+        source_js: Some(("dropdown_menu.client.js", include_str!("../../crates/chamfer-ui/src/dropdown_menu.client.js"))),
         props: &[
             ("id", "String", "Menu ID wired to aria-controls"),
             ("trigger_label", "String", "Button text"),
@@ -495,58 +564,8 @@ pub const DOCS: &[PrimitiveDoc] = &[
         data_attrs: &["popover=\"manual\"", "role=\"menuitemcheckbox\"", "data-highlighted"],
     },
     PrimitiveDoc {
-        slug: "tooltip",
-        title: "Tooltip",
-        tag: "<ch-tooltip>",
-        keyboard: "Hover / focus · Esc hides",
-        summary: "Delayed floating tooltip that transfers instantly (0ms) across adjacent triggers once warm.",
-        usage_rs: r#"Tooltip {
-    id: "copy-tip".into(),
-    content: "Copy snippet".into(),
-    side: PopoverSide::Top,
-    delay_ms: 220,
-    root_class: Some(s::TOOLTIP_WRAP.into()),
-    content_class: Some(s::TOOLTIP_CONTENT.into()),
-    trigger: rsx! {
-        <button class=(s::BTN)>"Hover me"</button>
-    },
-}"#,
-        props: &[
-            ("id", "String", "Wired to trigger aria-describedby"),
-            ("content", "String", "Tooltip text"),
-            ("side", "PopoverSide", "Top, Bottom, Left, Right"),
-            ("delay_ms", "u32", "Initial hover delay (skipped when warm)"),
-            ("trigger", "R: Renderable", "Button, link, or focusable element"),
-        ],
-        data_attrs: &["data-state", "data-instant", "data-closing", "aria-describedby"],
-    },
-    PrimitiveDoc {
-        slug: "switch",
-        title: "Switch",
-        tag: "<ch-switch>",
-        keyboard: "Space / Enter toggles",
-        summary: "Form-synced role=\"switch\" button with GPU transform thumb slide and hidden checkbox input.",
-        usage_rs: r#"Switch {
-    id: "notify".into(),
-    name: Some("notifications".into()),
-    value: Some("yes".into()),
-    checked: false,
-    disabled: false,
-    label: "Enable notifications".into(),
-    root_class: Some(s::SWITCH_TRACK.into()),
-    thumb_class: Some(s::SWITCH_THUMB.into()),
-}"#,
-        props: &[
-            ("id", "String", "Button ID (pair with <label for=\"...\">)"),
-            ("name / value", "Option<String>", "Hidden checkbox synced for forms"),
-            ("checked", "bool", "Initial aria-checked state"),
-            ("disabled", "bool", "Disables interaction"),
-            ("label", "String", "Accessible aria-label"),
-        ],
-        data_attrs: &["role=\"switch\"", "data-state=\"checked|unchecked\"", "aria-checked"],
-    },
-    PrimitiveDoc {
         slug: "select",
+        category: "Menus & Floating",
         title: "Select",
         tag: "<ch-select>",
         keyboard: "ArrowUp/Down · typeahead · Enter",
@@ -566,6 +585,9 @@ pub const DOCS: &[PrimitiveDoc] = &[
     list_class: Some(s::SELECT_LIST.into()),
     option_class: Some(s::SELECT_OPTION.into()),
 }"#,
+        source_rs_name: "select.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/select.rs"),
+        source_js: Some(("select.client.js", include_str!("../../crates/chamfer-ui/src/select.client.js"))),
         props: &[
             ("id / name", "String", "Trigger ID and hidden input name"),
             ("placeholder", "String", "Shown when value is None"),
@@ -576,7 +598,234 @@ pub const DOCS: &[PrimitiveDoc] = &[
         data_attrs: &["popover=\"manual\"", "--anchor-width", "--available-height", "data-highlighted"],
     },
     PrimitiveDoc {
+        slug: "combobox",
+        category: "Menus & Floating",
+        title: "Combobox",
+        tag: "<ch-combobox>",
+        keyboard: "Type filters · Arrow · Enter",
+        summary: "Searchable autocomplete listbox in native top layer (popover=\"manual\") with aria-activedescendant and empty state.",
+        usage_rs: r#"Combobox {
+    id: "crate-pick".into(),
+    name: "crate".into(),
+    placeholder: "Search crates...".into(),
+    empty_text: "No matching crate.".into(),
+    value: None,
+    options: vec![SelectOption {
+        value: "axum".into(),
+        label: "Axum".into(),
+        disabled: false,
+    }],
+    root_class: Some(s::FLOAT_ROOT.into()),
+    input_class: Some(s::FIELD_INPUT.into()),
+    list_class: Some(s::SELECT_LIST.into()),
+    option_class: Some(s::SELECT_OPTION.into()),
+    empty_class: Some(s::FIELD_HINT.into()),
+}"#,
+        source_rs_name: "combobox.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/combobox.rs"),
+        source_js: Some(("combobox.client.js", include_str!("../../crates/chamfer-ui/src/combobox.client.js"))),
+        props: &[
+            ("id / name", "String", "Input ID and hidden value name"),
+            ("placeholder", "String", "Input placeholder text"),
+            ("empty_text", "String", "Shown when filter matches 0 items"),
+            ("options", "Vec<SelectOption>", "Reuses SelectOption items"),
+            ("*_class", "Option<String>", "root, input, list, option, empty"),
+        ],
+        data_attrs: &["role=\"combobox\"", "popover=\"manual\"", "aria-activedescendant"],
+    },
+    PrimitiveDoc {
+        slug: "tooltip",
+        category: "Menus & Floating",
+        title: "Tooltip",
+        tag: "<ch-tooltip>",
+        keyboard: "Hover / focus · Esc hides",
+        summary: "Delayed floating tooltip that transfers instantly (0ms) across adjacent triggers once warm.",
+        usage_rs: r#"Tooltip {
+    id: "copy-tip".into(),
+    content: "Copy snippet".into(),
+    side: PopoverSide::Top,
+    delay_ms: 220,
+    root_class: Some(s::TOOLTIP_WRAP.into()),
+    content_class: Some(s::TOOLTIP_CONTENT.into()),
+    trigger: rsx! {
+        <button class=(s::BTN)>"Hover me"</button>
+    },
+}"#,
+        source_rs_name: "tooltip.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/tooltip.rs"),
+        source_js: Some(("tooltip.client.js", include_str!("../../crates/chamfer-ui/src/tooltip.client.js"))),
+        props: &[
+            ("id", "String", "Wired to trigger aria-describedby"),
+            ("content", "String", "Tooltip text"),
+            ("side", "PopoverSide", "Top, Bottom, Left, Right"),
+            ("delay_ms", "u32", "Initial hover delay (skipped when warm)"),
+            ("trigger", "R: Renderable", "Button, link, or focusable element"),
+        ],
+        data_attrs: &["data-state", "data-instant", "data-closing", "aria-describedby"],
+    },
+    // ── Disclosure & Nav ──────────────────────────────────────────────────────
+    PrimitiveDoc {
+        slug: "tabs",
+        category: "Disclosure & Nav",
+        title: "Tabs",
+        tag: "<ch-tabs>",
+        keyboard: "ArrowLeft/Right · Home · End",
+        summary: "WAI-ARIA tablist with roving tabindex, horizontal or vertical orientation, and zero-flash SSR first tab.",
+        usage_rs: r#"Tabs {
+    id_prefix: "settings".into(),
+    aria_label: "Account settings".into(),
+    orientation: TabOrientation::Horizontal,
+    items: vec![TabItem {
+        id: "general".into(),
+        label: "General".into(),
+        content: "Profile fields".into(),
+        is_code: false,
+        is_raw_html: false,
+    }],
+    list_class: Some(s::TABS_LIST.into()),
+    tab_class: Some(s::TAB_BTN.into()),
+    panel_class: Some(s::TAB_PANEL.into()),
+    ..Default::default()
+}"#,
+        source_rs_name: "tabs.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/tabs.rs"),
+        source_js: Some(("tabs.client.js", include_str!("../../crates/chamfer-ui/src/tabs.client.js"))),
+        props: &[
+            ("id_prefix", "String", "Unique prefix for tab/panel IDs"),
+            ("aria_label", "String", "Accessible name for role=\"tablist\""),
+            ("orientation", "TabOrientation", "Horizontal or Vertical"),
+            ("items", "Vec<TabItem>", "id, label, content, is_code, is_raw_html"),
+            ("*_class", "Option<String>", "root, list, tab, panel, code"),
+        ],
+        data_attrs: &["data-state=\"active|inactive\"", "aria-selected", "data-orientation"],
+    },
+    PrimitiveDoc {
+        slug: "accordion",
+        category: "Disclosure & Nav",
+        title: "Accordion",
+        tag: "<ch-accordion>",
+        keyboard: "ArrowUp/Down · Home · End",
+        summary: "Single or multi-open disclosure stack animating smoothly to intrinsic height via interpolate-size + data-closing.",
+        usage_rs: r#"Accordion {
+    id_prefix: "faq".into(),
+    mode: AccordionMode::Single,
+    items: vec![AccordionItem {
+        id: "a1".into(),
+        trigger: "Why Light DOM?".into(),
+        content: "Tokens flow right in.".into(),
+        default_open: true,
+        disabled: false,
+    }],
+    root_class: Some(s::ACCORDION.into()),
+    item_class: Some(s::ACCORDION_ITEM.into()),
+    trigger_class: Some(s::ACCORDION_TRIGGER.into()),
+    content_class: Some(s::ACCORDION_CONTENT.into()),
+}"#,
+        source_rs_name: "accordion.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/accordion.rs"),
+        source_js: Some(("accordion.client.js", include_str!("../../crates/chamfer-ui/src/accordion.client.js"))),
+        props: &[
+            ("id_prefix", "String", "Unique prefix for trigger/panel IDs"),
+            ("mode", "AccordionMode", "Single (exclusive) or Multiple"),
+            ("items", "Vec<AccordionItem>", "id, trigger, content, default_open, disabled"),
+            ("*_class", "Option<String>", "root, item, trigger, content"),
+        ],
+        data_attrs: &["data-state=\"open|closed\"", "data-closing", "aria-expanded"],
+    },
+    PrimitiveDoc {
+        slug: "collapsible",
+        category: "Disclosure & Nav",
+        title: "Collapsible",
+        tag: "<ch-collapsible>",
+        keyboard: "Enter/Space · Esc collapses",
+        summary: "Standalone single-trigger disclosure with interruptible height + opacity transitions and Escape dismissal.",
+        usage_rs: r#"Collapsible {
+    id: "more-info".into(),
+    trigger_label: "Toggle details".into(),
+    default_open: false,
+    disabled: false,
+    root_class: None,
+    trigger_class: Some(s::BTN.into()),
+    panel_class: Some(s::PANEL.into()),
+    children: "Hidden details revealed smoothly.",
+}"#,
+        source_rs_name: "collapsible.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/collapsible.rs"),
+        source_js: Some(("collapsible.client.js", include_str!("../../crates/chamfer-ui/src/collapsible.client.js"))),
+        props: &[
+            ("id", "String", "Panel ID wired to aria-controls"),
+            ("trigger_label", "String", "Button text"),
+            ("default_open", "bool", "Initial SSR state"),
+            ("disabled", "bool", "Disables trigger button"),
+            ("children", "R: Renderable", "Panel body"),
+        ],
+        data_attrs: &["data-state=\"open|closed\"", "data-closing", "aria-expanded"],
+    },
+    // ── Form Controls ─────────────────────────────────────────────────────────
+    PrimitiveDoc {
+        slug: "checkbox",
+        category: "Form Controls",
+        title: "Checkbox",
+        tag: "<ch-checkbox>",
+        keyboard: "Space toggles · form reset",
+        summary: "Native checkbox with tri-state indeterminate support, indicator slot, description linkage, and form reset sync.",
+        usage_rs: r#"Checkbox {
+    id: "agree".into(),
+    name: "select_all".into(),
+    value: "all".into(),
+    label: "Select all items".into(),
+    description: Some("Includes archived rows.".into()),
+    checked: false,
+    indeterminate: true,
+    disabled: false,
+    required: false,
+    invalid: false,
+    ..Default::default()
+}"#,
+        source_rs_name: "checkbox.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/checkbox.rs"),
+        source_js: Some(("checkbox.client.js", include_str!("../../crates/chamfer-ui/src/checkbox.client.js"))),
+        props: &[
+            ("indeterminate", "bool", "Syncs input.indeterminate on mount"),
+            ("checked", "bool", "Initial checked state"),
+            ("description", "Option<String>", "Wired to aria-describedby"),
+            ("invalid", "bool", "Sets aria-invalid & data-invalid"),
+            ("*_class", "Option<String>", "root, control, indicator, label"),
+        ],
+        data_attrs: &["data-state=\"checked|unchecked|indeterminate\"", "data-indeterminate"],
+    },
+    PrimitiveDoc {
+        slug: "switch",
+        category: "Form Controls",
+        title: "Switch",
+        tag: "<ch-switch>",
+        keyboard: "Space / Enter toggles",
+        summary: "Form-synced role=\"switch\" button with GPU transform thumb slide and hidden checkbox input.",
+        usage_rs: r#"Switch {
+    id: "notify".into(),
+    name: Some("notifications".into()),
+    value: Some("yes".into()),
+    checked: false,
+    disabled: false,
+    label: "Enable notifications".into(),
+    root_class: Some(s::SWITCH_TRACK.into()),
+    thumb_class: Some(s::SWITCH_THUMB.into()),
+}"#,
+        source_rs_name: "switch.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/switch.rs"),
+        source_js: Some(("switch.client.js", include_str!("../../crates/chamfer-ui/src/switch.client.js"))),
+        props: &[
+            ("id", "String", "Button ID (pair with <label for=\"...\">)"),
+            ("name / value", "Option<String>", "Hidden checkbox synced for forms"),
+            ("checked", "bool", "Initial aria-checked state"),
+            ("disabled", "bool", "Disables interaction"),
+            ("label", "String", "Accessible aria-label"),
+        ],
+        data_attrs: &["role=\"switch\"", "data-state=\"checked|unchecked\"", "aria-checked"],
+    },
+    PrimitiveDoc {
         slug: "radio-group",
+        category: "Form Controls",
         title: "RadioGroup",
         tag: "<ch-radio-group>",
         keyboard: "Arrow keys move + select",
@@ -601,6 +850,9 @@ pub const DOCS: &[PrimitiveDoc] = &[
     root_class: Some(s::RADIO_GROUP.into()),
     item_class: Some(s::RADIO_ITEM.into()),
 }"#,
+        source_rs_name: "radio_group.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/radio_group.rs"),
+        source_js: Some(("radio_group.client.js", include_str!("../../crates/chamfer-ui/src/radio_group.client.js"))),
         props: &[
             ("name", "String", "Hidden input name for form submit"),
             ("aria_label", "String", "Accessible group label"),
@@ -611,176 +863,8 @@ pub const DOCS: &[PrimitiveDoc] = &[
         data_attrs: &["role=\"radiogroup\"", "data-state=\"checked|unchecked\"", "aria-checked"],
     },
     PrimitiveDoc {
-        slug: "field",
-        title: "Field",
-        tag: "Pure Rust SSR",
-        keyboard: "Native label → input focus",
-        summary: "Zero-JS form field wrapper wiring label, hint, error text, required marker, and invalid state cleanly.",
-        usage_rs: r#"Field {
-    id: "email".into(),
-    label: "Work email".into(),
-    hint: Some("Used for release notes.".into()),
-    error: Some("Enter a valid email.".into()),
-    required: true,
-    disabled: false,
-    root_class: Some(s::FIELD_ROOT.into()),
-    label_class: Some(s::FIELD_LABEL.into()),
-    hint_class: Some(s::FIELD_HINT.into()),
-    error_class: Some(s::FIELD_ERROR.into()),
-    control: rsx! { <input id="email" type="email" /> },
-}"#,
-        props: &[
-            ("id", "String", "Base ID for label, hint, and error"),
-            ("label", "String", "Visible <label for=\"<id>\">"),
-            ("hint / error", "Option<String>", "Optional helper and error lines"),
-            ("required / disabled", "bool", "Sets data-required / data-disabled"),
-            ("control", "R: Renderable", "Your input, select, or textarea"),
-        ],
-        data_attrs: &["data-invalid", "data-required", "data-disabled"],
-    },
-    PrimitiveDoc {
-        slug: "copy-button",
-        title: "CopyButton",
-        tag: "<ch-copy>",
-        keyboard: "Enter / Space copies",
-        summary: "Clipboard button with data-state=\"copied\" confirmation and polite aria-live feedback—zero global JS.",
-        usage_rs: r#"CopyButton {
-    text: "cargo add chamfer chamfer-ui".into(),
-    label: "Copy install command".into(),
-    copied_label: "Copied!".into(),
-    button_class: Some(s::BTN.into()),
-}"#,
-        props: &[
-            ("text", "String", "Exact string written to clipboard"),
-            ("label", "String", "Default button text"),
-            ("copied_label", "String", "Temporary confirmation label"),
-            ("button_class", "Option<String>", "Optional scoped class"),
-        ],
-        data_attrs: &["data-state=\"idle|copied\"", "data-copied-label", "aria-live=\"polite\""],
-    },
-    PrimitiveDoc {
-        slug: "checkbox",
-        title: "Checkbox",
-        tag: "<ch-checkbox>",
-        keyboard: "Space toggles · form reset",
-        summary: "Native checkbox with tri-state indeterminate support, indicator slot, description linkage, and form reset sync.",
-        usage_rs: r#"Checkbox {
-    id: "agree".into(),
-    name: "select_all".into(),
-    value: "all".into(),
-    label: "Select all items".into(),
-    description: Some("Includes archived rows.".into()),
-    checked: false,
-    indeterminate: true,
-    disabled: false,
-    required: false,
-    invalid: false,
-    ..Default::default()
-}"#,
-        props: &[
-            ("indeterminate", "bool", "Syncs input.indeterminate on mount"),
-            ("checked", "bool", "Initial checked state"),
-            ("description", "Option<String>", "Wired to aria-describedby"),
-            ("invalid", "bool", "Sets aria-invalid & data-invalid"),
-            ("*_class", "Option<String>", "root, control, indicator, label"),
-        ],
-        data_attrs: &["data-state=\"checked|unchecked|indeterminate\"", "data-indeterminate"],
-    },
-    PrimitiveDoc {
-        slug: "sheet",
-        title: "Sheet",
-        tag: "<ch-dialog data-sheet>",
-        keyboard: "Esc closes · backdrop click",
-        summary: "Edge-sliding drawer built on native <dialog> and <ch-dialog>—zero extra JS, inherits scroll lock and Escape stack.",
-        usage_rs: r#"Sheet {
-    id: "filters".into(),
-    title: "Filter results".into(),
-    description: Some("Adjust visibility.".into()),
-    close_label: "Close sheet".into(),
-    side: SheetSide::Right,
-    dialog_class: Some(s::SHEET_DIALOG.into()),
-    header_class: Some(s::DIALOG_HEAD.into()),
-    title_class: Some(s::DIALOG_TITLE.into()),
-    close_class: Some(s::DIALOG_CLOSE.into()),
-    body_class: Some(s::DIALOG_BODY.into()),
-    children: rsx! { <p>"Filters here."</p> },
-}"#,
-        props: &[
-            ("id", "String", "Matched by [data-open-dialog=\"<id>\"]"),
-            ("side", "SheetSide", "Right, Left, Top, or Bottom"),
-            ("title", "String", "Wired to aria-labelledby"),
-            ("description", "Option<String>", "Wired to aria-describedby"),
-            ("children", "R: Renderable", "Any hypertext drawer body"),
-        ],
-        data_attrs: &["data-sheet", "data-side", "data-state", "data-closing"],
-    },
-    PrimitiveDoc {
-        slug: "combobox",
-        title: "Combobox",
-        tag: "<ch-combobox>",
-        keyboard: "Type filters · Arrow · Enter",
-        summary: "Searchable autocomplete listbox in native top layer (popover=\"manual\") with aria-activedescendant and empty state.",
-        usage_rs: r#"Combobox {
-    id: "crate-pick".into(),
-    name: "crate".into(),
-    placeholder: "Search crates...".into(),
-    empty_text: "No matching crate.".into(),
-    value: None,
-    options: vec![SelectOption {
-        value: "axum".into(),
-        label: "Axum".into(),
-        disabled: false,
-    }],
-    root_class: Some(s::FLOAT_ROOT.into()),
-    input_class: Some(s::FIELD_INPUT.into()),
-    list_class: Some(s::SELECT_LIST.into()),
-    option_class: Some(s::SELECT_OPTION.into()),
-    empty_class: Some(s::FIELD_HINT.into()),
-}"#,
-        props: &[
-            ("id / name", "String", "Input ID and hidden value name"),
-            ("placeholder", "String", "Input placeholder text"),
-            ("empty_text", "String", "Shown when filter matches 0 items"),
-            ("options", "Vec<SelectOption>", "Reuses SelectOption items"),
-            ("*_class", "Option<String>", "root, input, list, option, empty"),
-        ],
-        data_attrs: &["role=\"combobox\"", "popover=\"manual\"", "aria-activedescendant"],
-    },
-    PrimitiveDoc {
-        slug: "command",
-        title: "Command",
-        tag: "<ch-command>",
-        keyboard: "⌘K / Ctrl+K · Arrow · Enter",
-        summary: "Grouped modal command palette with live search filtering, empty group hiding, keyboard shortcuts, and Escape stack.",
-        usage_rs: r##"Command {
-    id: "cmd".into(),
-    placeholder: "Jump to...".into(),
-    empty_text: "No match.".into(),
-    shortcut_key: Some("k".into()),
-    items: vec![CommandItem {
-        id: "go-slider".into(),
-        label: "Slider".into(),
-        href: Some("#kit-slider".into()),
-        group: Some("Primitives".into()),
-        shortcut: None,
-        disabled: false,
-    }],
-    dialog_class: Some(s::CMD_DIALOG.into()),
-    input_class: Some(s::CMD_INPUT.into()),
-    list_class: Some(s::CMD_LIST.into()),
-    ..Default::default()
-}"##,
-        props: &[
-            ("id", "String", "Matched by [data-open-command=\"<id>\"]"),
-            ("shortcut_key", "Option<String>", "Global Cmd/Ctrl + key opener"),
-            ("items", "Vec<CommandItem>", "Grouped links or action buttons"),
-            ("empty_text", "String", "Shown when no items match query"),
-            ("*_class", "Option<String>", "dialog, input, list, group, item"),
-        ],
-        data_attrs: &["data-shortcut", "data-command-item", "data-highlighted"],
-    },
-    PrimitiveDoc {
         slug: "slider",
+        category: "Form Controls",
         title: "Slider",
         tag: "<ch-slider>",
         keyboard: "Arrow · PageUp/Down · Home/End",
@@ -799,6 +883,9 @@ pub const DOCS: &[PrimitiveDoc] = &[
     range_class: Some(s::SLIDER_RANGE.into()),
     thumb_class: Some(s::SLIDER_THUMB.into()),
 }"#,
+        source_rs_name: "slider.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/slider.rs"),
+        source_js: Some(("slider.client.js", include_str!("../../crates/chamfer-ui/src/slider.client.js"))),
         props: &[
             ("min / max / step", "f64", "Clamped and snapped range values"),
             ("value", "f64", "Initial SSR value and --slider-pct"),
@@ -809,7 +896,41 @@ pub const DOCS: &[PrimitiveDoc] = &[
         data_attrs: &["role=\"slider\"", "aria-valuenow", "--slider-pct"],
     },
     PrimitiveDoc {
+        slug: "field",
+        category: "Form Controls",
+        title: "Field",
+        tag: "Pure Rust SSR",
+        keyboard: "Native label → input focus",
+        summary: "Zero-JS form field wrapper wiring label, hint, error text, required marker, and invalid state cleanly.",
+        usage_rs: r#"Field {
+    id: "email".into(),
+    label: "Work email".into(),
+    hint: Some("Used for release notes.".into()),
+    error: Some("Enter a valid email.".into()),
+    required: true,
+    disabled: false,
+    root_class: Some(s::FIELD_ROOT.into()),
+    label_class: Some(s::FIELD_LABEL.into()),
+    hint_class: Some(s::FIELD_HINT.into()),
+    error_class: Some(s::FIELD_ERROR.into()),
+    control: rsx! { <input id="email" type="email" /> },
+}"#,
+        source_rs_name: "field.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/field.rs"),
+        source_js: None,
+        props: &[
+            ("id", "String", "Base ID for label, hint, and error"),
+            ("label", "String", "Visible <label for=\"<id>\">"),
+            ("hint / error", "Option<String>", "Optional helper and error lines"),
+            ("required / disabled", "bool", "Sets data-required / data-disabled"),
+            ("control", "R: Renderable", "Your input, select, or textarea"),
+        ],
+        data_attrs: &["data-invalid", "data-required", "data-disabled"],
+    },
+    // ── Feedback & Utilities ──────────────────────────────────────────────────
+    PrimitiveDoc {
         slug: "toast-region",
+        category: "Feedback & Utilities",
         title: "ToastRegion",
         tag: "<ch-toast-region>",
         keyboard: "Pause on hover/focus/hidden",
@@ -826,6 +947,9 @@ pub const DOCS: &[PrimitiveDoc] = &[
 //   data-toast-title="Saved"
 //   data-toast-tone="success"
 // >"Save"</button>"#,
+        source_rs_name: "toast.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/toast.rs"),
+        source_js: Some(("toast.client.js", include_str!("../../crates/chamfer-ui/src/toast.client.js"))),
         props: &[
             ("items", "Vec<ToastItem>", "Optional SSR initial toasts"),
             ("region_class", "Option<String>", "Fixed container class"),
@@ -833,5 +957,29 @@ pub const DOCS: &[PrimitiveDoc] = &[
             ("close_class", "Option<String>", "Dismiss button class"),
         ],
         data_attrs: &["popover=\"manual\"", "--toast-index", "--toast-offset-y", "data-expanded", "data-swiping"],
+    },
+    PrimitiveDoc {
+        slug: "copy-button",
+        category: "Feedback & Utilities",
+        title: "CopyButton",
+        tag: "<ch-copy>",
+        keyboard: "Enter / Space copies",
+        summary: "Clipboard button with data-state=\"copied\" confirmation and polite aria-live feedback—zero global JS.",
+        usage_rs: r#"CopyButton {
+    text: "cargo add chamfer chamfer-ui".into(),
+    label: "Copy install command".into(),
+    copied_label: "Copied!".into(),
+    button_class: Some(s::BTN.into()),
+}"#,
+        source_rs_name: "copy_button.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/copy_button.rs"),
+        source_js: Some(("copy_button.client.js", include_str!("../../crates/chamfer-ui/src/copy_button.client.js"))),
+        props: &[
+            ("text", "String", "Exact string written to clipboard"),
+            ("label", "String", "Default button text"),
+            ("copied_label", "String", "Temporary confirmation label"),
+            ("button_class", "Option<String>", "Optional scoped class"),
+        ],
+        data_attrs: &["data-state=\"idle|copied\"", "data-copied-label", "aria-live=\"polite\""],
     },
 ];
