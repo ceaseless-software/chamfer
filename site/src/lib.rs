@@ -1,9 +1,16 @@
+#[path = "../kit/mod.rs"]
+pub mod kit;
 pub mod primitives;
 pub mod site;
 
 #[deny(dead_code)]
 pub(crate) mod styles {
     include!(concat!(env!("OUT_DIR"), "/styles.rs"));
+}
+
+#[deny(dead_code)]
+pub(crate) mod kit_styles {
+    include!(concat!(env!("OUT_DIR"), "/kit_styles.rs"));
 }
 
 pub mod tokens {
@@ -14,6 +21,8 @@ pub const TOKENS_CSS: &str = include_str!("../static/tokens.css");
 pub const THEME_INIT_JS: &str = include_str!("../static/theme-init.js");
 pub const SITE_CSS: &str = include_str!(concat!(env!("OUT_DIR"), "/site.bundle.css"));
 pub const SITE_CSS_HASH: &str = include_str!(concat!(env!("OUT_DIR"), "/site.bundle.hash"));
+pub const KIT_CSS: &str = include_str!(concat!(env!("OUT_DIR"), "/kit.bundle.css"));
+pub const KIT_CSS_HASH: &str = include_str!(concat!(env!("OUT_DIR"), "/kit.bundle.hash"));
 pub const SITE_JS: &str = include_str!(concat!(env!("OUT_DIR"), "/site.bundle.js"));
 pub const SITE_JS_HASH: &str = include_str!(concat!(env!("OUT_DIR"), "/site.bundle.js.hash"));
 
@@ -37,7 +46,7 @@ pub fn render_index(asset_prefix: &str) -> String {
 
 pub fn render_primitives(asset_prefix: &str) -> String {
     let js_hash = combined_js_hash();
-    site::primitives_page::render_primitives_page(asset_prefix, &js_hash)
+    kit::primitives_page::render_primitives_page(asset_prefix, &js_hash)
 }
 
 #[cfg(test)]
@@ -49,6 +58,9 @@ mod tests {
         assert!(SITE_CSS.starts_with("@layer chamfer_site {"));
         assert!(!SITE_CSS.contains("!important"));
         assert!(SITE_CSS.contains("@container"));
+        assert!(KIT_CSS.starts_with("@layer chamfer_kit {"));
+        assert!(!KIT_CSS.contains("!important"));
+        assert_eq!(KIT_CSS_HASH.len(), 12);
         assert!(TOKENS_CSS.contains("color-scheme: light dark"));
         assert!(TOKENS_CSS.contains("light-dark("));
         assert!(!THEME_INIT_JS.contains("eval("));
@@ -226,5 +238,32 @@ mod tests {
         ] {
             assert!(html.contains(needle), "missing source needle {needle}");
         }
+    }
+
+    #[test]
+    fn primitives_page_renders_all_14_doc_cards_and_usage_tabs() {
+        let html = render_primitives("/assets");
+        for slug in [
+            "kit-dialog",
+            "kit-alert-dialog",
+            "kit-tabs",
+            "kit-accordion",
+            "kit-collapsible",
+            "kit-popover",
+            "kit-dropdown-menu",
+            "kit-tooltip",
+            "kit-switch",
+            "kit-select",
+            "kit-radio-group",
+            "kit-field",
+            "kit-copy-button",
+            "kit-toast-region",
+        ] {
+            assert!(html.contains(slug), "missing doc card {slug}");
+        }
+        assert!(html.contains("Usage (.rs)"));
+        assert!(html.contains("Props &amp; API"));
+        assert!(html.contains("data-toast-trigger"));
+        assert!(html.contains("hl-k"));
     }
 }

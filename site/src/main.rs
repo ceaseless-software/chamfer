@@ -7,8 +7,8 @@ use axum::{
 };
 use chamfer::{compile_styles, CompileConfig};
 use chamfer_site::{
-    combined_js, combined_js_hash, render_index, render_primitives, SITE_CSS, SITE_CSS_HASH,
-    THEME_INIT_JS, TOKENS_CSS,
+    combined_js, combined_js_hash, render_index, render_primitives, KIT_CSS, KIT_CSS_HASH,
+    SITE_CSS, SITE_CSS_HASH, THEME_INIT_JS, TOKENS_CSS,
 };
 use std::{
     fs,
@@ -48,6 +48,7 @@ const DEV_RELOAD_SCRIPT: &str = r#"<script>
 
 struct DevAssets {
     tokens_css: String,
+    site_css: String,
     kit_css: String,
     version: AtomicU64,
 }
@@ -92,12 +93,14 @@ fn max_mtime(dir: &FsPath, latest: &mut SystemTime) {
 fn spawn_dev_watcher(dev_assets: Arc<RwLock<DevAssets>>) {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let src_dir = manifest_dir.join("src");
+    let kit_dir = manifest_dir.join("kit");
     let tokens_path = manifest_dir.join("static/tokens.css");
     let tmp_dir = std::env::temp_dir().join(format!("chamfer-site-dev-{}", std::process::id()));
 
     tokio::spawn(async move {
         let mut last = SystemTime::UNIX_EPOCH;
         max_mtime(&src_dir, &mut last);
+        max_mtime(&kit_dir, &mut last);
         max_mtime(&tokens_path, &mut last);
 
         let mut tick = tokio::time::interval(Duration::from_millis(400));
@@ -105,13 +108,14 @@ fn spawn_dev_watcher(dev_assets: Arc<RwLock<DevAssets>>) {
             tick.tick().await;
             let mut current = SystemTime::UNIX_EPOCH;
             max_mtime(&src_dir, &mut current);
+            max_mtime(&kit_dir, &mut current);
             max_mtime(&tokens_path, &mut current);
             if current <= last {
                 continue;
             }
             last = current;
 
-            let cfg = CompileConfig {
+            let site_cfg = CompileConfig {
                 src_dir: src_dir.clone(),
                 token_css_files: vec![tokens_path.clone()],
                 out_css_path: tmp_dir.join("dev.bundle.css"),
@@ -125,19 +129,41 @@ fn spawn_dev_watcher(dev_assets: Arc<RwLock<DevAssets>>) {
                 emit_cargo_directives: false,
             };
 
-            match (fs::read_to_string(&tokens_path), compile_styles(&cfg)) {
-                (Ok(tokens_css), Ok(out)) => {
+            let kit_cfg = CompileConfig {
+                src_dir: kit_dir.clone(),
+                token_css_files: vec![tokens_path.clone()],
+                out_css_path: tmp_dir.join("dev.kit.bundle.css"),
+                out_hash_path: tmp_dir.join("dev.kit.bundle.hash"),
+                out_rs_path: tmp_dir.join("dev.kit_styles.rs"),
+                out_tokens_rs_path: None,
+                layer_name: Some("chamfer_kit".into()),
+                targets: chamfer::modern_targets(),
+                max_css_bytes: Some(32 * 1024),
+                require_paired_rs: true,
+                emit_cargo_directives: false,
+            };
+
+            match (
+                fs::read_to_string(&tokens_path),
+                compile_styles(&site_cfg),
+                compile_styles(&kit_cfg),
+            ) {
+                (Ok(tokens_css), Ok(site_out), Ok(kit_out)) => {
                     if let Ok(mut guard) = dev_assets.write() {
                         guard.tokens_css = tokens_css;
-                        guard.kit_css = out.css;
+                        guard.site_css = site_out.css;
+                        guard.kit_css = kit_out.css;
                         let v = guard.version.fetch_add(1, Ordering::Relaxed) + 1;
-                        println!("dev reload: CSS updated (v{v}, {} ms)", out.elapsed_ms);
+                        println!(
+                            "dev reload: CSS updated (v{v}, {} ms)",
+                            site_out.elapsed_ms + kit_out.elapsed_ms
+                        );
                     }
                 }
-                (_, Err(errs)) => {
+                (_, Err(errs), _) | (_, _, Err(errs)) => {
                     eprintln!("dev reload error:\n{}", errs.join("\n"));
                 }
-                (Err(e), _) => {
+                (Err(e), _, _) => {
                     eprintln!("dev reload tokens error: {e}");
                 }
             }
@@ -203,15 +229,39 @@ async fn tokens_css(State(state): State<AppState>) -> Response {
         .into_response()
 }
 
+async fn site_css(State(state): State<AppState>) -> Response {
+    let (body, cache) = if let Some(dev) = &state.dev {
+        let css = dev
+            .read()
+            .map(|g| g.site_css.clone())
+            .unwrap_or_else(|_| SITE_CSS.to_string());
+        (css, "no-store")
+    } else {
+        (SITE_CSS.to_string(), "public, max-age=31536000, immutable")
+    };
+    (
+        StatusCode::OK,
+        [
+            (
+                header::CONTENT_TYPE,
+                HeaderValue::from_static("text/css; charset=utf-8"),
+            ),
+            (header::CACHE_CONTROL, HeaderValue::from_static(cache)),
+        ],
+        body,
+    )
+        .into_response()
+}
+
 async fn kit_css(State(state): State<AppState>) -> Response {
     let (body, cache) = if let Some(dev) = &state.dev {
         let css = dev
             .read()
             .map(|g| g.kit_css.clone())
-            .unwrap_or_else(|_| SITE_CSS.to_string());
+            .unwrap_or_else(|_| KIT_CSS.to_string());
         (css, "no-store")
     } else {
-        (SITE_CSS.to_string(), "public, max-age=31536000, immutable")
+        (KIT_CSS.to_string(), "public, max-age=31536000, immutable")
     };
     (
         StatusCode::OK,
@@ -292,16 +342,23 @@ fn export_static(out_dir: &FsPath) -> Result<(), String> {
     fs::create_dir_all(&fonts_dir).map_err(|e| format!("create dir: {e}"))?;
 
     let html = render_index(".");
+    let prim_html = render_primitives("..");
     let js = combined_js();
     let js_hash = combined_js_hash();
     let css_name = format!("chamfer.{SITE_CSS_HASH}.css");
+    let kit_css_name = format!("kit.{KIT_CSS_HASH}.css");
     let js_name = format!("chamfer.{js_hash}.js");
 
+    fs::create_dir_all(out_dir.join("primitives"))
+        .map_err(|e| format!("create primitives: {e}"))?;
     fs::write(out_dir.join("index.html"), html.as_bytes()).map_err(|e| e.to_string())?;
+    fs::write(out_dir.join("primitives/index.html"), prim_html.as_bytes())
+        .map_err(|e| e.to_string())?;
     fs::write(out_dir.join("tokens.css"), TOKENS_CSS.as_bytes()).map_err(|e| e.to_string())?;
     fs::write(out_dir.join("theme-init.js"), THEME_INIT_JS.as_bytes())
         .map_err(|e| e.to_string())?;
     fs::write(out_dir.join(&css_name), SITE_CSS.as_bytes()).map_err(|e| e.to_string())?;
+    fs::write(out_dir.join(&kit_css_name), KIT_CSS.as_bytes()).map_err(|e| e.to_string())?;
     fs::write(out_dir.join(&js_name), js.as_bytes()).map_err(|e| e.to_string())?;
     fs::write(fonts_dir.join("mona-sans-vf.woff2"), FONT_REGULAR).map_err(|e| e.to_string())?;
     fs::write(fonts_dir.join("mona-sans-vf-italic.woff2"), FONT_ITALIC)
@@ -309,12 +366,14 @@ fn export_static(out_dir: &FsPath) -> Result<(), String> {
     fs::write(fonts_dir.join("mona-sans-mono-vf.woff2"), FONT_MONO).map_err(|e| e.to_string())?;
 
     println!(
-        "Exported static site to {} in {} ms\n  index.html: {} B\n  tokens.css: {} B\n  {css_name}: {} B\n  {js_name}: {} B",
+        "Exported static site to {} in {} ms\n  index.html: {} B\n  primitives/index.html: {} B\n  tokens.css: {} B\n  {css_name}: {} B\n  {kit_css_name}: {} B\n  {js_name}: {} B",
         out_dir.display(),
         start.elapsed().as_millis(),
         html.len(),
+        prim_html.len(),
         TOKENS_CSS.len(),
         SITE_CSS.len(),
+        KIT_CSS.len(),
         js.len(),
     );
     Ok(())
@@ -342,12 +401,14 @@ async fn main() {
             };
             let js_hash = combined_js_hash();
             let css_route = format!("/assets/chamfer.{SITE_CSS_HASH}.css");
+            let kit_css_route = format!("/assets/kit.{KIT_CSS_HASH}.css");
             let js_route = format!("/assets/chamfer.{js_hash}.js");
 
             let dev = if dev_mode {
                 let assets = Arc::new(RwLock::new(DevAssets {
                     tokens_css: TOKENS_CSS.to_string(),
-                    kit_css: SITE_CSS.to_string(),
+                    site_css: SITE_CSS.to_string(),
+                    kit_css: KIT_CSS.to_string(),
                     version: AtomicU64::new(1),
                 }));
                 spawn_dev_watcher(Arc::clone(&assets));
@@ -365,7 +426,8 @@ async fn main() {
                 .route("/dev/version", get(dev_version))
                 .route("/assets/tokens.css", get(tokens_css))
                 .route("/assets/theme-init.js", get(theme_init_js))
-                .route(&css_route, get(kit_css))
+                .route(&css_route, get(site_css))
+                .route(&kit_css_route, get(kit_css))
                 .route(&js_route, get(kit_js))
                 .route("/assets/fonts/{name}", get(font_file))
                 .layer(CompressionLayer::new())

@@ -1,0 +1,472 @@
+use crate::{
+    kit::primitives_docs::{render_doc_tabs, DOCS},
+    kit_styles::primitives_page as p,
+    KIT_CSS_HASH,
+};
+use chamfer_ui::{
+    Accordion, AccordionItem, AccordionMode, AlertDialog, Collapsible, CopyButton, Dialog,
+    DropdownMenu, Field, MenuEntry, Popover, PopoverAlign, PopoverSide, RadioGroup, RadioOption,
+    RadioOrientation, Select, SelectOption, Switch, TabItem, TabOrientation, Tabs, ToastRegion,
+    Tooltip,
+};
+use hypertext::{define_elements, prelude::*, Raw};
+
+mod hypertext_elements {
+    pub use hypertext::validation::hypertext_elements::*;
+    super::define_elements! {
+        ch_site_theme_toggle
+    }
+}
+
+const MOON_ICON: &str = r#"<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>"#;
+const SUN_ICON: &str = r#"<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>"#;
+
+fn render_theme_toggle() -> impl Renderable {
+    rsx! {
+        <ch-site-theme-toggle class=(p::THEME_WRAP)>
+            <button type="button" class=(p::THEME_BTN) data-theme-toggle>
+                <span class=(p::THEME_TO_DARK)>
+                    (Raw::dangerously_create(MOON_ICON))
+                    <span class=(p::SR_ONLY)>"Switch to dark theme"</span>
+                </span>
+                <span class=(p::THEME_TO_LIGHT)>
+                    (Raw::dangerously_create(SUN_ICON))
+                    <span class=(p::SR_ONLY)>"Switch to light theme"</span>
+                </span>
+            </button>
+        </ch-site-theme-toggle>
+    }
+}
+
+fn render_preview(slug: &'static str) -> String {
+    match slug {
+        "dialog" => {
+            let dialog = Dialog {
+                id: "prim-dialog".into(),
+                title: "Dialog primitive".into(),
+                close_label: "Close dialog".into(),
+                dialog_class: Some(p::DIALOG.into()),
+                header_class: Some(p::DIALOG_HEAD.into()),
+                title_class: Some(p::DIALOG_TITLE.into()),
+                close_class: Some(p::DIALOG_CLOSE.into()),
+                body_class: Some(p::DIALOG_BODY.into()),
+                children: "Press Escape, click outside, or use Close to dismiss smoothly and restore focus.",
+            };
+            rsx! {
+                <button type="button" class=(p::BTN_PRIMARY) data-open-dialog="prim-dialog">"Open dialog"</button>
+                (&dialog)
+            }.render().into_inner()
+        }
+        "alert-dialog" => {
+            let alert_dialog = AlertDialog {
+                id: "prim-alert".into(),
+                title: "Delete this item?".into(),
+                description: Some("Backdrop click is locked on AlertDialog so destructive actions stay intentional.".into()),
+                close_on_escape: true,
+                dialog_class: Some(p::DIALOG.into()),
+                title_class: Some(p::DIALOG_TITLE.into()),
+                description_class: Some(p::FIELD_HINT.into()),
+                body_class: Some(p::DIALOG_BODY.into()),
+                children: rsx! {
+                    <div class=(p::DIALOG_ACTIONS)>
+                        <button type="button" class=(p::BTN) data-alert-cancel>"Cancel"</button>
+                        <button type="button" class=(p::BTN_DANGER) data-alert-action>"Confirm delete"</button>
+                    </div>
+                },
+            };
+            rsx! {
+                <button type="button" class=(p::BTN) data-open-alert-dialog="prim-alert">"Open alert dialog"</button>
+                (&alert_dialog)
+            }.render().into_inner()
+        }
+        "tabs" => {
+            let tabs = Tabs {
+                id_prefix: "prim-tabs".into(),
+                aria_label: "Sample tabs".into(),
+                orientation: TabOrientation::Horizontal,
+                items: vec![
+                    TabItem {
+                        id: "one".into(),
+                        label: "Overview".into(),
+                        content: "Use ArrowLeft, ArrowRight, Home, or End to move focus cleanly."
+                            .into(),
+                        is_code: false,
+                        is_raw_html: false,
+                    },
+                    TabItem {
+                        id: "two".into(),
+                        label: "Tokens".into(),
+                        content: "Styled strictly via tokens.css and data-state=\"active\".".into(),
+                        is_code: false,
+                        is_raw_html: false,
+                    },
+                    TabItem {
+                        id: "three".into(),
+                        label: "Keyboard".into(),
+                        content:
+                            "Roving tabindex keeps focus predictable with zero framework runtime."
+                                .into(),
+                        is_code: false,
+                        is_raw_html: false,
+                    },
+                ],
+                root_class: Some(p::TABS_ROOT.into()),
+                list_class: Some(p::TABS_LIST.into()),
+                tab_class: Some(p::TAB_BTN.into()),
+                panel_class: Some(p::TAB_PANEL.into()),
+                ..Default::default()
+            };
+            tabs.render().into_inner()
+        }
+        "accordion" => {
+            let accordion = Accordion {
+                id_prefix: "prim-acc".into(),
+                mode: AccordionMode::Single,
+                items: vec![
+                    AccordionItem {
+                        id: "a1".into(),
+                        trigger: "Why Light DOM?".into(),
+                        content: "Design tokens and @layer rules flow straight in without Shadow DOM styling walls.".into(),
+                        default_open: true,
+                        disabled: false,
+                    },
+                    AccordionItem {
+                        id: "a2".into(),
+                        trigger: "How does height animation work?".into(),
+                        content: "Native interpolate-size: allow-keywords animates block-size from 0 to auto; data-closing holds the panel open while CSS transitions finish.".into(),
+                        default_open: false,
+                        disabled: false,
+                    },
+                    AccordionItem {
+                        id: "a3".into(),
+                        trigger: "Single or multiple open?".into(),
+                        content: "Switch between AccordionMode::Single and AccordionMode::Multiple on the Rust struct.".into(),
+                        default_open: false,
+                        disabled: false,
+                    },
+                ],
+                root_class: Some(p::ACCORDION.into()),
+                item_class: Some(p::ACCORDION_ITEM.into()),
+                trigger_class: Some(p::ACCORDION_TRIGGER.into()),
+                content_class: Some(p::ACCORDION_CONTENT.into()),
+            };
+            accordion.render().into_inner()
+        }
+        "collapsible" => {
+            let collapsible = Collapsible {
+                id: "prim-col".into(),
+                trigger_label: "Toggle details".into(),
+                default_open: false,
+                disabled: false,
+                root_class: Some(p::COLLAPSIBLE_ROOT.into()),
+                trigger_class: Some(p::COLLAPSIBLE_TRIGGER.into()),
+                panel_class: Some(p::COLLAPSIBLE_PANEL.into()),
+                children: "Single trigger + panel disclosure with interruptible height and opacity transitions.",
+            };
+            collapsible.render().into_inner()
+        }
+        "popover" => {
+            let popover = Popover {
+                id: "prim-pop".into(),
+                trigger_label: "Open popover".into(),
+                side: PopoverSide::Bottom,
+                align: PopoverAlign::Start,
+                root_class: Some(p::FLOAT_ROOT.into()),
+                trigger_class: Some(p::BTN.into()),
+                panel_class: Some(p::FLOAT_PANEL.into()),
+                children: "Origin-aware floating panel with collision flip, Escape dismiss, and outside-click close.",
+            };
+            popover.render().into_inner()
+        }
+        "dropdown-menu" => {
+            let menu = DropdownMenu {
+                id: "prim-menu".into(),
+                trigger_label: "Actions".into(),
+                items: vec![
+                    MenuEntry::Item {
+                        id: "m-edit".into(),
+                        label: "Edit".into(),
+                        href: None,
+                        disabled: false,
+                    },
+                    MenuEntry::Item {
+                        id: "m-dup".into(),
+                        label: "Duplicate".into(),
+                        href: None,
+                        disabled: false,
+                    },
+                    MenuEntry::Separator,
+                    MenuEntry::Item {
+                        id: "m-arch".into(),
+                        label: "Archive".into(),
+                        href: None,
+                        disabled: true,
+                    },
+                ],
+                root_class: Some(p::FLOAT_ROOT.into()),
+                trigger_class: Some(p::BTN.into()),
+                menu_class: Some(p::MENU_LIST.into()),
+                item_class: Some(p::MENU_ITEM.into()),
+                separator_class: Some(p::MENU_SEP.into()),
+            };
+            menu.render().into_inner()
+        }
+        "tooltip" => {
+            let tip_a = Tooltip {
+                id: "prim-tip-a".into(),
+                content: "Shown after 220ms delay".into(),
+                side: PopoverSide::Top,
+                delay_ms: 220,
+                root_class: Some(p::TOOLTIP_WRAP.into()),
+                content_class: Some(p::TOOLTIP_CONTENT.into()),
+                trigger: rsx! { <button type="button" class=(p::BTN)>"Hover or focus"</button> },
+            };
+            let tip_b = Tooltip {
+                id: "prim-tip-b".into(),
+                content: "Opens instantly when warm".into(),
+                side: PopoverSide::Top,
+                delay_ms: 220,
+                root_class: Some(p::TOOLTIP_WRAP.into()),
+                content_class: Some(p::TOOLTIP_CONTENT.into()),
+                trigger: rsx! { <button type="button" class=(p::BTN)>"Adjacent tip"</button> },
+            };
+            rsx! {
+                <div class=(p::ROW_FLEX)>
+                    (&tip_a)
+                    (&tip_b)
+                </div>
+            }
+            .render()
+            .into_inner()
+        }
+        "switch" => {
+            let switch = Switch {
+                id: "prim-switch".into(),
+                name: Some("notifications".into()),
+                value: Some("yes".into()),
+                checked: false,
+                disabled: false,
+                label: "Enable notifications".into(),
+                root_class: Some(p::SWITCH_TRACK.into()),
+                thumb_class: Some(p::SWITCH_THUMB.into()),
+            };
+            rsx! {
+                <div class=(p::SWITCH_ROW)>
+                    (&switch)
+                    <label for="prim-switch" class=(p::SWITCH_LABEL)>"Enable notifications"</label>
+                </div>
+            }
+            .render()
+            .into_inner()
+        }
+        "select" => {
+            let select = Select {
+                id: "prim-select".into(),
+                name: "framework".into(),
+                placeholder: "Choose a skin".into(),
+                value: Some("mist".into()),
+                options: vec![
+                    SelectOption {
+                        value: "mist".into(),
+                        label: "Nordic Mist".into(),
+                        disabled: false,
+                    },
+                    SelectOption {
+                        value: "serif".into(),
+                        label: "Editorial Serif".into(),
+                        disabled: false,
+                    },
+                    SelectOption {
+                        value: "mono".into(),
+                        label: "Terminal Mono".into(),
+                        disabled: false,
+                    },
+                ],
+                root_class: Some(p::FLOAT_ROOT.into()),
+                trigger_class: Some(p::SELECT_TRIGGER.into()),
+                list_class: Some(p::SELECT_LIST.into()),
+                option_class: Some(p::SELECT_OPTION.into()),
+            };
+            select.render().into_inner()
+        }
+        "radio-group" => {
+            let radio_group = RadioGroup {
+                name: "tier".into(),
+                aria_label: "Plan tier".into(),
+                value: Some("free".into()),
+                orientation: RadioOrientation::Horizontal,
+                options: vec![
+                    RadioOption {
+                        value: "free".into(),
+                        label: "Free".into(),
+                        disabled: false,
+                    },
+                    RadioOption {
+                        value: "pro".into(),
+                        label: "Pro".into(),
+                        disabled: false,
+                    },
+                    RadioOption {
+                        value: "team".into(),
+                        label: "Team".into(),
+                        disabled: false,
+                    },
+                ],
+                root_class: Some(p::RADIO_GROUP.into()),
+                item_class: Some(p::RADIO_ITEM.into()),
+            };
+            radio_group.render().into_inner()
+        }
+        "field" => {
+            let field_control = rsx! {
+                <input
+                    id="prim-email"
+                    type="email"
+                    class=(p::FIELD_INPUT)
+                    aria-describedby="prim-email-hint prim-email-error"
+                    aria-invalid="true"
+                    placeholder="you@example.com"
+                />
+            };
+            let field = Field {
+                id: "prim-email".into(),
+                label: "Work email".into(),
+                hint: Some("Used for release notifications.".into()),
+                error: Some("Please enter a valid email address.".into()),
+                required: true,
+                disabled: false,
+                root_class: Some(p::FIELD_ROOT.into()),
+                label_class: Some(p::FIELD_LABEL.into()),
+                hint_class: Some(p::FIELD_HINT.into()),
+                error_class: Some(p::FIELD_ERROR.into()),
+                control: field_control,
+            };
+            field.render().into_inner()
+        }
+        "copy-button" => {
+            let copy = CopyButton {
+                text: "cargo add chamfer chamfer-ui".into(),
+                label: "Copy install command".into(),
+                copied_label: "Copied!".into(),
+                button_class: Some(p::BTN.into()),
+            };
+            copy.render().into_inner()
+        }
+        _ => rsx! {
+            <div class=(p::ROW_FLEX)>
+                <button
+                    type="button"
+                    class=(p::BTN)
+                    data-toast-trigger
+                    data-toast-title="Build ready"
+                    data-toast-description="Static assets compiled in 399 ms."
+                    data-toast-tone="info"
+                >"Info toast"</button>
+                <button
+                    type="button"
+                    class=(p::BTN_PRIMARY)
+                    data-toast-trigger
+                    data-toast-title="Saved changes"
+                    data-toast-description="All 14 primitives passed checks."
+                    data-toast-tone="success"
+                >"Success toast"</button>
+                <button
+                    type="button"
+                    class=(p::BTN_DANGER)
+                    data-toast-trigger
+                    data-toast-title="Delete failed"
+                    data-toast-description="Token validation rejected raw hex."
+                    data-toast-tone="danger"
+                >"Danger toast"</button>
+            </div>
+        }
+        .render()
+        .into_inner(),
+    }
+}
+
+pub fn render_primitives_page(asset_prefix: &str, js_hash: &str) -> String {
+    let prefix = asset_prefix.trim_end_matches('/');
+    let tokens_href = format!("{prefix}/tokens.css");
+    let theme_init_href = format!("{prefix}/theme-init.js");
+    let css_href = format!("{prefix}/kit.{KIT_CSS_HASH}.css");
+    let js_href = format!("{prefix}/chamfer.{js_hash}.js");
+
+    let toast_region = ToastRegion {
+        region_class: Some(p::TOAST_REGION.into()),
+        toast_class: Some(p::TOAST.into()),
+        close_class: Some(p::TOAST_CLOSE.into()),
+        items: vec![],
+    };
+
+    rsx! {
+        <!DOCTYPE html>
+        <html lang="en">
+            <head>
+                <meta charset="utf-8" />
+                <meta name="viewport" content="width=device-width, initial-scale=1" />
+                <meta name="color-scheme" content="light dark" />
+                <script src=(theme_init_href) blocking="render"></script>
+                <title>"chamfer-ui — Headless Primitives & API Docs"</title>
+                <link rel="stylesheet" href=(tokens_href) />
+                <link rel="stylesheet" href=(css_href) />
+                <script src=(js_href) defer></script>
+            </head>
+            <body class=(p::PAGE)>
+                <main class=(p::MAIN)>
+                    <header class=(p::HEADER)>
+                        <div class=(p::HEADER_TOP)>
+                            <a href="/" class=(p::BACK_LINK)>"← Back to Chamfer showcase"</a>
+                            (render_theme_toggle())
+                        </div>
+                        <h1 class=(p::H1)>"chamfer-ui — 14 headless primitives"</h1>
+                        <p class=(p::LEAD)>
+                            "Unstyled WAI-ARIA APG components in Rust (hypertext) + Light-DOM Custom Elements. Styled here exclusively through tokens.css and data-* attributes—complete with smooth CSS enter/exit motion, live interactive demos, Rust usage snippets, and props reference."
+                        </p>
+                        <div class=(p::INSTALL_BAR)>
+                            <code class=(p::INSTALL_CODE)>"cargo add chamfer chamfer-ui"</code>
+                            (CopyButton {
+                                text: "cargo add chamfer chamfer-ui".into(),
+                                label: "Copy".into(),
+                                copied_label: "Copied".into(),
+                                button_class: Some(p::COPY_BTN.into()),
+                            })
+                        </div>
+                        <nav class=(p::JUMP_NAV) aria-label="Jump to primitive">
+                            @for doc in DOCS {
+                                <a href=(format!("#kit-{}", doc.slug)) class=(p::JUMP_LINK)>(doc.title)</a>
+                            }
+                        </nav>
+                    </header>
+
+                    <div class=(p::DOC_LIST)>
+                        @for doc in DOCS {
+                            <section id=(format!("kit-{}", doc.slug)) class=(p::DOC_CARD)>
+                                <div class=(p::DOC_PREVIEW)>
+                                    <div class=(p::DOC_HEAD)>
+                                        <div class=(p::DOC_TITLE_ROW)>
+                                            <h2 class=(p::CARD_TITLE)>(doc.title)</h2>
+                                            <span class=(p::TAG_BADGE)>(doc.tag)</span>
+                                        </div>
+                                        <span class=(p::KEY_HINT)>(doc.keyboard)</span>
+                                    </div>
+                                    <p class=(p::DOC_SUMMARY)>(doc.summary)</p>
+                                    <div class=(p::STAGE)>
+                                        @let preview = render_preview(doc.slug);
+                                        (Raw::dangerously_create(preview.as_str()))
+                                    </div>
+                                </div>
+                                <div class=(p::DOC_CODE)>
+                                    (render_doc_tabs(doc))
+                                </div>
+                            </section>
+                        }
+                    </div>
+                </main>
+                (&toast_region)
+            </body>
+        </html>
+    }
+    .render()
+    .into_inner()
+}

@@ -14,14 +14,21 @@ class ChCollapsible extends HTMLElement {
       trigger.dataset.state = state;
       trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
       panel.dataset.state = state;
-      panel.hidden = !open;
+      if (open) {
+        panel.removeAttribute('data-closing');
+        panel.hidden = false;
+      } else {
+        window.__chHide(panel, 450);
+      }
     };
+
+    const isOpen = () => trigger.getAttribute('aria-expanded') === 'true';
 
     trigger.addEventListener(
       'click',
       () => {
         if (trigger.disabled) return;
-        setOpen(panel.hidden);
+        setOpen(!isOpen());
       },
       { signal: ac.signal }
     );
@@ -29,7 +36,7 @@ class ChCollapsible extends HTMLElement {
     this.addEventListener(
       'keydown',
       (event) => {
-        if (event.key === 'Escape' && !panel.hidden) {
+        if (event.key === 'Escape' && isOpen()) {
           setOpen(false);
           trigger.focus();
         }

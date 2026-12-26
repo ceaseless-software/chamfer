@@ -1,3 +1,41 @@
+let _chDisplaySupport;
+window.__chTopExit =
+  window.__chTopExit ||
+  (() => {
+    if (!window.CSS?.supports?.('overlay', 'auto')) return false;
+    if (_chDisplaySupport !== undefined) return _chDisplaySupport;
+    if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+      return false;
+    }
+    const probe = document.createElement('div');
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+    document.body.appendChild(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = 'none';
+    _chDisplaySupport = getComputedStyle(probe).display === 'block';
+    probe.remove();
+    return _chDisplaySupport;
+  });
+
+window.__chCloseDialog =
+  window.__chCloseDialog ||
+  (async (dialog) => {
+    if (!dialog.open) return;
+    if (!window.__chTopExit()) {
+      dialog.setAttribute('data-closing', '');
+      const anims = dialog.getAnimations ? dialog.getAnimations({ subtree: true }) : [];
+      if (anims.length > 0) {
+        await Promise.race([
+          Promise.allSettled(anims.map((a) => a.finished)),
+          new Promise((r) => setTimeout(r, 500)),
+        ]);
+      }
+      if (!dialog.hasAttribute('data-closing')) return;
+      dialog.removeAttribute('data-closing');
+    }
+    if (dialog.open) dialog.close();
+  });
+
 class ChAlertDialog extends HTMLElement {
   connectedCallback() {
     this._ac?.abort();
@@ -26,6 +64,7 @@ class ChAlertDialog extends HTMLElement {
         if (opener) {
           event.preventDefault();
           lastOpener = opener;
+          dialog.removeAttribute('data-closing');
           if (typeof dialog.showModal === 'function' && !dialog.open) {
             dialog.showModal();
             setState('open');
@@ -40,6 +79,11 @@ class ChAlertDialog extends HTMLElement {
       (event) => {
         if (!closeOnEscape) {
           event.preventDefault();
+          return;
+        }
+        if (!window.__chTopExit()) {
+          event.preventDefault();
+          window.__chCloseDialog(dialog);
         }
       },
       { signal: ac.signal }
@@ -50,7 +94,7 @@ class ChAlertDialog extends HTMLElement {
       (event) => {
         const el = event.target instanceof Element ? event.target : null;
         if (el?.closest('[data-alert-cancel]') || el?.closest('[data-alert-action]')) {
-          dialog.close();
+          window.__chCloseDialog(dialog);
         }
       },
       { signal: ac.signal }
@@ -59,6 +103,7 @@ class ChAlertDialog extends HTMLElement {
     dialog.addEventListener(
       'close',
       () => {
+        dialog.removeAttribute('data-closing');
         setState('closed');
         if (lastOpener && typeof lastOpener.focus === 'function' && lastOpener.isConnected) {
           lastOpener.focus();

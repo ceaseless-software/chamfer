@@ -4,16 +4,25 @@ class ChToastRegion extends HTMLElement {
     const ac = new AbortController();
     this._ac = ac;
 
-    const dismiss = (toast) => {
-      if (!toast || !toast.isConnected) return;
+    const dismiss = async (toast) => {
+      if (!toast || !toast.isConnected || toast.hasAttribute('data-closing')) return;
       toast.dataset.state = 'closed';
+      toast.setAttribute('data-closing', '');
+      const anims = toast.getAnimations ? toast.getAnimations() : [];
+      if (anims.length > 0) {
+        await Promise.race([
+          Promise.allSettled(anims.map((a) => a.finished)),
+          new Promise((r) => setTimeout(r, 400)),
+        ]);
+      }
       toast.remove();
     };
 
     const attachToast = (toast, durationMs) => {
       let timer = null;
       const start = () => {
-        if (durationMs > 0) {
+        if (durationMs > 0 && !document.hidden) {
+          if (timer) clearTimeout(timer);
           timer = setTimeout(() => dismiss(toast), durationMs);
         }
       };
@@ -26,21 +35,57 @@ class ChToastRegion extends HTMLElement {
 
       const closeBtn = toast.querySelector('[data-toast-close]');
       if (closeBtn) {
-        closeBtn.addEventListener('click', () => {
-          pause();
-          dismiss(toast);
-        }, { signal: ac.signal });
+        closeBtn.addEventListener(
+          'click',
+          () => {
+            pause();
+            dismiss(toast);
+          },
+          { signal: ac.signal }
+        );
       }
       toast.addEventListener('pointerenter', pause, { signal: ac.signal });
       toast.addEventListener('pointerleave', start, { signal: ac.signal });
       toast.addEventListener('focusin', pause, { signal: ac.signal });
       toast.addEventListener('focusout', start, { signal: ac.signal });
+      document.addEventListener(
+        'visibilitychange',
+        () => {
+          if (document.hidden) {
+            pause();
+          } else if (toast.isConnected && !toast.hasAttribute('data-closing')) {
+            start();
+          }
+        },
+        { signal: ac.signal }
+      );
       start();
     };
 
     for (const existing of this.querySelectorAll('[data-toast]')) {
       attachToast(existing, 0);
     }
+
+    document.addEventListener(
+      'click',
+      (event) => {
+        const el = event.target instanceof Element ? event.target : null;
+        const trigger = el?.closest('[data-toast-trigger]');
+        if (!trigger) return;
+        const detail = {
+          title: trigger.getAttribute('data-toast-title') || 'Notification',
+          description: trigger.getAttribute('data-toast-description') || '',
+          tone: trigger.getAttribute('data-toast-tone') || 'info',
+        };
+        const dur = trigger.getAttribute('data-toast-duration');
+        if (dur !== null && dur !== '') {
+          const parsed = Number(dur);
+          if (!Number.isNaN(parsed)) detail.durationMs = parsed;
+        }
+        window.dispatchEvent(new CustomEvent('ch-toast', { detail }));
+      },
+      { signal: ac.signal }
+    );
 
     window.addEventListener(
       'ch-toast',

@@ -139,7 +139,7 @@ impl Renderable for SkinPlayground {
                 </button>
             </div>
 
-            <div class=(d::STAGE_FRAME) data-sandbox-stage data-theme="nordic-mist-dark">
+            <div class=(d::STAGE_FRAME) data-sandbox-stage data-theme="nordic-mist-dark" data-theme-styled="">
                 <div class=(d::STAGE_TOP)>
                     <div class=(d::STAGE_IDENTITY)>
                         <span class=(d::STAGE_DOT) aria-hidden="true"></span>

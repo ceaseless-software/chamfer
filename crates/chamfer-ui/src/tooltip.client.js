@@ -15,35 +15,59 @@ class ChTooltip extends HTMLElement {
 
     let timer = null;
 
-    const setOpen = (open) => {
+    const hideTip = () => {
+      this.dataset.state = 'closed';
+      tip.dataset.state = 'closed';
+      window.__chTipLastClosed = Date.now();
+      window.__chHide(tip, 300);
+    };
+
+    const setOpen = (open, instant) => {
       if (timer) {
         clearTimeout(timer);
         timer = null;
       }
-      const state = open ? 'open' : 'closed';
-      this.dataset.state = state;
-      tip.dataset.state = state;
-      tip.hidden = !open;
+      if (open) {
+        if (instant) {
+          tip.setAttribute('data-instant', '');
+        } else {
+          tip.removeAttribute('data-instant');
+        }
+        tip.removeAttribute('data-closing');
+        tip.hidden = false;
+        this.dataset.state = 'open';
+        tip.dataset.state = 'open';
+      } else {
+        hideTip();
+      }
     };
 
+    const isWarm = () =>
+      typeof window.__chTipLastClosed === 'number' &&
+      Date.now() - window.__chTipLastClosed < 300;
+
     const scheduleOpen = () => {
+      if (isWarm()) {
+        setOpen(true, true);
+        return;
+      }
       if (delay > 0) {
         if (timer) clearTimeout(timer);
-        timer = setTimeout(() => setOpen(true), delay);
+        timer = setTimeout(() => setOpen(true, false), delay);
       } else {
-        setOpen(true);
+        setOpen(true, false);
       }
     };
 
     trigger.addEventListener('pointerenter', scheduleOpen, { signal: ac.signal });
-    trigger.addEventListener('pointerleave', () => setOpen(false), { signal: ac.signal });
-    trigger.addEventListener('focus', () => setOpen(true), { signal: ac.signal });
-    trigger.addEventListener('blur', () => setOpen(false), { signal: ac.signal });
+    trigger.addEventListener('pointerleave', () => setOpen(false, false), { signal: ac.signal });
+    trigger.addEventListener('focus', () => setOpen(true, isWarm()), { signal: ac.signal });
+    trigger.addEventListener('blur', () => setOpen(false, false), { signal: ac.signal });
     this.addEventListener(
       'keydown',
       (event) => {
-        if (event.key === 'Escape' && !tip.hidden) {
-          setOpen(false);
+        if (event.key === 'Escape' && this.dataset.state === 'open') {
+          setOpen(false, false);
         }
       },
       { signal: ac.signal }

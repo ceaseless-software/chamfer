@@ -8,6 +8,8 @@ class ChMenu extends HTMLElement {
     const menu = this.querySelector('[data-menu-content]');
     if (!trigger || !menu) return;
 
+    const isOpen = () => this.dataset.state === 'open';
+
     const enabledItems = () =>
       Array.from(menu.querySelectorAll('[role="menuitem"]')).filter(
         (el) => !el.hasAttribute('data-disabled') && el.getAttribute('aria-disabled') !== 'true'
@@ -26,21 +28,26 @@ class ChMenu extends HTMLElement {
       }
     };
 
-    const setOpen = (open, focusFirst) => {
+    const setOpen = async (open, focusFirst) => {
       const state = open ? 'open' : 'closed';
       this.dataset.state = state;
       trigger.dataset.state = state;
       trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
-      menu.dataset.state = state;
-      menu.hidden = !open;
-      if (open && focusFirst) {
-        const items = enabledItems();
-        if (items.length > 0) setHighlight(items[0]);
-      } else if (!open) {
-        for (const el of menu.querySelectorAll('[role="menuitem"]')) {
-          el.removeAttribute('data-highlighted');
+      if (open) {
+        menu.removeAttribute('data-closing');
+        menu.hidden = false;
+        menu.dataset.state = 'open';
+        if (focusFirst) {
+          const items = enabledItems();
+          if (items.length > 0) setHighlight(items[0]);
         }
+        return;
       }
+      menu.dataset.state = 'closed';
+      for (const el of menu.querySelectorAll('[role="menuitem"]')) {
+        el.removeAttribute('data-highlighted');
+      }
+      window.__chHide(menu, 400);
     };
 
     let typeahead = '';
@@ -50,7 +57,7 @@ class ChMenu extends HTMLElement {
       'click',
       (event) => {
         event.stopPropagation();
-        setOpen(menu.hidden, true);
+        setOpen(!isOpen(), true);
       },
       { signal: ac.signal }
     );
@@ -132,7 +139,7 @@ class ChMenu extends HTMLElement {
     document.addEventListener(
       'click',
       (event) => {
-        if (!menu.hidden && !this.contains(event.target)) {
+        if (isOpen() && !this.contains(event.target)) {
           setOpen(false, false);
         }
       },

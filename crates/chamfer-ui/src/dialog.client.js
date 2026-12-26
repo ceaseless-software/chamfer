@@ -25,6 +25,7 @@ class ChDialog extends HTMLElement {
         if (opener) {
           event.preventDefault();
           lastOpener = opener;
+          dialog.removeAttribute('data-closing');
           if (typeof dialog.showModal === 'function' && !dialog.open) {
             dialog.showModal();
             setState('open');
@@ -38,12 +39,23 @@ class ChDialog extends HTMLElement {
       'click',
       (event) => {
         if (event.target === dialog) {
-          dialog.close();
+          window.__chCloseDialog(dialog);
           return;
         }
         const el = event.target instanceof Element ? event.target : null;
         if (el?.closest('[data-dialog-close]')) {
-          dialog.close();
+          window.__chCloseDialog(dialog);
+        }
+      },
+      { signal: ac.signal }
+    );
+
+    dialog.addEventListener(
+      'cancel',
+      (event) => {
+        if (!window.__chTopExit()) {
+          event.preventDefault();
+          window.__chCloseDialog(dialog);
         }
       },
       { signal: ac.signal }
@@ -52,6 +64,7 @@ class ChDialog extends HTMLElement {
     dialog.addEventListener(
       'close',
       () => {
+        dialog.removeAttribute('data-closing');
         setState('closed');
         if (lastOpener && typeof lastOpener.focus === 'function' && lastOpener.isConnected) {
           lastOpener.focus();

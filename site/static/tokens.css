@@ -27,6 +27,11 @@
 
 :root {
   color-scheme: light dark;
+  interpolate-size: allow-keywords;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --site-backdrop: light-dark(rgb(19 22 27 / 42%), rgb(6 9 12 / 64%));
 
   --site-bg: light-dark(#f8f8f6, #111519);
   --site-nav-bg: light-dark(rgb(248 248 246 / 90%), rgb(17 21 25 / 86%));

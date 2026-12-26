@@ -28,21 +28,29 @@ class ChPopover extends HTMLElement {
       panel.dataset.side = side;
     };
 
-    const setOpen = (open) => {
+    const isOpen = () => this.dataset.state === 'open';
+
+    const setOpen = async (open) => {
       const state = open ? 'open' : 'closed';
       this.dataset.state = state;
       trigger.dataset.state = state;
       trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
-      panel.dataset.state = state;
-      panel.hidden = !open;
-      if (open) position();
+      if (open) {
+        panel.removeAttribute('data-closing');
+        panel.hidden = false;
+        panel.dataset.state = 'open';
+        position();
+        return;
+      }
+      panel.dataset.state = 'closed';
+      window.__chHide(panel, 400);
     };
 
     trigger.addEventListener(
       'click',
       (event) => {
         event.stopPropagation();
-        setOpen(panel.hidden);
+        setOpen(!isOpen());
       },
       { signal: ac.signal }
     );
@@ -50,7 +58,7 @@ class ChPopover extends HTMLElement {
     document.addEventListener(
       'click',
       (event) => {
-        if (!panel.hidden && !this.contains(event.target)) {
+        if (isOpen() && !this.contains(event.target)) {
           setOpen(false);
         }
       },
@@ -60,7 +68,7 @@ class ChPopover extends HTMLElement {
     document.addEventListener(
       'keydown',
       (event) => {
-        if (event.key === 'Escape' && !panel.hidden) {
+        if (event.key === 'Escape' && isOpen()) {
           setOpen(false);
           trigger.focus();
         }
@@ -69,7 +77,7 @@ class ChPopover extends HTMLElement {
     );
 
     const onViewport = () => {
-      if (!panel.hidden) position();
+      if (isOpen()) position();
     };
     window.addEventListener('scroll', onViewport, { capture: true, passive: true, signal: ac.signal });
     window.addEventListener('resize', onViewport, { signal: ac.signal });

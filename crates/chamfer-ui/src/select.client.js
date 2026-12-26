@@ -10,6 +10,8 @@ class ChSelect extends HTMLElement {
     const input = this.querySelector('[data-select-input]');
     if (!trigger || !list) return;
 
+    const isOpen = () => this.dataset.state === 'open';
+
     const enabledOptions = () =>
       Array.from(list.querySelectorAll('[role="option"]')).filter(
         (el) => !el.hasAttribute('data-disabled') && el.getAttribute('aria-disabled') !== 'true'
@@ -28,22 +30,25 @@ class ChSelect extends HTMLElement {
       }
     };
 
-    const setOpen = (open) => {
+    const setOpen = async (open) => {
       const state = open ? 'open' : 'closed';
       this.dataset.state = state;
       trigger.dataset.state = state;
       trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
-      list.dataset.state = state;
-      list.hidden = !open;
       if (open) {
+        list.removeAttribute('data-closing');
+        list.hidden = false;
+        list.dataset.state = 'open';
         const opts = enabledOptions();
         const current = opts.find((el) => el.getAttribute('aria-selected') === 'true') || opts[0];
         if (current) setHighlight(current);
-      } else {
-        for (const el of list.querySelectorAll('[role="option"]')) {
-          el.removeAttribute('data-highlighted');
-        }
+        return;
       }
+      list.dataset.state = 'closed';
+      for (const el of list.querySelectorAll('[role="option"]')) {
+        el.removeAttribute('data-highlighted');
+      }
+      window.__chHide(list, 400);
     };
 
     const choose = (opt) => {
@@ -71,7 +76,7 @@ class ChSelect extends HTMLElement {
       'click',
       (event) => {
         event.stopPropagation();
-        setOpen(list.hidden);
+        setOpen(!isOpen());
       },
       { signal: ac.signal }
     );
@@ -148,7 +153,7 @@ class ChSelect extends HTMLElement {
     document.addEventListener(
       'click',
       (event) => {
-        if (!list.hidden && !this.contains(event.target)) {
+        if (isOpen() && !this.contains(event.target)) {
           setOpen(false);
         }
       },

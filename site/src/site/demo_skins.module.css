@@ -26,6 +26,10 @@
   color: var(--site-ink);
 }
 
+.skinBtn:active {
+  transform: scale(0.97);
+}
+
 .skinBtn:focus-visible {
   outline: 2px solid var(--site-focus);
   outline-offset: 2px;
@@ -73,10 +77,7 @@
 }
 
 /* Shared themed baseline (zero rules apply when data-theme="unstyled") */
-:global([data-theme="nordic-mist-dark"]).stageFrame,
-:global([data-theme="editorial-serif"]).stageFrame,
-:global([data-theme="terminal-mono"]).stageFrame,
-:global([data-theme="brutalist-zine"]).stageFrame {
+:global([data-theme-styled]).stageFrame {
   border-style: solid;
   border-color: var(--demo-border);
   border-radius: var(--demo-radius-card);
@@ -85,10 +86,7 @@
   padding: 22px;
 }
 
-:global([data-theme="nordic-mist-dark"]) .stageTop,
-:global([data-theme="editorial-serif"]) .stageTop,
-:global([data-theme="terminal-mono"]) .stageTop,
-:global([data-theme="brutalist-zine"]) .stageTop {
+:global([data-theme-styled]) .stageTop {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -97,57 +95,39 @@
   margin-bottom: 16px;
 }
 
-:global([data-theme="nordic-mist-dark"]) .stageIdentity,
-:global([data-theme="editorial-serif"]) .stageIdentity,
-:global([data-theme="terminal-mono"]) .stageIdentity,
-:global([data-theme="brutalist-zine"]) .stageIdentity {
+:global([data-theme-styled]) .stageIdentity {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
 
-:global([data-theme="nordic-mist-dark"]) .stageDot,
-:global([data-theme="editorial-serif"]) .stageDot,
-:global([data-theme="terminal-mono"]) .stageDot,
-:global([data-theme="brutalist-zine"]) .stageDot {
+:global([data-theme-styled]) .stageDot {
   width: 10px;
   height: 10px;
   border-radius: 999px;
   background: var(--demo-dot);
 }
 
-:global([data-theme="nordic-mist-dark"]) .stageTitle,
-:global([data-theme="editorial-serif"]) .stageTitle,
-:global([data-theme="terminal-mono"]) .stageTitle,
-:global([data-theme="brutalist-zine"]) .stageTitle {
+:global([data-theme-styled]) .stageTitle {
   font-size: 1.05rem;
   font-weight: 700;
   color: var(--demo-text);
 }
 
-:global([data-theme="nordic-mist-dark"]) .stageMeta,
-:global([data-theme="editorial-serif"]) .stageMeta,
-:global([data-theme="terminal-mono"]) .stageMeta,
-:global([data-theme="brutalist-zine"]) .stageMeta {
+:global([data-theme-styled]) .stageMeta {
   font-size: 0.82rem;
   color: var(--demo-muted);
 }
 
-:global([data-theme="nordic-mist-dark"]) .stageActions,
-:global([data-theme="editorial-serif"]) .stageActions,
-:global([data-theme="terminal-mono"]) .stageActions,
-:global([data-theme="brutalist-zine"]) .stageActions {
+:global([data-theme-styled]) .stageActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
-:global([data-theme="nordic-mist-dark"]) .btnPrimary,
-:global([data-theme="editorial-serif"]) .btnPrimary,
-:global([data-theme="terminal-mono"]) .btnPrimary,
-:global([data-theme="brutalist-zine"]) .btnPrimary {
+:global([data-theme-styled]) .btnPrimary {
   padding: 7px 14px;
   border: 1px solid transparent;
   border-radius: var(--demo-radius-ctrl);
@@ -157,19 +137,18 @@
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 140ms ease, transform 120ms var(--ease-out);
 }
 
-:global([data-theme="nordic-mist-dark"]) .btnPrimary:hover,
-:global([data-theme="editorial-serif"]) .btnPrimary:hover,
-:global([data-theme="terminal-mono"]) .btnPrimary:hover,
-:global([data-theme="brutalist-zine"]) .btnPrimary:hover {
+:global([data-theme-styled]) .btnPrimary:active {
+  transform: scale(0.97);
+}
+
+:global([data-theme-styled]) .btnPrimary:hover {
   background: var(--demo-cta-hover);
 }
 
-:global([data-theme="nordic-mist-dark"]) .btnSecondary,
-:global([data-theme="editorial-serif"]) .btnSecondary,
-:global([data-theme="terminal-mono"]) .btnSecondary,
-:global([data-theme="brutalist-zine"]) .btnSecondary {
+:global([data-theme-styled]) .btnSecondary {
   padding: 7px 12px;
   border: 1px solid var(--demo-border);
   border-radius: var(--demo-radius-ctrl);
@@ -179,19 +158,18 @@
   font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;
+  transition: background-color 140ms ease, transform 120ms var(--ease-out);
 }
 
-:global([data-theme="nordic-mist-dark"]) .btnSecondary:hover,
-:global([data-theme="editorial-serif"]) .btnSecondary:hover,
-:global([data-theme="terminal-mono"]) .btnSecondary:hover,
-:global([data-theme="brutalist-zine"]) .btnSecondary:hover {
+:global([data-theme-styled]) .btnSecondary:active {
+  transform: scale(0.97);
+}
+
+:global([data-theme-styled]) .btnSecondary:hover {
   background: var(--demo-hover);
 }
 
-:global([data-theme="nordic-mist-dark"]) .popover,
-:global([data-theme="editorial-serif"]) .popover,
-:global([data-theme="terminal-mono"]) .popover,
-:global([data-theme="brutalist-zine"]) .popover {
+:global([data-theme-styled]) .popover {
   position: absolute;
   right: 0;
   top: calc(100% + 6px);
@@ -202,49 +180,61 @@
   background: var(--demo-surface);
   box-shadow: var(--demo-shadow-float);
   z-index: 20;
+  opacity: 1;
+  transform-origin: top right;
+  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(0) scale(1);
+
+    @starting-style {
+      transform: translateY(-4px) scale(0.96);
+    }
+  }
 }
 
-:global([data-theme="nordic-mist-dark"]) .popoverList,
-:global([data-theme="editorial-serif"]) .popoverList,
-:global([data-theme="terminal-mono"]) .popoverList,
-:global([data-theme="brutalist-zine"]) .popoverList {
+:global([data-theme-styled]) .popover:where([hidden], [data-closing]) {
+  opacity: 0;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(-4px) scale(0.96);
+  }
+}
+
+:global([data-theme-styled]) .popover[hidden] {
+  display: none;
+}
+
+:global([data-theme-styled]) .popoverList {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-:global([data-theme="nordic-mist-dark"]) .popoverItem,
-:global([data-theme="editorial-serif"]) .popoverItem,
-:global([data-theme="terminal-mono"]) .popoverItem,
-:global([data-theme="brutalist-zine"]) .popoverItem {
+:global([data-theme-styled]) .popoverItem {
   padding: 7px 10px;
   border-radius: var(--demo-radius-ctrl);
   font-size: 0.84rem;
   color: var(--demo-text-2);
 }
 
-:global([data-theme="nordic-mist-dark"]) .popoverItem:hover,
-:global([data-theme="editorial-serif"]) .popoverItem:hover,
-:global([data-theme="terminal-mono"]) .popoverItem:hover,
-:global([data-theme="brutalist-zine"]) .popoverItem:hover {
+:global([data-theme-styled]) .popoverItem:hover {
   background: var(--demo-hover);
   color: var(--demo-text);
 }
 
-:global([data-theme="nordic-mist-dark"]) .board,
-:global([data-theme="editorial-serif"]) .board,
-:global([data-theme="terminal-mono"]) .board,
-:global([data-theme="brutalist-zine"]) .board {
+:global([data-theme-styled]) .board {
   background: var(--demo-surface);
   border-radius: var(--demo-radius-card);
   box-shadow: var(--demo-shadow);
   overflow: hidden;
 }
 
-:global([data-theme="nordic-mist-dark"]) .tabList,
-:global([data-theme="editorial-serif"]) .tabList,
-:global([data-theme="terminal-mono"]) .tabList,
-:global([data-theme="brutalist-zine"]) .tabList {
+:global([data-theme-styled]) .tabList {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -252,10 +242,7 @@
   border-bottom: 1px solid var(--demo-border-soft);
 }
 
-:global([data-theme="nordic-mist-dark"]) .tab,
-:global([data-theme="editorial-serif"]) .tab,
-:global([data-theme="terminal-mono"]) .tab,
-:global([data-theme="brutalist-zine"]) .tab {
+:global([data-theme-styled]) .tab {
   padding: 6px 12px;
   border: 1px solid transparent;
   border-radius: var(--demo-radius-ctrl);
@@ -267,38 +254,26 @@
   cursor: pointer;
 }
 
-:global([data-theme="nordic-mist-dark"]) .tab:hover,
-:global([data-theme="editorial-serif"]) .tab:hover,
-:global([data-theme="terminal-mono"]) .tab:hover,
-:global([data-theme="brutalist-zine"]) .tab:hover {
+:global([data-theme-styled]) .tab:hover {
   background: var(--demo-hover);
   color: var(--demo-text);
 }
 
-:global([data-theme="nordic-mist-dark"]) .tab[aria-selected="true"],
-:global([data-theme="editorial-serif"]) .tab[aria-selected="true"],
-:global([data-theme="terminal-mono"]) .tab[aria-selected="true"],
-:global([data-theme="brutalist-zine"]) .tab[aria-selected="true"] {
+:global([data-theme-styled]) .tab[aria-selected="true"] {
   background: var(--demo-surface-2);
   border-color: var(--demo-border);
   color: var(--demo-text);
   font-weight: 600;
 }
 
-:global([data-theme="nordic-mist-dark"]) .panel,
-:global([data-theme="editorial-serif"]) .panel,
-:global([data-theme="terminal-mono"]) .panel,
-:global([data-theme="brutalist-zine"]) .panel {
+:global([data-theme-styled]) .panel {
   padding: 14px 18px;
   font-size: 0.92rem;
   color: var(--demo-text-2);
   border-bottom: 1px solid var(--demo-border-soft);
 }
 
-:global([data-theme="nordic-mist-dark"]) .row,
-:global([data-theme="editorial-serif"]) .row,
-:global([data-theme="terminal-mono"]) .row,
-:global([data-theme="brutalist-zine"]) .row {
+:global([data-theme-styled]) .row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -307,36 +282,24 @@
   padding: 14px 18px;
 }
 
-:global([data-theme="nordic-mist-dark"]) .rowMain,
-:global([data-theme="editorial-serif"]) .rowMain,
-:global([data-theme="terminal-mono"]) .rowMain,
-:global([data-theme="brutalist-zine"]) .rowMain {
+:global([data-theme-styled]) .rowMain {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-:global([data-theme="nordic-mist-dark"]) .rowTitle,
-:global([data-theme="editorial-serif"]) .rowTitle,
-:global([data-theme="terminal-mono"]) .rowTitle,
-:global([data-theme="brutalist-zine"]) .rowTitle {
+:global([data-theme-styled]) .rowTitle {
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--demo-text);
 }
 
-:global([data-theme="nordic-mist-dark"]) .rowMeta,
-:global([data-theme="editorial-serif"]) .rowMeta,
-:global([data-theme="terminal-mono"]) .rowMeta,
-:global([data-theme="brutalist-zine"]) .rowMeta {
+:global([data-theme-styled]) .rowMeta {
   font-size: 0.82rem;
   color: var(--demo-muted);
 }
 
-:global([data-theme="nordic-mist-dark"]) .badge,
-:global([data-theme="editorial-serif"]) .badge,
-:global([data-theme="terminal-mono"]) .badge,
-:global([data-theme="brutalist-zine"]) .badge {
+:global([data-theme-styled]) .badge {
   display: inline-flex;
   align-items: center;
   padding: 2px 9px;
@@ -348,10 +311,7 @@
   font-weight: 600;
 }
 
-:global([data-theme="nordic-mist-dark"]) .dialog,
-:global([data-theme="editorial-serif"]) .dialog,
-:global([data-theme="terminal-mono"]) .dialog,
-:global([data-theme="brutalist-zine"]) .dialog {
+:global([data-theme-styled]) .dialog {
   width: min(460px, calc(100vw - 32px));
   padding: 0;
   border: 1px solid var(--demo-border);
@@ -359,20 +319,60 @@
   background: var(--demo-surface);
   color: var(--demo-text);
   box-shadow: var(--demo-shadow-float);
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(0.95);
+  }
 }
 
-:global([data-theme="nordic-mist-dark"]) .dialog::backdrop,
-:global([data-theme="editorial-serif"]) .dialog::backdrop,
-:global([data-theme="terminal-mono"]) .dialog::backdrop,
-:global([data-theme="brutalist-zine"]) .dialog::backdrop {
-  background: var(--demo-backdrop);
-  backdrop-filter: blur(2px);
+:global([data-theme-styled]) .dialog::backdrop {
+  background-color: transparent;
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
 }
 
-:global([data-theme="nordic-mist-dark"]) .dialogHeader,
-:global([data-theme="editorial-serif"]) .dialogHeader,
-:global([data-theme="terminal-mono"]) .dialogHeader,
-:global([data-theme="brutalist-zine"]) .dialogHeader {
+:global([data-theme-styled]) .dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(1);
+
+    @starting-style {
+      transform: scale(0.95);
+    }
+  }
+
+  &::backdrop {
+    background-color: var(--demo-backdrop);
+    backdrop-filter: blur(2px);
+
+    @starting-style {
+      background-color: transparent;
+      backdrop-filter: blur(0px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global([data-theme-styled]) .dialog,
+  :global([data-theme-styled]) .popover {
+    transition-duration: 100ms;
+  }
+}
+
+:global([data-theme-styled]) .dialogHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -380,20 +380,14 @@
   border-bottom: 1px solid var(--demo-border-soft);
 }
 
-:global([data-theme="nordic-mist-dark"]) .dialogTitle,
-:global([data-theme="editorial-serif"]) .dialogTitle,
-:global([data-theme="terminal-mono"]) .dialogTitle,
-:global([data-theme="brutalist-zine"]) .dialogTitle {
+:global([data-theme-styled]) .dialogTitle {
   margin: 0;
   font-size: 1rem;
   font-weight: 700;
   color: var(--demo-text);
 }
 
-:global([data-theme="nordic-mist-dark"]) .dialogClose,
-:global([data-theme="editorial-serif"]) .dialogClose,
-:global([data-theme="terminal-mono"]) .dialogClose,
-:global([data-theme="brutalist-zine"]) .dialogClose {
+:global([data-theme-styled]) .dialogClose {
   width: 28px;
   height: 28px;
   border: 1px solid transparent;
@@ -405,25 +399,16 @@
   cursor: pointer;
 }
 
-:global([data-theme="nordic-mist-dark"]) .dialogClose:hover,
-:global([data-theme="editorial-serif"]) .dialogClose:hover,
-:global([data-theme="terminal-mono"]) .dialogClose:hover,
-:global([data-theme="brutalist-zine"]) .dialogClose:hover {
+:global([data-theme-styled]) .dialogClose:hover {
   background: var(--demo-hover);
   color: var(--demo-text);
 }
 
-:global([data-theme="nordic-mist-dark"]) .dialogBody,
-:global([data-theme="editorial-serif"]) .dialogBody,
-:global([data-theme="terminal-mono"]) .dialogBody,
-:global([data-theme="brutalist-zine"]) .dialogBody {
+:global([data-theme-styled]) .dialogBody {
   padding: 16px 18px 20px;
 }
 
-:global([data-theme="nordic-mist-dark"]) .dialogText,
-:global([data-theme="editorial-serif"]) .dialogText,
-:global([data-theme="terminal-mono"]) .dialogText,
-:global([data-theme="brutalist-zine"]) .dialogText {
+:global([data-theme-styled]) .dialogText {
   margin: 0;
   font-size: 0.92rem;
   color: var(--demo-text-2);

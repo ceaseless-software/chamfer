@@ -21,6 +21,11 @@ class ChThemeSandbox extends HTMLElement {
         const skinName = btn.getAttribute('data-skin-name') || skin;
         const orientation = btn.getAttribute('data-orientation') || 'horizontal';
         stage.setAttribute('data-theme', skin);
+        if (skin === 'unstyled') {
+          stage.removeAttribute('data-theme-styled');
+        } else {
+          stage.setAttribute('data-theme-styled', '');
+        }
         for (const other of buttons()) {
           other.setAttribute('aria-pressed', other === btn ? 'true' : 'false');
         }
