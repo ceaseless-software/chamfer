@@ -40,7 +40,8 @@ mod tests {
 
         for id in [
             "id=\"why\"",
-            "id=\"before-after\"",
+            "id=\"apps-vs-sites\"",
+            "id=\"askama\"",
             "id=\"playground\"",
             "id=\"governance\"",
             "id=\"benchmarks\"",
@@ -48,6 +49,17 @@ mod tests {
             "id=\"deploy\"",
         ] {
             assert!(html.contains(id), "missing section {id}");
+        }
+
+        for phrase in [
+            "Apps vs content sites",
+            "Hydrate DOM a 2nd time",
+            "If you use Askama today",
+            "LLVM release-compile wall",
+            "opt-level = 1",
+            "SSR or SEO",
+        ] {
+            assert!(html.contains(phrase), "missing thesis phrase {phrase}");
         }
 
         for heading in [

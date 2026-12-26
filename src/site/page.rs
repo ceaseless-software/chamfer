@@ -164,9 +164,9 @@ error: constant `UNUSED_LEGACY_BOX` is never used"#
                         <a href="#top" class=(s::WORDMARK)>"css-kit"</a>
                         <nav class=(s::NAV_LINKS) aria-label="Primary">
                             <a href="#why">"Why"</a>
-                            <a href="#before-after">"Before / After"</a>
+                            <a href="#apps-vs-sites">"Apps vs Sites"</a>
+                            <a href="#askama">"Askama"</a>
                             <a href="#playground">"Playground"</a>
-                            <a href="#governance">"Governance"</a>
                             <a href="#compare">"Compare"</a>
                             <a href="#deploy">"Deploy"</a>
                         </nav>
@@ -178,7 +178,7 @@ error: constant `UNUSED_LEGACY_BOX` is never used"#
                         <div class=(s::HERO_COPY)>
                             <h1 class=(s::H1)>"Zero-Node UI components for Rust servers."</h1>
                             <p class=(s::LEAD)>
-                                "React and Vue solved UI complexity by grouping markup, styles, and behavior around each component. css-kit brings that same component model to plain Rust SSR—headless primitives, scoped Lightning CSS, and Light-DOM Custom Elements—with zero Node and zero WASM."
+                                "React and Vue shine for heavy client apps where SSR and SEO don't matter. For content sites—forums, docs, portals—they pay a steep JS hydration tax. css-kit brings their component model directly to plain Rust SSR: headless primitives, scoped Lightning CSS, and Light-DOM Custom Elements, with zero Node and zero WASM."
                             </p>
                             <div class=(s::HERO_ACTIONS)>
                                 <a href="#playground" class=(s::CTA_PRIMARY)>"Try the headless playground"</a>
@@ -251,17 +251,81 @@ error: constant `UNUSED_LEGACY_BOX` is never used"#
                         </div>
                     </section>
 
-                    <section id="before-after" class=(s::SECTION)>
+                    <section id="apps-vs-sites" class=(s::SECTION)>
                         <div class=(s::SECTION_HEAD)>
-                            <h2 class=(s::H2)>"Before and after: the exact same modal"</h2>
+                            <h2 class=(s::H2)>"Apps vs content sites: why React, Vue, and Next.js are slower here"</h2>
                             <p class=(s::SECTION_LEAD)>
-                                "Here is how a traditional Rust MPA attaches CSS and JS to a dialog compared to the component-scoped way in css-kit. Notice how the right side reads like React or Vue—except it compiles to plain HTML with zero hydration."
+                                "Not every web project is a client-side app. Spreadsheets, design tools, and offline-first canvases genuinely need megabytes of client state and React or Vue. A forum, documentation site, or marketing portal does not: it is server-rendered text, links, and light interactivity where SSR, SEO, and raw load speed decide how fast it feels."
                             </p>
+                        </div>
+
+                        <div class=(s::PIPELINE_CARD)>
+                            <div class=(s::PIPELINE_TRACK)>
+                                <div class=(s::PIPELINE_LABEL_BAD)>"React / Vue / Next.js SSR"</div>
+                                <div class=(s::PIPELINE_STEPS)>
+                                    <span class=(s::PIPE_STEP)>"1. Server renders HTML + duplicate JSON payload"</span>
+                                    <span class=(s::PIPE_ARROW) aria-hidden="true">"→"</span>
+                                    <span class=(s::PIPE_STEP_BAD)>"2. Download 150–300 KB JS bundle"</span>
+                                    <span class=(s::PIPE_ARROW) aria-hidden="true">"→"</span>
+                                    <span class=(s::PIPE_STEP_BAD)>"3. Parse & execute framework runtime"</span>
+                                    <span class=(s::PIPE_ARROW) aria-hidden="true">"→"</span>
+                                    <span class=(s::PIPE_STEP_BAD)>"4. Hydrate DOM a 2nd time"</span>
+                                    <span class=(s::PIPE_ARROW) aria-hidden="true">"→"</span>
+                                    <span class=(s::PIPE_STEP)>"5. Interactive"</span>
+                                </div>
+                            </div>
+
+                            <div class=(s::PIPELINE_TRACK)>
+                                <div class=(s::PIPELINE_LABEL_GOOD)>"css-kit + hypertext Rust SSR"</div>
+                                <div class=(s::PIPELINE_STEPS)>
+                                    <span class=(s::PIPE_STEP_GOOD)>"1. Rust renders final HTML in µs"</span>
+                                    <span class=(s::PIPE_ARROW) aria-hidden="true">"→"</span>
+                                    <span class=(s::PIPE_STEP_GOOD)>"2. ~2–15 KB hashed CSS + tiny Light-DOM JS"</span>
+                                    <span class=(s::PIPE_ARROW) aria-hidden="true">"→"</span>
+                                    <span class=(s::PIPE_STEP_GOOD)>"3. Zero hydration pass"</span>
+                                    <span class=(s::PIPE_ARROW) aria-hidden="true">"→"</span>
+                                    <span class=(s::PIPE_STEP_GOOD)>"4. Interactive immediately"</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <ul class=(s::TAKEAWAYS)>
+                            <li><strong>"No double-shipping data:"</strong>" JS frameworks with SSR send the rendered HTML so crawlers can read it, then serialize the same data again as JSON so the client can rebuild the same DOM in memory. css-kit sends the HTML once."</li>
+                            <li><strong>"SEO and speed without tricks:"</strong>" Every URL returns complete, semantic HTML directly from Rust—ideal for search engines, slow mobile connections, and instant back/forward or Speculation Rules navigation."</li>
+                            <li><strong>"Use the right tool for each job:"</strong>" Keep React or Vue for thick client apps that live behind a login and don't depend on SSR or SEO. Reach for css-kit when the server already owns the data and pages should load instantaneously."</li>
+                        </ul>
+                    </section>
+
+                    <section id="askama" class=(s::SECTION)>
+                        <div class=(s::SECTION_HEAD)>
+                            <h2 class=(s::H2)>"If you use Askama today, here is what you're stuck doing"</h2>
+                            <p class=(s::SECTION_LEAD)>
+                                "Askama is the most popular Rust templating crate, and it looks appealing at first because it compiles Jinja templates into Rust. Once a site grows past a handful of pages, four structural limits show up fast."
+                            </p>
+                        </div>
+
+                        <div class=(s::PITFALL_GRID)>
+                            <article class=(s::PITFALL_CARD)>
+                                <h3 class=(s::PITFALL_TITLE)>"1. Jinja macros instead of real Rust components"</h3>
+                                <p class=(s::PITFALL_BODY)>"Composition relies on string-based {% macro %} blocks and {% include %} files instead of typed Rust structs, generics, and traits. Refactoring props or nesting children feels brittle compared to hypertext or React."</p>
+                            </article>
+                            <article class=(s::PITFALL_CARD)>
+                                <h3 class=(s::PITFALL_TITLE)>"2. Zero CSS or JS ownership"</h3>
+                                <p class=(s::PITFALL_BODY)>"Askama only emits HTML. Styling falls back to one global stylesheet with cascade leaks and !important overrides, while interactivity spills into global click listeners and manual htmx:afterSwap re-binding."</p>
+                            </article>
+                            <article class=(s::PITFALL_CARD)>
+                                <h3 class=(s::PITFALL_TITLE)>"3. Stringly-typed classes and silent rot"</h3>
+                                <p class=(s::PITFALL_BODY)>"Class names are plain strings inside HTML templates. Rename or delete a widget and neither rustc nor Askama tells you about orphaned CSS selectors, mistyped classes, or unknown design tokens."</p>
+                            </article>
+                            <article class=(s::PITFALL_CARD)>
+                                <h3 class=(s::PITFALL_TITLE)>"4. The LLVM release-compile wall"</h3>
+                                <p class=(s::PITFALL_BODY)>"Compiling 50–70 Askama templates generates giant monomorphized render code that can stall opt-level = 3 or lto = \"thin\" builds for 10–20+ minutes—often forcing teams to downgrade release crates to opt-level = 1."</p>
+                            </article>
                         </div>
 
                         <div class=(s::COMPARE_CODE_GRID)>
                             <div class=(s::CODE_CARD)>
-                                <div class=(s::CODE_CARD_HEAD_BAD)>"Before — 3 distant global files"</div>
+                                <div class=(s::CODE_CARD_HEAD_BAD)>"Askama / traditional MPA — 3 distant global files"</div>
                                 <pre class=(s::CODE_PRE)><code>r#"<!-- templates/modals.html -->
 <div class="modal-box" data-modal="edit">
   <button data-action="close-modal">×</button>
@@ -280,7 +344,7 @@ document.body.addEventListener('htmx:afterSwap', rebind);"#</code></pre>
                             </div>
 
                             <div class=(s::CODE_CARD)>
-                                <div class=(s::CODE_CARD_HEAD_GOOD)>"After — 1 cohesive component (css-kit)"</div>
+                                <div class=(s::CODE_CARD_HEAD_GOOD)>"css-kit + hypertext — 1 cohesive component"</div>
                                 <pre class=(s::CODE_PRE)><code>r#"// dialog/dialog.rs (typed constant, zero typos)
 <ck-dialog data-dialog-id=(id)>
   <dialog class=(s::DIALOG)>...</dialog>
@@ -399,9 +463,10 @@ customElements.define('ck-dialog', CkDialog);"#</code></pre>
                                     <div>
                                         <p class=(s::COMPARE_LABEL_WIN)>"Where css-kit wins"</p>
                                         <ul class=(s::BULLETS)>
-                                            <li>"Eliminates global CSS specificity wars and accidental cross-page regressions."</li>
-                                            <li>"Catches misspelled classes, bad design tokens, and unused CSS at compile time."</li>
-                                            <li>"Replaces global listener spaghetti with self-cleaning Light-DOM Custom Elements."</li>
+                                            <li>"Real typed Rust components (hypertext structs/traits) instead of Jinja macros and stringly-typed class names."</li>
+                                            <li>"Eliminates global CSS specificity wars, bad tokens, and unused CSS via Cargo compile checks."</li>
+                                            <li>"Avoids Askama's LLVM release-compile wall on 50–70 templates—CSS edits rebuild in ~399 ms without touching Rust."</li>
+                                            <li>"Replaces global htmx:afterSwap listener spaghetti with self-cleaning Light-DOM Custom Elements."</li>
                                         </ul>
                                     </div>
                                 </div>
@@ -434,16 +499,16 @@ customElements.define('ck-dialog', CkDialog);"#</code></pre>
                                     <div>
                                         <p class=(s::COMPARE_LABEL)>"Where it shines"</p>
                                         <ul class=(s::BULLETS)>
-                                            <li>"Still the right choice for thick client apps: design tools, spreadsheets, offline-first canvases."</li>
-                                            <li>"Unrivaled library ecosystem (editors, charting, complex drag-and-drop)."</li>
+                                            <li>"Thick client apps where you don't need SSR or SEO: design tools, spreadsheets, offline-first canvases."</li>
+                                            <li>"Unrivaled library ecosystem (rich editors, charting, complex drag-and-drop)."</li>
                                         </ul>
                                     </div>
                                     <div>
                                         <p class=(s::COMPARE_LABEL_WIN)>"Where css-kit wins"</p>
                                         <ul class=(s::BULLETS)>
-                                            <li>"One language, one repo, and one compiled binary—no duplicate JSON API or type-sync layer."</li>
-                                            <li>"Zero client hydration bugs, tiny ~18 KB runtime, and instant server-rendered first paint."</li>
-                                            <li>"Gives Rust teams Vue/React-style component boundaries without running Node in production."</li>
+                                            <li>"Dramatically faster on SSR/SEO content sites: skips the 150–300 KB JS download, duplicate JSON payload, and 2nd hydration pass."</li>
+                                            <li>"One language, one repo, and one compiled binary—no Node server, duplicate JSON API, or type-sync layer."</li>
+                                            <li>"Gives Rust teams Vue/React-style component boundaries without turning a forum or docs site into a JavaScript app."</li>
                                         </ul>
                                     </div>
                                 </div>

@@ -287,6 +287,109 @@
   border: 1px solid var(--site-ok-ring);
 }
 
+/* Apps vs content sites pipeline diagram */
+.pipelineCard {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background: var(--site-surface);
+  border: 1px solid var(--site-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--site-shadow-sm);
+}
+
+.pipelineTrack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pipelineLabelBad,
+.pipelineLabelGood {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.pipelineLabelBad {
+  color: var(--site-err-fg);
+}
+
+.pipelineLabelGood {
+  color: var(--site-ok-fg);
+}
+
+.pipelineSteps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pipeStep,
+.pipeStepBad,
+.pipeStepGood {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  border: 1px solid var(--site-border);
+  background: var(--site-surface-2);
+  color: var(--site-ink);
+}
+
+.pipeStepBad {
+  background: var(--site-err-bg);
+  color: var(--site-err-fg);
+  border-color: var(--site-err-ring);
+}
+
+.pipeStepGood {
+  background: var(--site-ok-bg);
+  color: var(--site-ok-fg);
+  border-color: var(--site-ok-ring);
+}
+
+.pipeArrow {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--site-ink-3);
+}
+
+/* Askama pitfalls 2x2 grid */
+.pitfallGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.pitfallCard {
+  padding: 18px 20px;
+  background: var(--site-surface);
+  border: 1px solid var(--site-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--site-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pitfallTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--site-ink);
+}
+
+.pitfallBody {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--site-ink-2);
+}
+
 /* Before / After code comparison */
 .compareCodeGrid {
   display: grid;
@@ -512,10 +615,20 @@
 
   .hero,
   .diagramGrid,
+  .pitfallGrid,
   .compareCodeGrid,
   .compareCols,
   .deployGrid {
     grid-template-columns: 1fr;
+  }
+
+  .pipelineSteps {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pipeArrow {
+    display: none;
   }
 
   .main {
