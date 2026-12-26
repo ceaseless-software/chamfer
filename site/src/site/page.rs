@@ -968,133 +968,148 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
 
                         (StackQuadrantDiagram)
 
-                        <div class=(s::COMPARE_LIST)>
-                            <article class=(s::COMPARE_ITEM)>
-                                <h3 class=(s::COMPARE_TITLE)>"Askama / Tera / Maud + Global CSS"</h3>
-                                <div class=(s::COMPARE_COLS)>
-                                    <div>
-                                        <p class=(s::COMPARE_LABEL)>"Where it shines"</p>
-                                        <ul class=(s::BULLETS)>
-                                            <li>"Dead-simple setup for tiny 1–3 page tools with almost no interactive JS."</li>
-                                            <li>"Mature ecosystem and straightforward HTML authoring."</li>
-                                        </ul>
-                                    </div>
-                                    <div>
-                                        <p class=(s::COMPARE_LABEL_WIN)>"Where Chamfer wins"</p>
-                                        <ul class=(s::BULLETS)>
-                                            <li>"Real typed Rust components (hypertext structs/traits) instead of Jinja macros and stringly-typed class names."</li>
-                                            <li>"Eliminates global CSS specificity wars, bad tokens, and unused CSS via Cargo compile checks."</li>
-                                            <li>"Avoids Askama's LLVM release-compile wall on 50–70 templates—CSS edits rebuild in ~399 ms without touching Rust."</li>
-                                            <li>"Replaces global htmx:afterSwap listener spaghetti with self-cleaning Light-DOM Custom Elements."</li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </article>
+                        <div tabindex="0" role="region" aria-labelledby="compare-table-caption" class=(s::COMPARE_WRAP)>
+                            <table class=(s::COMPARE_TABLE)>
+                                <caption id="compare-table-caption" class=(s::SR_ONLY)>
+                                    "Honest comparison of Chamfer against alternative UI stacks"
+                                </caption>
+                                <thead class=(s::COMPARE_HEAD)>
+                                    <tr>
+                                        <th scope="col">"Stack"</th>
+                                        <th scope="col">"Runtime & JS"</th>
+                                        <th scope="col">"Where it shines"</th>
+                                        <th scope="col" class=(s::COMPARE_TH_WIN)>"Where Chamfer wins"</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <th scope="row" class=(s::COMPARE_STACK)>
+                                            <span class=(s::COMPARE_STACK_NAME)>"Askama / Tera / Maud + Global CSS"</span>
+                                            <span class=(s::COMPARE_KIND)>"Rust templates"</span>
+                                        </th>
+                                        <td class=(s::COMPARE_RUNTIME)>"Rust SSR · manual global JS & CSS"</td>
+                                        <td>
+                                            <ul class=(s::BULLETS)>
+                                                <li>"Dead-simple setup for tiny 1–3 page tools with almost no interactive JS."</li>
+                                                <li>"Mature ecosystem and straightforward HTML authoring."</li>
+                                            </ul>
+                                        </td>
+                                        <td class=(s::COMPARE_WIN_CELL)>
+                                            <ul class=(s::BULLETS)>
+                                                <li>"Real typed Rust components (hypertext structs/traits) instead of Jinja macros and stringly-typed class names."</li>
+                                                <li>"Eliminates global CSS specificity wars, bad tokens, and unused CSS via Cargo compile checks."</li>
+                                                <li>"Avoids Askama's LLVM release-compile wall on 50–70 templates—CSS edits rebuild in ~399 ms without touching Rust."</li>
+                                                <li>"Replaces global htmx:afterSwap listener spaghetti with self-cleaning Light-DOM Custom Elements."</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
 
-                            <article class=(s::COMPARE_ITEM)>
-                                <h3 class=(s::COMPARE_TITLE)>"Go + Templ (+ HTMX / Datastar)"</h3>
-                                <div class=(s::COMPARE_COLS)>
-                                    <div>
-                                        <p class=(s::COMPARE_LABEL)>"Where it shines"</p>
-                                        <ul class=(s::BULLETS)>
-                                            <li>"Fast compile times, shallow human learning curve, and simple goroutine DX."</li>
-                                            <li>"Mature community starter kits for HTMX and Datastar."</li>
-                                        </ul>
-                                    </div>
-                                    <div>
-                                        <p class=(s::COMPARE_LABEL_WIN)>"Where Rust + Chamfer wins"</p>
-                                        <ul class=(s::BULLETS)>
-                                            <li><strong>"Built for the age of AI agents:"</strong>" Go's main edge was human typing DX. Agents write Rust effortlessly while benefiting massively from a stricter compiler—exhaustive enum UI states, no nil/zero-value drift, and #[deny(dead_code)] on unused CSS classes."</li>
-                                            <li>"Real compile-time CSS Modules & AST governance: templ's built-in css blocks lack :hover, nesting, and @media (proposed for deprecation in "<a href="#src-10" class=(s::CITE_PHRASE)>"a-h/templ#740"</a>"), pushing apps back to untyped Tailwind/global CSS; Chamfer compiles full modern CSS inside Cargo with zero templ generate codegen step."</li>
-                                            <li>"Faster, deterministic runtime: single Rust binary with no GC tail-latency cliffs under load ("<a href="#src-11" class=(s::CITE_PHRASE)>"lower memory and predictable p99 latency"</a>")."</li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </article>
+                                    <tr>
+                                        <th scope="row" class=(s::COMPARE_STACK)>
+                                            <span class=(s::COMPARE_STACK_NAME)>"Go + Templ (+ HTMX / Datastar)"</span>
+                                            <span class=(s::COMPARE_KIND)>"Go SSR"</span>
+                                        </th>
+                                        <td class=(s::COMPARE_RUNTIME)>"Go SSR · templ codegen + HTMX/DS"</td>
+                                        <td>
+                                            <ul class=(s::BULLETS)>
+                                                <li>"Fast compile times, shallow human learning curve, and simple goroutine DX."</li>
+                                                <li>"Mature community starter kits for HTMX and Datastar."</li>
+                                            </ul>
+                                        </td>
+                                        <td class=(s::COMPARE_WIN_CELL)>
+                                            <ul class=(s::BULLETS)>
+                                                <li><strong>"Built for the age of AI agents:"</strong>" Go's main edge was human typing DX. Agents write Rust effortlessly while benefiting massively from a stricter compiler—exhaustive enum UI states, no nil/zero-value drift, and #[deny(dead_code)] on unused CSS classes."</li>
+                                                <li>"Real compile-time CSS Modules & AST governance: templ's built-in css blocks lack :hover, nesting, and @media (proposed for deprecation in "<a href="#src-10" class=(s::CITE_PHRASE)>"a-h/templ#740"</a>"), pushing apps back to untyped Tailwind/global CSS; Chamfer compiles full modern CSS inside Cargo with zero templ generate codegen step."</li>
+                                                <li>"Faster, deterministic runtime: single Rust binary with no GC tail-latency cliffs under load ("<a href="#src-11" class=(s::CITE_PHRASE)>"lower memory and predictable p99 latency"</a>")."</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
 
-                            <article class=(s::COMPARE_ITEM)>
-                                <h3 class=(s::COMPARE_TITLE)>"Tailwind CSS"</h3>
-                                <div class=(s::COMPARE_COLS)>
-                                    <div>
-                                        <p class=(s::COMPARE_LABEL)>"Where it shines"</p>
-                                        <ul class=(s::BULLETS)>
-                                            <li>"Unmatched speed for rapid prototyping and huge copy-paste ecosystems (shadcn, Basecoat)."</li>
-                                            <li>"Colocates styling decisions right on the element without inventing class names."</li>
-                                        </ul>
-                                    </div>
-                                    <div>
-                                        <p class=(s::COMPARE_LABEL_WIN)>"Where Chamfer wins"</p>
-                                        <ul class=(s::BULLETS)>
-                                            <li>"Zero Node, npm, or separate CSS watcher—everything builds inside Cargo."</li>
-                                            <li>"Clean, readable HTML templates without 15-class utility strings on every div."</li>
-                                            <li>"Enforces semantic design tokens and bans hardcoded colors or !important by AST check."</li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </article>
+                                    <tr>
+                                        <th scope="row" class=(s::COMPARE_STACK)>
+                                            <span class=(s::COMPARE_STACK_NAME)>"Tailwind CSS"</span>
+                                            <span class=(s::COMPARE_KIND)>"Utility CSS"</span>
+                                        </th>
+                                        <td class=(s::COMPARE_RUNTIME)>"Node / CLI watcher · any runtime"</td>
+                                        <td>
+                                            <ul class=(s::BULLETS)>
+                                                <li>"Unmatched speed for rapid prototyping and huge copy-paste ecosystems (shadcn, Basecoat)."</li>
+                                                <li>"Colocates styling decisions right on the element without inventing class names."</li>
+                                            </ul>
+                                        </td>
+                                        <td class=(s::COMPARE_WIN_CELL)>
+                                            <ul class=(s::BULLETS)>
+                                                <li>"Zero Node, npm, or separate CSS watcher—everything builds inside Cargo."</li>
+                                                <li>"Clean, readable HTML templates without 15-class utility strings on every div."</li>
+                                                <li>"Enforces semantic design tokens and bans hardcoded colors or !important by AST check."</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
 
-                            <article class=(s::COMPARE_ITEM)>
-                                <h3 class=(s::COMPARE_TITLE)>"React / Vue / Next.js"</h3>
-                                <div class=(s::COMPARE_COLS)>
-                                    <div>
-                                        <p class=(s::COMPARE_LABEL)>"Where it shines"</p>
-                                        <ul class=(s::BULLETS)>
-                                            <li>"Thick client apps where you don't need SSR or SEO: design tools, spreadsheets, offline-first canvases."</li>
-                                            <li>"Unrivaled library ecosystem (rich editors, charting, complex drag-and-drop)."</li>
-                                        </ul>
-                                    </div>
-                                    <div>
-                                        <p class=(s::COMPARE_LABEL_WIN)>"Where Chamfer wins"</p>
-                                        <ul class=(s::BULLETS)>
-                                            <li>"Dramatically faster on SSR/SEO content sites: skips the 150–300 KB JS download, duplicate JSON payload, and 2nd hydration pass."</li>
-                                            <li>"One language, one repo, and one compiled binary—no Node server, duplicate JSON API, or type-sync layer."</li>
-                                            <li>"Gives Rust teams Vue/React-style component boundaries without turning a forum or docs site into a JavaScript app."</li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </article>
+                                    <tr>
+                                        <th scope="row" class=(s::COMPARE_STACK)>
+                                            <span class=(s::COMPARE_STACK_NAME)>"React / Vue / Next.js"</span>
+                                            <span class=(s::COMPARE_KIND)>"JS SPA / meta-framework"</span>
+                                        </th>
+                                        <td class=(s::COMPARE_RUNTIME)>"Node SSR + 150–300 KB client JS"</td>
+                                        <td>
+                                            <ul class=(s::BULLETS)>
+                                                <li>"Thick client apps where you don't need SSR or SEO: design tools, spreadsheets, offline-first canvases."</li>
+                                                <li>"Unrivaled library ecosystem (rich editors, charting, complex drag-and-drop)."</li>
+                                            </ul>
+                                        </td>
+                                        <td class=(s::COMPARE_WIN_CELL)>
+                                            <ul class=(s::BULLETS)>
+                                                <li>"Dramatically faster on SSR/SEO content sites: skips the 150–300 KB JS download, duplicate JSON payload, and 2nd hydration pass."</li>
+                                                <li>"One language, one repo, and one compiled binary—no Node server, duplicate JSON API, or type-sync layer."</li>
+                                                <li>"Gives Rust teams Vue/React-style component boundaries without turning a forum or docs site into a JavaScript app."</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
 
-                            <article class=(s::COMPARE_ITEM)>
-                                <h3 class=(s::COMPARE_TITLE)>"Leptos / Dioxus (Rust WASM)"</h3>
-                                <div class=(s::COMPARE_COLS)>
-                                    <div>
-                                        <p class=(s::COMPARE_LABEL)>"Where it shines"</p>
-                                        <ul class=(s::BULLETS)>
-                                            <li>"Great when you genuinely need heavy client-side Rust logic or offline reactivity."</li>
-                                            <li>"Fine-grained signals in Rust without writing a line of JavaScript."</li>
-                                        </ul>
-                                    </div>
-                                    <div>
-                                        <p class=(s::COMPARE_LABEL_WIN)>"Where Chamfer wins"</p>
-                                        <ul class=(s::BULLETS)>
-                                            <li>"Avoids 300 KB–2 MB WASM downloads and client hydration waterfalls on reading-heavy sites."</li>
-                                            <li>"Uses standard browser primitives (<dialog>, Custom Elements, CSS vars) directly."</li>
-                                            <li>"Pairs naturally with plain HTTP caching, Speculation Rules prefetch, and progressive enhancement."</li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </article>
+                                    <tr>
+                                        <th scope="row" class=(s::COMPARE_STACK)>
+                                            <span class=(s::COMPARE_STACK_NAME)>"Leptos / Dioxus (Rust WASM)"</span>
+                                            <span class=(s::COMPARE_KIND)>"Rust WASM"</span>
+                                        </th>
+                                        <td class=(s::COMPARE_RUNTIME)>"300 KB–2 MB WASM + hydration"</td>
+                                        <td>
+                                            <ul class=(s::BULLETS)>
+                                                <li>"Great when you genuinely need heavy client-side Rust logic or offline reactivity."</li>
+                                                <li>"Fine-grained signals in Rust without writing a line of JavaScript."</li>
+                                            </ul>
+                                        </td>
+                                        <td class=(s::COMPARE_WIN_CELL)>
+                                            <ul class=(s::BULLETS)>
+                                                <li>"Avoids 300 KB–2 MB WASM downloads and client hydration waterfalls on reading-heavy sites."</li>
+                                                <li>"Uses standard browser primitives (<dialog>, Custom Elements, CSS vars) directly."</li>
+                                                <li>"Pairs naturally with plain HTTP caching, Speculation Rules prefetch, and progressive enhancement."</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
 
-                            <article class=(s::COMPARE_ITEM)>
-                                <h3 class=(s::COMPARE_TITLE)>"Companion hypermedia: HTMX + Idiomorph vs. Datastar (not a competitor)"</h3>
-                                <div class=(s::COMPARE_COLS)>
-                                    <div>
-                                        <p class=(s::COMPARE_LABEL)>"Works with both (Chamfer is agnostic)"</p>
-                                        <ul class=(s::BULLETS)>
-                                            <li>"Chamfer only owns scoped CSS, design tokens, and Light-DOM Custom Elements—zero dependency on HTMX (this site ships neither)."</li>
-                                            <li>"Light-DOM Custom Elements auto-mount cleanly after HTMX/Idiomorph swaps, Datastar SSE patches, or plain page loads."</li>
-                                        </ul>
-                                    </div>
-                                    <div>
-                                        <p class=(s::COMPARE_LABEL_WIN)>"Why our reference stack defaults to HTMX + Idiomorph (and when Datastar fits)"</p>
-                                        <ul class=(s::BULLETS)>
-                                            <li><a href="#src-6" class=(s::CITE_PHRASE)>"Strict zero-eval CSP without per-request nonces"</a>" using "<a href="#src-7" class=(s::CITE_PHRASE)>"HTMX's allowEval = false and hx-disable"</a>" on untrusted user content (Datastar v1.0.3 CSP Mode uses a per-request data-nonce)."</li>
-                                            <li>"Real .client.js files give proper stack traces and natural fit for URL-driven, cacheable pages."</li>
-                                            <li>"Swap in Datastar when you want continuous SSE server push and inline reactive signals on live multiplayer dashboards."</li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </article>
+                                    <tr class=(s::COMPARE_COMPANION)>
+                                        <th scope="row" class=(s::COMPARE_STACK)>
+                                            <span class=(s::COMPARE_STACK_NAME)>"Companion hypermedia: HTMX + Idiomorph vs. Datastar (not a competitor)"</span>
+                                            <span class=(s::COMPARE_KIND)>"Companion layer"</span>
+                                        </th>
+                                        <td class=(s::COMPARE_RUNTIME)>"0 KB required · hypermedia-agnostic"</td>
+                                        <td>
+                                            <ul class=(s::BULLETS)>
+                                                <li>"Works with both: Chamfer only owns scoped CSS, design tokens, and Light-DOM Custom Elements (this site ships neither)."</li>
+                                                <li>"Light-DOM Custom Elements auto-mount cleanly after HTMX/Idiomorph swaps, Datastar SSE patches, or plain page loads."</li>
+                                            </ul>
+                                        </td>
+                                        <td class=(s::COMPARE_WIN_CELL)>
+                                            <ul class=(s::BULLETS)>
+                                                <li>"Reference default (HTMX + Idiomorph): "<a href="#src-6" class=(s::CITE_PHRASE)>"strict zero-eval CSP without per-request nonces"</a>" using "<a href="#src-7" class=(s::CITE_PHRASE)>"HTMX's allowEval = false and hx-disable"</a>" on untrusted user content (Datastar v1.0.3 CSP Mode uses a per-request data-nonce)."</li>
+                                                <li>"Real .client.js files give proper stack traces and natural fit for URL-driven, cacheable pages."</li>
+                                                <li>"Swap in Datastar when you want continuous SSE server push and inline reactive signals on live multiplayer dashboards."</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
                     </section>
 

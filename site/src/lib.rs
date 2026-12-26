@@ -47,6 +47,7 @@ mod tests {
     fn bundle_is_layered_and_csp_clean() {
         assert!(SITE_CSS.starts_with("@layer chamfer_site {"));
         assert!(!SITE_CSS.contains("!important"));
+        assert!(SITE_CSS.contains("@container"));
         assert_eq!(SITE_CSS_HASH.len(), 12);
         let js = combined_js();
         assert!(js.starts_with("\"use strict\";\n"));
@@ -119,6 +120,11 @@ mod tests {
             "Go + Templ (+ HTMX / Datastar)",
             "href=\"#src-10\"",
             "href=\"#src-11\"",
+            "id=\"compare-table-caption\"",
+            "role=\"region\"",
+            "aria-labelledby=\"compare-table-caption\"",
+            "scope=\"row\"",
+            "scope=\"col\"",
         ] {
             assert!(html.contains(phrase), "missing thesis phrase {phrase}");
         }
