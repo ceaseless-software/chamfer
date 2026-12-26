@@ -430,7 +430,7 @@
 }
 
 /* ============================================================
-   Skin 2: Editorial Serif — centered masthead + left tab rail
+   Skin 2: Editorial Serif — calm horizontal bar + left tab rail
    ============================================================ */
 :global([data-theme="editorial-serif"]).stageFrame,
 :global([data-theme="editorial-serif"]) .dialog {
@@ -438,39 +438,19 @@
 }
 
 :global([data-theme="editorial-serif"]) .stageTop {
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 12px;
-  padding-bottom: 18px;
-  border-bottom: 3px double var(--demo-border);
-}
-
-:global([data-theme="editorial-serif"]) .stageIdentity {
-  flex-direction: column;
-  gap: 4px;
-}
-
-:global([data-theme="editorial-serif"]) .stageDot {
-  display: none;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--demo-border);
 }
 
 :global([data-theme="editorial-serif"]) .stageTitle {
-  font-size: 1.65rem;
+  font-size: 1.18rem;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
 
 :global([data-theme="editorial-serif"]) .stageMeta {
   font-style: italic;
-  font-size: 0.92rem;
-}
-
-:global([data-theme="editorial-serif"]) .popover {
-  left: 50%;
-  right: auto;
-  transform: translateX(-50%);
-  text-align: left;
+  font-size: 0.86rem;
 }
 
 :global([data-theme="editorial-serif"]) .board {
@@ -479,7 +459,7 @@
 
 :global([data-theme="editorial-serif"]) .tabsRoot {
   display: grid;
-  grid-template-columns: 196px minmax(0, 1fr);
+  grid-template-columns: 176px minmax(0, 1fr);
   align-items: stretch;
 }
 
@@ -489,7 +469,7 @@
   flex-direction: column;
   flex-wrap: nowrap;
   gap: 4px;
-  padding: 14px;
+  padding: 12px;
   border-bottom: none;
   border-right: 1px solid var(--demo-border);
   background: var(--demo-surface-2);
@@ -497,8 +477,8 @@
 
 :global([data-theme="editorial-serif"]) .tab {
   text-align: left;
-  font-size: 0.95rem;
-  padding: 9px 12px;
+  font-size: 0.92rem;
+  padding: 8px 12px;
   letter-spacing: 0.01em;
 }
 
@@ -512,10 +492,10 @@
 :global([data-theme="editorial-serif"]) .panel {
   grid-column: 2;
   grid-row: 1;
-  padding: 22px 26px;
+  padding: 18px 22px;
   border-bottom: none;
-  font-size: 1.02rem;
-  line-height: 1.72;
+  font-size: 0.96rem;
+  line-height: 1.65;
 }
 
 :global([data-theme="editorial-serif"]) .row {
@@ -771,12 +751,6 @@
   :global([data-theme="brutalist-zine"]) .panel {
     grid-column: auto;
     grid-row: auto;
-  }
-
-  :global([data-theme="editorial-serif"]) .popover {
-    left: 0;
-    right: auto;
-    transform: none;
   }
 
   :global([data-theme="terminal-mono"]) .stageTop {

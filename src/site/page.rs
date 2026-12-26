@@ -498,7 +498,7 @@ customElements.define('ck-dialog', CkDialog);"#</code></pre>
                             <span class=(s::EYEBROW)>"04 · Headless Primitives"</span>
                             <h2 class=(s::H2)>"Headless behavior, bring-your-own theme"</h2>
                             <p class=(s::SECTION_LEAD)>
-                                "Every theme below renders the exact same HTML and Custom Elements—zero DOM swaps, zero JS re-renders. Click through Unstyled (raw browser HTML), Soft Rim · Nordic Mist (sans, top tabs), Editorial Serif (centered masthead, left tab rail), Terminal Mono (flipped header, bottom tmux bar), and Brutalist Zine (offset shadows, right tab rail). Arrow keys follow whichever orientation is active."
+                                "Every theme below renders the exact same HTML and Custom Elements—zero DOM swaps, zero JS re-renders. Click through Unstyled (raw browser HTML), Soft Rim · Nordic Mist (sans, top tabs), Editorial Serif (warm paper, left tab rail), Terminal Mono (flipped header, bottom tmux bar), and Brutalist Zine (offset shadows, right tab rail). Arrow keys follow whichever orientation is active."
                             </p>
                         </div>
                         (&playground)
