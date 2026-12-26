@@ -43,6 +43,7 @@ mod tests {
             "id=\"apps-vs-sites\"",
             "id=\"askama\"",
             "id=\"playground\"",
+            "id=\"capabilities\"",
             "id=\"governance\"",
             "id=\"benchmarks\"",
             "id=\"compare\"",
@@ -67,6 +68,10 @@ mod tests {
             "EXPLORER · TRADITIONAL RUST TEMPLATES",
             "EXPLORER · CSS-KIT COMPONENT WORKSPACE",
             "zero package.json / node_modules",
+            "Zero-recompile CSS edits",
+            "Orphan &amp; duplicate-stem guards",
+            "Built for AI coding agents",
+            "<ck-copy",
         ] {
             assert!(html.contains(phrase), "missing thesis phrase {phrase}");
         }

@@ -29,6 +29,7 @@
   color-scheme: light;
 
   --site-bg: #f8f8f6;
+  --site-nav-bg: rgb(248 248 246 / 90%);
   --site-surface: #ffffff;
   --site-surface-2: #f1f2ef;
   --site-code-bg: #f3f4f1;

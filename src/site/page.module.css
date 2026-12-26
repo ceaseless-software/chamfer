@@ -8,7 +8,8 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  background: var(--site-bg);
+  background: var(--site-nav-bg);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--site-border);
 }
 
@@ -23,12 +24,29 @@
   gap: 16px;
 }
 
+.wordmarkWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .wordmark {
   font-size: 1.02rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   text-decoration: none;
   color: var(--site-ink);
+}
+
+.versionBadge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--site-ink-3);
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--site-border);
+  background: var(--site-surface);
 }
 
 .navLinks {
@@ -42,10 +60,22 @@
 
 .navLinks a {
   text-decoration: none;
+  transition: color 0.12s ease;
 }
 
 .navLinks a:hover {
   color: var(--site-ink);
+}
+
+.navLinks a:focus-visible,
+.wordmark:focus-visible,
+.ctaPrimary:focus-visible,
+.ctaSecondary:focus-visible,
+.codeTab:focus-visible,
+.copyBtn:focus-visible {
+  outline: 2px solid var(--site-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
 }
 
 .main {
@@ -54,7 +84,13 @@
   padding: 48px 24px 80px;
   display: flex;
   flex-direction: column;
-  gap: 76px;
+  gap: 64px;
+}
+
+.heroBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
 }
 
 .hero {
@@ -62,6 +98,38 @@
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   gap: 40px;
   align-items: center;
+}
+
+.statStrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.statCard {
+  padding: 14px 16px;
+  background: var(--site-surface);
+  border: 1px solid var(--site-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--site-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.statVal {
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--site-ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.statLabel {
+  font-size: 0.8rem;
+  color: var(--site-ink-3);
+  line-height: 1.35;
 }
 
 .heroCopy {
@@ -132,6 +200,17 @@
   flex-direction: column;
   gap: 22px;
   scroll-margin-top: 72px;
+  border-top: 1px solid var(--site-border);
+  padding-top: 52px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--site-accent);
 }
 
 .sectionHead {
@@ -350,6 +429,47 @@
   color: var(--site-ink-2);
 }
 
+/* Built-in capabilities 3x2 grid */
+.featureGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.featureCard {
+  padding: 18px 20px;
+  background: var(--site-surface);
+  border: 1px solid var(--site-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--site-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.featureNum {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--site-ink-3);
+}
+
+.featureTitle {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--site-ink);
+}
+
+.featureBody {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--site-ink-2);
+}
+
 /* Before / After code comparison */
 .compareCodeGrid {
   display: grid;
@@ -365,7 +485,7 @@
   overflow: hidden;
 }
 
-.codeCardHead,
+.codeCardHeadRow,
 .codeCardHeadBad,
 .codeCardHeadGood {
   padding: 9px 14px;
@@ -374,9 +494,37 @@
   font-weight: 600;
 }
 
-.codeCardHead {
+.codeCardHeadRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   background: var(--site-code-head);
   color: var(--site-ink-2);
+}
+
+.copyBtn {
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--site-border-strong);
+  background: var(--site-surface);
+  color: var(--site-ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.copyBtn:hover {
+  background: var(--site-surface-2);
+  color: var(--site-ink);
+}
+
+.copyBtn[data-copied="true"] {
+  background: var(--site-ok-bg);
+  border-color: var(--site-ok-ring);
+  color: var(--site-ok-fg);
 }
 
 .codeCardHeadBad {
@@ -480,6 +628,27 @@
   border-bottom: none;
 }
 
+.tdWin {
+  font-weight: 600;
+  color: var(--site-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.deltaTag {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--site-ok-ring);
+  background: var(--site-ok-bg);
+  color: var(--site-ok-fg);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 /* Headed comparison sections with bullets */
 .compareList {
   display: flex;
@@ -541,14 +710,44 @@
   gap: 16px;
 }
 
-.roadmap {
-  margin: 0;
-  padding-left: 20px;
+.roadmapGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.roadmapCard {
+  padding: 18px 20px;
+  background: var(--site-surface);
+  border: 1px solid var(--site-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--site-shadow-sm);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+}
+
+.roadmapStep {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--site-accent);
+}
+
+.roadmapTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--site-ink);
+}
+
+.roadmapBody {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
   color: var(--site-ink-2);
-  max-width: 72ch;
 }
 
 .footer {
@@ -576,14 +775,30 @@
   .hero,
   .treeGrid,
   .pitfallGrid,
+  .featureGrid,
   .compareCodeGrid,
   .compareCols,
-  .deployGrid {
+  .deployGrid,
+  .roadmapGrid {
     grid-template-columns: 1fr;
+  }
+
+  .statStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .main {
     padding: 32px 16px 60px;
-    gap: 52px;
+    gap: 44px;
+  }
+
+  .section {
+    padding-top: 36px;
+  }
+}
+
+@media (max-width: 480px) {
+  .statStrip {
+    grid-template-columns: 1fr;
   }
 }
