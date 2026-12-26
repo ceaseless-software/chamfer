@@ -65,6 +65,7 @@ customElements.define('ck-dialog', CkDialog);"#
         tab_class: Some(s::CODE_TAB.into()),
         panel_class: Some(s::CODE_PANEL.into()),
         code_class: Some(s::CODE_PRE.into()),
+        root_class: None,
     };
 
     let governance_tabs = Tabs {
@@ -141,6 +142,7 @@ error: constant `UNUSED_LEGACY_BOX` is never used"#
         tab_class: Some(s::CODE_TAB.into()),
         panel_class: Some(s::CODE_PANEL.into()),
         code_class: Some(s::CODE_PRE.into()),
+        root_class: None,
     };
 
     let playground = SkinPlayground;
@@ -373,7 +375,7 @@ customElements.define('ck-dialog', CkDialog);"#</code></pre>
                         <div class=(s::SECTION_HEAD)>
                             <h2 class=(s::H2)>"Headless behavior, bring-your-own theme"</h2>
                             <p class=(s::SECTION_LEAD)>
-                                "The UI primitive library itself is headless: it ships semantic HTML, ARIA attributes, focus return, and keyboard navigation with zero visual styling. Click Unstyled (Headless) below to strip every color, shadow, and radius—then compare Soft Rim · Nordic Mist and two other example token skins."
+                                "Every theme below renders the exact same HTML and Custom Elements—zero DOM swaps, zero JS re-renders. Click through Unstyled (raw browser HTML), Soft Rim · Nordic Mist (sans, top tabs), Editorial Serif (centered masthead, left tab rail), Terminal Mono (flipped header, bottom tmux bar), and Brutalist Zine (offset shadows, right tab rail). Arrow keys follow whichever orientation is active."
                             </p>
                         </div>
                         (&playground)

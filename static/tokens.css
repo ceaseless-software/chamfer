@@ -54,6 +54,7 @@
   --site-shadow-md: 0 10px 28px -12px rgb(19 22 27 / 12%), 0 2px 6px rgb(19 22 27 / 4%);
 
   --font-sans: "Mona Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --font-serif: "Iowan Old Style", "Libre Baskerville", "Palatino Linotype", Georgia, "Noto Serif", Cambria, serif;
   --font-mono: "Mona Sans Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --radius-sm: 6px;
@@ -82,12 +83,14 @@
   --demo-backdrop: rgb(5 8 12 / 64%);
   --demo-shadow: inset 0 1px 0 rgb(232 242 250 / 8%), 0 12px 30px -10px rgb(0 0 0 / 56%);
   --demo-shadow-float: 0 18px 42px -12px rgb(0 0 0 / 68%);
+  --demo-shadow-ctrl: none;
   --demo-radius-card: 12px;
   --demo-radius-ctrl: 7px;
-  --demo-swatch-mist-dark: #1a2026;
-  --demo-swatch-mist-light: #e5ecf2;
-  --demo-swatch-paper: #f3ede1;
   --demo-swatch-unstyled: #ffffff;
+  --demo-swatch-mist-dark: #1a2026;
+  --demo-swatch-serif: #f5efe3;
+  --demo-swatch-mono: #07120e;
+  --demo-swatch-brutalist: #ffe047;
 }
 
 /* Preview skin 1: Soft Rim · Nordic Mist (Dark) */
@@ -116,56 +119,85 @@
   --demo-radius-ctrl: 7px;
 }
 
-/* Preview skin 2: Nordic Mist (Light) */
-[data-theme="nordic-mist-light"] {
-  --demo-bg: #e5ecf2;
-  --demo-surface: #ffffff;
-  --demo-surface-2: #e8eff6;
-  --demo-hover: #edf2f7;
-  --demo-border: rgb(24 42 60 / 12%);
-  --demo-border-soft: rgb(24 42 60 / 8%);
-  --demo-text: #16222e;
-  --demo-text-2: #415568;
-  --demo-muted: #566b7e;
-  --demo-accent: #3b5873;
-  --demo-cta-bg: #26394b;
-  --demo-cta-fg: #f4f8fb;
-  --demo-cta-hover: #324a61;
-  --demo-ok-bg: #e6f4ec;
-  --demo-ok-fg: #1f5c3a;
-  --demo-ok-ring: rgb(31 92 58 / 22%);
-  --demo-dot: #476580;
-  --demo-backdrop: rgb(16 24 34 / 42%);
-  --demo-shadow: 0 0 0 1px rgb(24 42 60 / 9%), 0 10px 24px rgb(24 42 60 / 7%);
-  --demo-shadow-float: 0 18px 42px -12px rgb(24 42 60 / 24%);
-  --demo-radius-card: 12px;
-  --demo-radius-ctrl: 7px;
+/* Preview skin 2: Editorial Serif (warm ivory newsprint + left tab rail) */
+[data-theme="editorial-serif"] {
+  --demo-bg: #f5efe3;
+  --demo-surface: #fdfbf7;
+  --demo-surface-2: #ede4d3;
+  --demo-hover: #e5dac5;
+  --demo-border: rgb(42 32 22 / 22%);
+  --demo-border-soft: rgb(42 32 22 / 12%);
+  --demo-text: #1c1611;
+  --demo-text-2: #463a2e;
+  --demo-muted: #6e5d4b;
+  --demo-accent: #7f2222;
+  --demo-cta-bg: #7f2222;
+  --demo-cta-fg: #fdfbf7;
+  --demo-cta-hover: #641a1a;
+  --demo-ok-bg: #f5efe3;
+  --demo-ok-fg: #3b522c;
+  --demo-ok-ring: rgb(59 82 44 / 45%);
+  --demo-dot: #7f2222;
+  --demo-backdrop: rgb(28 22 17 / 48%);
+  --demo-shadow: none;
+  --demo-shadow-float: 0 14px 34px -10px rgb(28 22 17 / 24%);
+  --demo-shadow-ctrl: none;
+  --demo-radius-card: 0px;
+  --demo-radius-ctrl: 0px;
 }
 
-/* Preview skin 3: Editorial Paper */
-[data-theme="paper"] {
-  --demo-bg: #f3ede1;
-  --demo-surface: #fcfaf5;
-  --demo-surface-2: #ece4d5;
-  --demo-hover: #e6dccb;
-  --demo-border: rgb(56 43 28 / 14%);
-  --demo-border-soft: rgb(56 43 28 / 9%);
-  --demo-text: #221a12;
-  --demo-text-2: #524334;
-  --demo-muted: #6c5b49;
-  --demo-accent: #7a4b2a;
-  --demo-cta-bg: #2b2117;
-  --demo-cta-fg: #fcfaf5;
-  --demo-cta-hover: #3d2f21;
-  --demo-ok-bg: #e6efe2;
-  --demo-ok-fg: #2b5426;
-  --demo-ok-ring: rgb(43 84 38 / 22%);
-  --demo-dot: #8c5a37;
-  --demo-backdrop: rgb(34 26 18 / 46%);
-  --demo-shadow: 0 0 0 1px rgb(56 43 28 / 11%), 0 8px 20px rgb(56 43 28 / 8%);
-  --demo-shadow-float: 0 18px 40px -12px rgb(34 26 18 / 28%);
-  --demo-radius-card: 4px;
-  --demo-radius-ctrl: 3px;
+/* Preview skin 3: Terminal Mono (obsidian phosphor-emerald CLI HUD + bottom tabs) */
+[data-theme="terminal-mono"] {
+  --demo-bg: #070b09;
+  --demo-surface: #0c1411;
+  --demo-surface-2: #111e19;
+  --demo-hover: #172b23;
+  --demo-border: rgb(52 211 153 / 34%);
+  --demo-border-soft: rgb(52 211 153 / 18%);
+  --demo-text: #d7fce9;
+  --demo-text-2: #8cdbb6;
+  --demo-muted: #58a684;
+  --demo-accent: #34d399;
+  --demo-cta-bg: #34d399;
+  --demo-cta-fg: #05110c;
+  --demo-cta-hover: #6ee7b7;
+  --demo-ok-bg: #0a2419;
+  --demo-ok-fg: #6ee7b7;
+  --demo-ok-ring: rgb(52 211 153 / 50%);
+  --demo-dot: #34d399;
+  --demo-backdrop: rgb(2 6 4 / 76%);
+  --demo-shadow: none;
+  --demo-shadow-float: 0 0 0 1px rgb(52 211 153 / 55%);
+  --demo-shadow-ctrl: none;
+  --demo-radius-card: 0px;
+  --demo-radius-ctrl: 0px;
+}
+
+/* Preview skin 4: Brutalist Zine (poster yellow + ink black + right tab rail) */
+[data-theme="brutalist-zine"] {
+  --demo-bg: #fff2b2;
+  --demo-surface: #ffffff;
+  --demo-surface-2: #f4f4f0;
+  --demo-hover: #ffe047;
+  --demo-border: #111111;
+  --demo-border-soft: #111111;
+  --demo-text: #111111;
+  --demo-text-2: #262626;
+  --demo-muted: #404040;
+  --demo-accent: #1d4ed8;
+  --demo-cta-bg: #1d4ed8;
+  --demo-cta-fg: #ffffff;
+  --demo-cta-hover: #1e40af;
+  --demo-ok-bg: #bef264;
+  --demo-ok-fg: #111111;
+  --demo-ok-ring: #111111;
+  --demo-dot: #e11d48;
+  --demo-backdrop: rgb(17 17 17 / 62%);
+  --demo-shadow: 5px 5px 0 #111111;
+  --demo-shadow-float: 6px 6px 0 #111111;
+  --demo-shadow-ctrl: 3px 3px 0 #111111;
+  --demo-radius-card: 0px;
+  --demo-radius-ctrl: 0px;
 }
 
 @layer base, kit_site;

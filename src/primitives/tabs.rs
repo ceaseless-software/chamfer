@@ -18,6 +18,7 @@ pub struct Tabs {
     pub id_prefix: String,
     pub aria_label: String,
     pub items: Vec<TabItem>,
+    pub root_class: Option<String>,
     pub list_class: Option<String>,
     pub tab_class: Option<String>,
     pub panel_class: Option<String>,
@@ -27,7 +28,10 @@ pub struct Tabs {
 impl Renderable for Tabs {
     fn render_to(&self, buffer: &mut hypertext::Buffer) {
         rsx! {
-            <ck-tabs data-tabs-prefix=(self.id_prefix.as_str())>
+            <ck-tabs
+                data-tabs-prefix=(self.id_prefix.as_str())
+                class=(self.root_class.as_deref())
+            >
                 <div
                     role="tablist"
                     aria-label=(self.aria_label.as_str())

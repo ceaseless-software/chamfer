@@ -72,8 +72,15 @@ mod tests {
             assert!(html.contains(heading), "missing comparison {heading}");
         }
 
-        assert!(html.contains("data-set-skin=\"unstyled\""));
-        assert!(html.contains("data-set-skin=\"nordic-mist-dark\""));
+        for skin in [
+            "data-set-skin=\"unstyled\"",
+            "data-set-skin=\"nordic-mist-dark\"",
+            "data-set-skin=\"editorial-serif\"",
+            "data-set-skin=\"terminal-mono\"",
+            "data-set-skin=\"brutalist-zine\"",
+        ] {
+            assert!(html.contains(skin), "missing skin button {skin}");
+        }
         assert!(html.contains("<ck-tabs"));
         assert!(html.contains("<ck-dialog"));
         assert!(html.contains("<ck-disclosure"));

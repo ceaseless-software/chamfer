@@ -36,6 +36,7 @@ impl Renderable for SkinPlayground {
                     is_code: false,
                 },
             ],
+            root_class: Some(d::TABS_ROOT.into()),
             list_class: Some(d::TAB_LIST.into()),
             tab_class: Some(d::TAB.into()),
             panel_class: Some(d::PANEL.into()),
@@ -79,7 +80,8 @@ impl Renderable for SkinPlayground {
                     type="button"
                     class=(d::SKIN_BTN)
                     data-set-skin="unstyled"
-                    data-skin-name="Unstyled (Headless)"
+                    data-skin-name="Unstyled · Raw browser HTML"
+                    data-orientation="horizontal"
                     aria-pressed="false"
                 >
                     <span class=(d::SWATCH_UNSTYLED) aria-hidden="true"></span>
@@ -89,7 +91,8 @@ impl Renderable for SkinPlayground {
                     type="button"
                     class=(d::SKIN_BTN)
                     data-set-skin="nordic-mist-dark"
-                    data-skin-name="Soft Rim · Nordic Mist"
+                    data-skin-name="Soft Rim · Sans · Top tabs"
+                    data-orientation="horizontal"
                     aria-pressed="true"
                 >
                     <span class=(d::SWATCH_MIST_DARK) aria-hidden="true"></span>
@@ -98,22 +101,35 @@ impl Renderable for SkinPlayground {
                 <button
                     type="button"
                     class=(d::SKIN_BTN)
-                    data-set-skin="nordic-mist-light"
-                    data-skin-name="Nordic Mist Light"
+                    data-set-skin="editorial-serif"
+                    data-skin-name="Editorial · Serif · Left rail"
+                    data-orientation="vertical"
                     aria-pressed="false"
                 >
-                    <span class=(d::SWATCH_MIST_LIGHT) aria-hidden="true"></span>
-                    <span>"Nordic Mist Light"</span>
+                    <span class=(d::SWATCH_SERIF) aria-hidden="true"></span>
+                    <span>"Editorial Serif"</span>
                 </button>
                 <button
                     type="button"
                     class=(d::SKIN_BTN)
-                    data-set-skin="paper"
-                    data-skin-name="Editorial Paper"
+                    data-set-skin="terminal-mono"
+                    data-skin-name="CLI HUD · Mono · Bottom tabs"
+                    data-orientation="horizontal"
                     aria-pressed="false"
                 >
-                    <span class=(d::SWATCH_PAPER) aria-hidden="true"></span>
-                    <span>"Editorial Paper"</span>
+                    <span class=(d::SWATCH_MONO) aria-hidden="true"></span>
+                    <span>"Terminal Mono"</span>
+                </button>
+                <button
+                    type="button"
+                    class=(d::SKIN_BTN)
+                    data-set-skin="brutalist-zine"
+                    data-skin-name="Brutalist · Bold · Right rail"
+                    data-orientation="vertical"
+                    aria-pressed="false"
+                >
+                    <span class=(d::SWATCH_BRUTALIST) aria-hidden="true"></span>
+                    <span>"Brutalist Zine"</span>
                 </button>
             </div>
 
@@ -123,7 +139,7 @@ impl Renderable for SkinPlayground {
                         <span class=(d::STAGE_DOT) aria-hidden="true"></span>
                         <strong class=(d::STAGE_TITLE)>"Product Support"</strong>
                         " "
-                        <span class=(d::STAGE_META) data-skin-label>"Soft Rim · Nordic Mist"</span>
+                        <span class=(d::STAGE_META) data-skin-label>"Soft Rim · Sans · Top tabs"</span>
                     </div>
                     <div class=(d::STAGE_ACTIONS)>
                         (&disclosure)

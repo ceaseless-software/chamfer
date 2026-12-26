@@ -44,10 +44,15 @@ class CkTabs extends HTMLElement {
         if (idx === -1) return;
 
         let next = null;
-        if (event.key === 'ArrowRight') next = list[(idx + 1) % list.length];
-        else if (event.key === 'ArrowLeft') next = list[(idx - 1 + list.length) % list.length];
-        else if (event.key === 'Home') next = list[0];
-        else if (event.key === 'End') next = list[list.length - 1];
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+          next = list[(idx + 1) % list.length];
+        } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+          next = list[(idx - 1 + list.length) % list.length];
+        } else if (event.key === 'Home') {
+          next = list[0];
+        } else if (event.key === 'End') {
+          next = list[list.length - 1];
+        }
 
         if (next) {
           event.preventDefault();

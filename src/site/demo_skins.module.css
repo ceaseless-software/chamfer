@@ -39,8 +39,9 @@
 
 .swatchUnstyled,
 .swatchMistDark,
-.swatchMistLight,
-.swatchPaper {
+.swatchSerif,
+.swatchMono,
+.swatchBrutalist {
   width: 12px;
   height: 12px;
   border-radius: 999px;
@@ -50,8 +51,9 @@
 
 .swatchUnstyled { background: var(--demo-swatch-unstyled); }
 .swatchMistDark { background: var(--demo-swatch-mist-dark); }
-.swatchMistLight { background: var(--demo-swatch-mist-light); }
-.swatchPaper { background: var(--demo-swatch-paper); }
+.swatchSerif { background: var(--demo-swatch-serif); }
+.swatchMono { background: var(--demo-swatch-mono); }
+.swatchBrutalist { background: var(--demo-swatch-brutalist); }
 
 /* Stage frame stays neutral when unstyled so browser-default HTML is unmistakable */
 .stageFrame {
@@ -61,9 +63,20 @@
   background: var(--site-surface);
 }
 
+.disclosure {
+  position: relative;
+  display: inline-block;
+}
+
+.tabsRoot {
+  display: block;
+}
+
+/* Shared themed baseline (zero rules apply when data-theme="unstyled") */
 :global([data-theme="nordic-mist-dark"]).stageFrame,
-:global([data-theme="nordic-mist-light"]).stageFrame,
-:global([data-theme="paper"]).stageFrame {
+:global([data-theme="editorial-serif"]).stageFrame,
+:global([data-theme="terminal-mono"]).stageFrame,
+:global([data-theme="brutalist-zine"]).stageFrame {
   border-style: solid;
   border-color: var(--demo-border);
   border-radius: var(--demo-radius-card);
@@ -73,8 +86,9 @@
 }
 
 :global([data-theme="nordic-mist-dark"]) .stageTop,
-:global([data-theme="nordic-mist-light"]) .stageTop,
-:global([data-theme="paper"]) .stageTop {
+:global([data-theme="editorial-serif"]) .stageTop,
+:global([data-theme="terminal-mono"]) .stageTop,
+:global([data-theme="brutalist-zine"]) .stageTop {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -84,8 +98,9 @@
 }
 
 :global([data-theme="nordic-mist-dark"]) .stageIdentity,
-:global([data-theme="nordic-mist-light"]) .stageIdentity,
-:global([data-theme="paper"]) .stageIdentity {
+:global([data-theme="editorial-serif"]) .stageIdentity,
+:global([data-theme="terminal-mono"]) .stageIdentity,
+:global([data-theme="brutalist-zine"]) .stageIdentity {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -93,8 +108,9 @@
 }
 
 :global([data-theme="nordic-mist-dark"]) .stageDot,
-:global([data-theme="nordic-mist-light"]) .stageDot,
-:global([data-theme="paper"]) .stageDot {
+:global([data-theme="editorial-serif"]) .stageDot,
+:global([data-theme="terminal-mono"]) .stageDot,
+:global([data-theme="brutalist-zine"]) .stageDot {
   width: 10px;
   height: 10px;
   border-radius: 999px;
@@ -102,23 +118,26 @@
 }
 
 :global([data-theme="nordic-mist-dark"]) .stageTitle,
-:global([data-theme="nordic-mist-light"]) .stageTitle,
-:global([data-theme="paper"]) .stageTitle {
+:global([data-theme="editorial-serif"]) .stageTitle,
+:global([data-theme="terminal-mono"]) .stageTitle,
+:global([data-theme="brutalist-zine"]) .stageTitle {
   font-size: 1.05rem;
   font-weight: 700;
   color: var(--demo-text);
 }
 
 :global([data-theme="nordic-mist-dark"]) .stageMeta,
-:global([data-theme="nordic-mist-light"]) .stageMeta,
-:global([data-theme="paper"]) .stageMeta {
+:global([data-theme="editorial-serif"]) .stageMeta,
+:global([data-theme="terminal-mono"]) .stageMeta,
+:global([data-theme="brutalist-zine"]) .stageMeta {
   font-size: 0.82rem;
   color: var(--demo-muted);
 }
 
 :global([data-theme="nordic-mist-dark"]) .stageActions,
-:global([data-theme="nordic-mist-light"]) .stageActions,
-:global([data-theme="paper"]) .stageActions {
+:global([data-theme="editorial-serif"]) .stageActions,
+:global([data-theme="terminal-mono"]) .stageActions,
+:global([data-theme="brutalist-zine"]) .stageActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -126,8 +145,9 @@
 }
 
 :global([data-theme="nordic-mist-dark"]) .btnPrimary,
-:global([data-theme="nordic-mist-light"]) .btnPrimary,
-:global([data-theme="paper"]) .btnPrimary {
+:global([data-theme="editorial-serif"]) .btnPrimary,
+:global([data-theme="terminal-mono"]) .btnPrimary,
+:global([data-theme="brutalist-zine"]) .btnPrimary {
   padding: 7px 14px;
   border: 1px solid transparent;
   border-radius: var(--demo-radius-ctrl);
@@ -140,14 +160,16 @@
 }
 
 :global([data-theme="nordic-mist-dark"]) .btnPrimary:hover,
-:global([data-theme="nordic-mist-light"]) .btnPrimary:hover,
-:global([data-theme="paper"]) .btnPrimary:hover {
+:global([data-theme="editorial-serif"]) .btnPrimary:hover,
+:global([data-theme="terminal-mono"]) .btnPrimary:hover,
+:global([data-theme="brutalist-zine"]) .btnPrimary:hover {
   background: var(--demo-cta-hover);
 }
 
 :global([data-theme="nordic-mist-dark"]) .btnSecondary,
-:global([data-theme="nordic-mist-light"]) .btnSecondary,
-:global([data-theme="paper"]) .btnSecondary {
+:global([data-theme="editorial-serif"]) .btnSecondary,
+:global([data-theme="terminal-mono"]) .btnSecondary,
+:global([data-theme="brutalist-zine"]) .btnSecondary {
   padding: 7px 12px;
   border: 1px solid var(--demo-border);
   border-radius: var(--demo-radius-ctrl);
@@ -160,19 +182,16 @@
 }
 
 :global([data-theme="nordic-mist-dark"]) .btnSecondary:hover,
-:global([data-theme="nordic-mist-light"]) .btnSecondary:hover,
-:global([data-theme="paper"]) .btnSecondary:hover {
+:global([data-theme="editorial-serif"]) .btnSecondary:hover,
+:global([data-theme="terminal-mono"]) .btnSecondary:hover,
+:global([data-theme="brutalist-zine"]) .btnSecondary:hover {
   background: var(--demo-hover);
 }
 
-.disclosure {
-  position: relative;
-  display: inline-block;
-}
-
 :global([data-theme="nordic-mist-dark"]) .popover,
-:global([data-theme="nordic-mist-light"]) .popover,
-:global([data-theme="paper"]) .popover {
+:global([data-theme="editorial-serif"]) .popover,
+:global([data-theme="terminal-mono"]) .popover,
+:global([data-theme="brutalist-zine"]) .popover {
   position: absolute;
   right: 0;
   top: calc(100% + 6px);
@@ -186,16 +205,18 @@
 }
 
 :global([data-theme="nordic-mist-dark"]) .popoverList,
-:global([data-theme="nordic-mist-light"]) .popoverList,
-:global([data-theme="paper"]) .popoverList {
+:global([data-theme="editorial-serif"]) .popoverList,
+:global([data-theme="terminal-mono"]) .popoverList,
+:global([data-theme="brutalist-zine"]) .popoverList {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
 :global([data-theme="nordic-mist-dark"]) .popoverItem,
-:global([data-theme="nordic-mist-light"]) .popoverItem,
-:global([data-theme="paper"]) .popoverItem {
+:global([data-theme="editorial-serif"]) .popoverItem,
+:global([data-theme="terminal-mono"]) .popoverItem,
+:global([data-theme="brutalist-zine"]) .popoverItem {
   padding: 7px 10px;
   border-radius: var(--demo-radius-ctrl);
   font-size: 0.84rem;
@@ -203,15 +224,17 @@
 }
 
 :global([data-theme="nordic-mist-dark"]) .popoverItem:hover,
-:global([data-theme="nordic-mist-light"]) .popoverItem:hover,
-:global([data-theme="paper"]) .popoverItem:hover {
+:global([data-theme="editorial-serif"]) .popoverItem:hover,
+:global([data-theme="terminal-mono"]) .popoverItem:hover,
+:global([data-theme="brutalist-zine"]) .popoverItem:hover {
   background: var(--demo-hover);
   color: var(--demo-text);
 }
 
 :global([data-theme="nordic-mist-dark"]) .board,
-:global([data-theme="nordic-mist-light"]) .board,
-:global([data-theme="paper"]) .board {
+:global([data-theme="editorial-serif"]) .board,
+:global([data-theme="terminal-mono"]) .board,
+:global([data-theme="brutalist-zine"]) .board {
   background: var(--demo-surface);
   border-radius: var(--demo-radius-card);
   box-shadow: var(--demo-shadow);
@@ -219,8 +242,9 @@
 }
 
 :global([data-theme="nordic-mist-dark"]) .tabList,
-:global([data-theme="nordic-mist-light"]) .tabList,
-:global([data-theme="paper"]) .tabList {
+:global([data-theme="editorial-serif"]) .tabList,
+:global([data-theme="terminal-mono"]) .tabList,
+:global([data-theme="brutalist-zine"]) .tabList {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -229,8 +253,9 @@
 }
 
 :global([data-theme="nordic-mist-dark"]) .tab,
-:global([data-theme="nordic-mist-light"]) .tab,
-:global([data-theme="paper"]) .tab {
+:global([data-theme="editorial-serif"]) .tab,
+:global([data-theme="terminal-mono"]) .tab,
+:global([data-theme="brutalist-zine"]) .tab {
   padding: 6px 12px;
   border: 1px solid transparent;
   border-radius: var(--demo-radius-ctrl);
@@ -243,15 +268,17 @@
 }
 
 :global([data-theme="nordic-mist-dark"]) .tab:hover,
-:global([data-theme="nordic-mist-light"]) .tab:hover,
-:global([data-theme="paper"]) .tab:hover {
+:global([data-theme="editorial-serif"]) .tab:hover,
+:global([data-theme="terminal-mono"]) .tab:hover,
+:global([data-theme="brutalist-zine"]) .tab:hover {
   background: var(--demo-hover);
   color: var(--demo-text);
 }
 
 :global([data-theme="nordic-mist-dark"]) .tab[aria-selected="true"],
-:global([data-theme="nordic-mist-light"]) .tab[aria-selected="true"],
-:global([data-theme="paper"]) .tab[aria-selected="true"] {
+:global([data-theme="editorial-serif"]) .tab[aria-selected="true"],
+:global([data-theme="terminal-mono"]) .tab[aria-selected="true"],
+:global([data-theme="brutalist-zine"]) .tab[aria-selected="true"] {
   background: var(--demo-surface-2);
   border-color: var(--demo-border);
   color: var(--demo-text);
@@ -259,8 +286,9 @@
 }
 
 :global([data-theme="nordic-mist-dark"]) .panel,
-:global([data-theme="nordic-mist-light"]) .panel,
-:global([data-theme="paper"]) .panel {
+:global([data-theme="editorial-serif"]) .panel,
+:global([data-theme="terminal-mono"]) .panel,
+:global([data-theme="brutalist-zine"]) .panel {
   padding: 14px 18px;
   font-size: 0.92rem;
   color: var(--demo-text-2);
@@ -268,8 +296,9 @@
 }
 
 :global([data-theme="nordic-mist-dark"]) .row,
-:global([data-theme="nordic-mist-light"]) .row,
-:global([data-theme="paper"]) .row {
+:global([data-theme="editorial-serif"]) .row,
+:global([data-theme="terminal-mono"]) .row,
+:global([data-theme="brutalist-zine"]) .row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -279,31 +308,35 @@
 }
 
 :global([data-theme="nordic-mist-dark"]) .rowMain,
-:global([data-theme="nordic-mist-light"]) .rowMain,
-:global([data-theme="paper"]) .rowMain {
+:global([data-theme="editorial-serif"]) .rowMain,
+:global([data-theme="terminal-mono"]) .rowMain,
+:global([data-theme="brutalist-zine"]) .rowMain {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
 :global([data-theme="nordic-mist-dark"]) .rowTitle,
-:global([data-theme="nordic-mist-light"]) .rowTitle,
-:global([data-theme="paper"]) .rowTitle {
+:global([data-theme="editorial-serif"]) .rowTitle,
+:global([data-theme="terminal-mono"]) .rowTitle,
+:global([data-theme="brutalist-zine"]) .rowTitle {
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--demo-text);
 }
 
 :global([data-theme="nordic-mist-dark"]) .rowMeta,
-:global([data-theme="nordic-mist-light"]) .rowMeta,
-:global([data-theme="paper"]) .rowMeta {
+:global([data-theme="editorial-serif"]) .rowMeta,
+:global([data-theme="terminal-mono"]) .rowMeta,
+:global([data-theme="brutalist-zine"]) .rowMeta {
   font-size: 0.82rem;
   color: var(--demo-muted);
 }
 
 :global([data-theme="nordic-mist-dark"]) .badge,
-:global([data-theme="nordic-mist-light"]) .badge,
-:global([data-theme="paper"]) .badge {
+:global([data-theme="editorial-serif"]) .badge,
+:global([data-theme="terminal-mono"]) .badge,
+:global([data-theme="brutalist-zine"]) .badge {
   display: inline-flex;
   align-items: center;
   padding: 2px 9px;
@@ -316,8 +349,9 @@
 }
 
 :global([data-theme="nordic-mist-dark"]) .dialog,
-:global([data-theme="nordic-mist-light"]) .dialog,
-:global([data-theme="paper"]) .dialog {
+:global([data-theme="editorial-serif"]) .dialog,
+:global([data-theme="terminal-mono"]) .dialog,
+:global([data-theme="brutalist-zine"]) .dialog {
   width: min(460px, calc(100vw - 32px));
   padding: 0;
   border: 1px solid var(--demo-border);
@@ -328,15 +362,17 @@
 }
 
 :global([data-theme="nordic-mist-dark"]) .dialog::backdrop,
-:global([data-theme="nordic-mist-light"]) .dialog::backdrop,
-:global([data-theme="paper"]) .dialog::backdrop {
+:global([data-theme="editorial-serif"]) .dialog::backdrop,
+:global([data-theme="terminal-mono"]) .dialog::backdrop,
+:global([data-theme="brutalist-zine"]) .dialog::backdrop {
   background: var(--demo-backdrop);
   backdrop-filter: blur(2px);
 }
 
 :global([data-theme="nordic-mist-dark"]) .dialogHeader,
-:global([data-theme="nordic-mist-light"]) .dialogHeader,
-:global([data-theme="paper"]) .dialogHeader {
+:global([data-theme="editorial-serif"]) .dialogHeader,
+:global([data-theme="terminal-mono"]) .dialogHeader,
+:global([data-theme="brutalist-zine"]) .dialogHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -345,8 +381,9 @@
 }
 
 :global([data-theme="nordic-mist-dark"]) .dialogTitle,
-:global([data-theme="nordic-mist-light"]) .dialogTitle,
-:global([data-theme="paper"]) .dialogTitle {
+:global([data-theme="editorial-serif"]) .dialogTitle,
+:global([data-theme="terminal-mono"]) .dialogTitle,
+:global([data-theme="brutalist-zine"]) .dialogTitle {
   margin: 0;
   font-size: 1rem;
   font-weight: 700;
@@ -354,8 +391,9 @@
 }
 
 :global([data-theme="nordic-mist-dark"]) .dialogClose,
-:global([data-theme="nordic-mist-light"]) .dialogClose,
-:global([data-theme="paper"]) .dialogClose {
+:global([data-theme="editorial-serif"]) .dialogClose,
+:global([data-theme="terminal-mono"]) .dialogClose,
+:global([data-theme="brutalist-zine"]) .dialogClose {
   width: 28px;
   height: 28px;
   border: 1px solid transparent;
@@ -368,22 +406,381 @@
 }
 
 :global([data-theme="nordic-mist-dark"]) .dialogClose:hover,
-:global([data-theme="nordic-mist-light"]) .dialogClose:hover,
-:global([data-theme="paper"]) .dialogClose:hover {
+:global([data-theme="editorial-serif"]) .dialogClose:hover,
+:global([data-theme="terminal-mono"]) .dialogClose:hover,
+:global([data-theme="brutalist-zine"]) .dialogClose:hover {
   background: var(--demo-hover);
   color: var(--demo-text);
 }
 
 :global([data-theme="nordic-mist-dark"]) .dialogBody,
-:global([data-theme="nordic-mist-light"]) .dialogBody,
-:global([data-theme="paper"]) .dialogBody {
+:global([data-theme="editorial-serif"]) .dialogBody,
+:global([data-theme="terminal-mono"]) .dialogBody,
+:global([data-theme="brutalist-zine"]) .dialogBody {
   padding: 16px 18px 20px;
 }
 
 :global([data-theme="nordic-mist-dark"]) .dialogText,
-:global([data-theme="nordic-mist-light"]) .dialogText,
-:global([data-theme="paper"]) .dialogText {
+:global([data-theme="editorial-serif"]) .dialogText,
+:global([data-theme="terminal-mono"]) .dialogText,
+:global([data-theme="brutalist-zine"]) .dialogText {
   margin: 0;
   font-size: 0.92rem;
   color: var(--demo-text-2);
+}
+
+/* ============================================================
+   Skin 2: Editorial Serif — centered masthead + left tab rail
+   ============================================================ */
+:global([data-theme="editorial-serif"]).stageFrame,
+:global([data-theme="editorial-serif"]) .dialog {
+  font-family: var(--font-serif);
+}
+
+:global([data-theme="editorial-serif"]) .stageTop {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 3px double var(--demo-border);
+}
+
+:global([data-theme="editorial-serif"]) .stageIdentity {
+  flex-direction: column;
+  gap: 4px;
+}
+
+:global([data-theme="editorial-serif"]) .stageDot {
+  display: none;
+}
+
+:global([data-theme="editorial-serif"]) .stageTitle {
+  font-size: 1.65rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+:global([data-theme="editorial-serif"]) .stageMeta {
+  font-style: italic;
+  font-size: 0.92rem;
+}
+
+:global([data-theme="editorial-serif"]) .popover {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  text-align: left;
+}
+
+:global([data-theme="editorial-serif"]) .board {
+  border: 1px solid var(--demo-border);
+}
+
+:global([data-theme="editorial-serif"]) .tabsRoot {
+  display: grid;
+  grid-template-columns: 196px minmax(0, 1fr);
+  align-items: stretch;
+}
+
+:global([data-theme="editorial-serif"]) .tabList {
+  grid-column: 1;
+  grid-row: 1;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 14px;
+  border-bottom: none;
+  border-right: 1px solid var(--demo-border);
+  background: var(--demo-surface-2);
+}
+
+:global([data-theme="editorial-serif"]) .tab {
+  text-align: left;
+  font-size: 0.95rem;
+  padding: 9px 12px;
+  letter-spacing: 0.01em;
+}
+
+:global([data-theme="editorial-serif"]) .tab[aria-selected="true"] {
+  background: var(--demo-surface);
+  border-color: var(--demo-accent);
+  color: var(--demo-accent);
+  font-style: italic;
+}
+
+:global([data-theme="editorial-serif"]) .panel {
+  grid-column: 2;
+  grid-row: 1;
+  padding: 22px 26px;
+  border-bottom: none;
+  font-size: 1.02rem;
+  line-height: 1.72;
+}
+
+:global([data-theme="editorial-serif"]) .row {
+  border-top: 1px solid var(--demo-border);
+  padding: 14px 22px;
+}
+
+:global([data-theme="editorial-serif"]) .rowMeta {
+  font-style: italic;
+}
+
+:global([data-theme="editorial-serif"]) .badge {
+  border-radius: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+}
+
+/* ============================================================
+   Skin 3: Terminal Mono — flipped header + bottom tmux tab bar
+   ============================================================ */
+:global([data-theme="terminal-mono"]).stageFrame,
+:global([data-theme="terminal-mono"]) .dialog {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+}
+
+:global([data-theme="terminal-mono"]) .stageTop {
+  flex-direction: row-reverse;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--demo-border);
+}
+
+:global([data-theme="terminal-mono"]) .stageTitle {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+:global([data-theme="terminal-mono"]) .stageDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 0;
+}
+
+:global([data-theme="terminal-mono"]) .popover {
+  left: 0;
+  right: auto;
+}
+
+:global([data-theme="terminal-mono"]) .board {
+  border: 1px solid var(--demo-border);
+}
+
+:global([data-theme="terminal-mono"]) .tabsRoot {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+:global([data-theme="terminal-mono"]) .tabList {
+  border-bottom: none;
+  border-top: 1px solid var(--demo-border);
+  background: var(--demo-surface-2);
+  padding: 8px 12px;
+  gap: 6px;
+}
+
+:global([data-theme="terminal-mono"]) .tab {
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  padding: 5px 10px;
+}
+
+:global([data-theme="terminal-mono"]) .tab[aria-selected="true"] {
+  background: var(--demo-cta-bg);
+  color: var(--demo-cta-fg);
+  border-color: var(--demo-cta-bg);
+}
+
+:global([data-theme="terminal-mono"]) .panel {
+  border-bottom: none;
+  padding: 20px 18px;
+  font-size: 0.85rem;
+  line-height: 1.65;
+}
+
+:global([data-theme="terminal-mono"]) .row {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 12px;
+  border-top: 1px solid var(--demo-border);
+  padding: 11px 18px;
+}
+
+:global([data-theme="terminal-mono"]) .rowMain {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+
+:global([data-theme="terminal-mono"]) .rowTitle {
+  font-size: 0.84rem;
+}
+
+:global([data-theme="terminal-mono"]) .rowMeta {
+  font-size: 0.76rem;
+}
+
+:global([data-theme="terminal-mono"]) .badge {
+  border-radius: 0;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+
+/* ============================================================
+   Skin 4: Brutalist Zine — bold offset shadows + right tab rail
+   ============================================================ */
+:global([data-theme="brutalist-zine"]).stageFrame {
+  border-width: 2px;
+}
+
+:global([data-theme="brutalist-zine"]) .stageTitle {
+  font-size: 1.38rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+
+:global([data-theme="brutalist-zine"]) .stageMeta {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+}
+
+:global([data-theme="brutalist-zine"]) .stageDot {
+  width: 12px;
+  height: 12px;
+  border-radius: 0;
+  border: 2px solid var(--demo-border);
+}
+
+:global([data-theme="brutalist-zine"]) .btnPrimary,
+:global([data-theme="brutalist-zine"]) .btnSecondary {
+  border: 2px solid var(--demo-border);
+  box-shadow: var(--demo-shadow-ctrl);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+
+:global([data-theme="brutalist-zine"]) .popover {
+  border-width: 2px;
+}
+
+:global([data-theme="brutalist-zine"]) .board {
+  border: 2px solid var(--demo-border);
+}
+
+:global([data-theme="brutalist-zine"]) .tabsRoot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 196px;
+  align-items: stretch;
+}
+
+:global([data-theme="brutalist-zine"]) .tabList {
+  grid-column: 2;
+  grid-row: 1;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding: 14px;
+  background: var(--demo-surface-2);
+  border-bottom: none;
+  border-left: 2px solid var(--demo-border);
+}
+
+:global([data-theme="brutalist-zine"]) .panel {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 20px 22px;
+  border-bottom: none;
+  font-size: 0.96rem;
+  line-height: 1.62;
+}
+
+:global([data-theme="brutalist-zine"]) .tab {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  text-align: left;
+  border: 2px solid var(--demo-border);
+  background: var(--demo-surface);
+  padding: 8px 12px;
+}
+
+:global([data-theme="brutalist-zine"]) .tab[aria-selected="true"] {
+  background: var(--demo-cta-bg);
+  color: var(--demo-cta-fg);
+  border-color: var(--demo-border);
+  box-shadow: var(--demo-shadow-ctrl);
+}
+
+:global([data-theme="brutalist-zine"]) .row {
+  border-top: 2px solid var(--demo-border);
+  padding: 14px 18px;
+}
+
+:global([data-theme="brutalist-zine"]) .rowTitle {
+  font-weight: 800;
+}
+
+:global([data-theme="brutalist-zine"]) .rowMeta {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+:global([data-theme="brutalist-zine"]) .badge {
+  border-radius: 0;
+  border: 2px solid var(--demo-border);
+  box-shadow: var(--demo-shadow-ctrl);
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+  font-weight: 800;
+}
+
+:global([data-theme="brutalist-zine"]) .dialog {
+  border-width: 2px;
+}
+
+@media (max-width: 720px) {
+  :global([data-theme="editorial-serif"]) .tabsRoot,
+  :global([data-theme="brutalist-zine"]) .tabsRoot {
+    grid-template-columns: 1fr;
+  }
+
+  :global([data-theme="editorial-serif"]) .tabList,
+  :global([data-theme="brutalist-zine"]) .tabList {
+    grid-column: auto;
+    grid-row: auto;
+    border-right: none;
+    border-left: none;
+    border-bottom: 1px solid var(--demo-border);
+  }
+
+  :global([data-theme="brutalist-zine"]) .tabList {
+    border-bottom-width: 2px;
+  }
+
+  :global([data-theme="editorial-serif"]) .panel,
+  :global([data-theme="brutalist-zine"]) .panel {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  :global([data-theme="editorial-serif"]) .popover {
+    left: 0;
+    right: auto;
+    transform: none;
+  }
+
+  :global([data-theme="terminal-mono"]) .stageTop {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }

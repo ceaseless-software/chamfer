@@ -19,9 +19,18 @@ class CkThemeSandbox extends HTMLElement {
 
         const skin = btn.getAttribute('data-set-skin') || 'unstyled';
         const skinName = btn.getAttribute('data-skin-name') || skin;
+        const orientation = btn.getAttribute('data-orientation') || 'horizontal';
         stage.setAttribute('data-theme', skin);
         for (const other of buttons()) {
           other.setAttribute('aria-pressed', other === btn ? 'true' : 'false');
+        }
+        const tablist = stage.querySelector('[role="tablist"]');
+        if (tablist) {
+          if (skin === 'unstyled') {
+            tablist.removeAttribute('aria-orientation');
+          } else {
+            tablist.setAttribute('aria-orientation', orientation);
+          }
         }
         if (label) label.textContent = skinName;
       },
