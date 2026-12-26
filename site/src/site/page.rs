@@ -412,63 +412,63 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                 <div class=(s::TREE_HEAD_BAD)>"EXPLORER · TRADITIONAL RUST TEMPLATES"</div>
                                 <div class=(s::TREE_BODY)>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)>(tree_icon(FileIcon::Folder, s::TREE_ICON))<strong class=(s::TREE_DIR)>"my-rust-app/"</strong></span>
+                                        <span class=(s::TREE_PATH)>(tree_icon(FileIcon::Folder, s::TREE_ICON_FOLDER))<strong class=(s::TREE_DIR)>"my-rust-app/"</strong></span>
                                         <span class=(s::TREE_NOTE)>""</span>
                                     </div>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"├── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON))<strong class=(s::TREE_DIR)>"templates/"</strong></span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"├── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON_FOLDER))<strong class=(s::TREE_DIR)>"templates/"</strong></span>
                                         <span class=(s::TREE_NOTE)>""</span>
                                     </div>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   ├── "</span>(tree_icon(FileIcon::Html, s::TREE_ICON))"layout.html"</span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   ├── "</span>(tree_icon(FileIcon::Html, s::TREE_ICON_FILE))"layout.html"</span>
                                         <span class=(s::TREE_NOTE)>""</span>
                                     </div>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   ├── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON))<strong class=(s::TREE_DIR)>"partials/"</strong></span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   ├── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON_FOLDER))<strong class=(s::TREE_DIR)>"partials/"</strong></span>
                                         <span class=(s::TREE_NOTE)>""</span>
                                     </div>
                                     <div class=(s::TREE_LINE_BAD)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │   └── "</span>(tree_icon(FileIcon::Html, s::TREE_ICON))"edit_modal.html"</span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │   └── "</span>(tree_icon(FileIcon::Html, s::TREE_ICON_FILE))"edit_modal.html"</span>
                                         <span class=(s::TREE_NOTE)>"← HTML strings"</span>
                                     </div>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   └── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON))<strong class=(s::TREE_DIR)>"pages/"</strong></span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   └── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON_FOLDER))<strong class=(s::TREE_DIR)>"pages/"</strong></span>
                                         <span class=(s::TREE_NOTE)>""</span>
                                     </div>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│       └── "</span>(tree_icon(FileIcon::Html, s::TREE_ICON))"thread.html"</span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│       └── "</span>(tree_icon(FileIcon::Html, s::TREE_ICON_FILE))"thread.html"</span>
                                         <span class=(s::TREE_NOTE)>""</span>
                                     </div>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"├── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON))<strong class=(s::TREE_DIR)>"static/"</strong></span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"├── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON_FOLDER))<strong class=(s::TREE_DIR)>"static/"</strong></span>
                                         <span class=(s::TREE_NOTE)>""</span>
                                     </div>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   ├── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON))<strong class=(s::TREE_DIR)>"css/"</strong></span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   ├── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON_FOLDER))<strong class=(s::TREE_DIR)>"css/"</strong></span>
                                         <span class=(s::TREE_NOTE)>""</span>
                                     </div>
                                     <div class=(s::TREE_LINE_BAD)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │   └── "</span>(tree_icon(FileIcon::Css, s::TREE_ICON))"app.css"</span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │   └── "</span>(tree_icon(FileIcon::Css, s::TREE_ICON_FILE))"app.css"</span>
                                         <span class=(s::TREE_NOTE)>"← 6,000+ lines global"</span>
                                     </div>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   └── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON))<strong class=(s::TREE_DIR)>"js/"</strong></span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   └── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON_FOLDER))<strong class=(s::TREE_DIR)>"js/"</strong></span>
                                         <span class=(s::TREE_NOTE)>""</span>
                                     </div>
                                     <div class=(s::TREE_LINE_BAD)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│       └── "</span>(tree_icon(FileIcon::Js, s::TREE_ICON))"app.js"</span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│       └── "</span>(tree_icon(FileIcon::Js, s::TREE_ICON_FILE))"app.js"</span>
                                         <span class=(s::TREE_NOTE)>"← global click + afterSwap"</span>
                                     </div>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"└── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON))<strong class=(s::TREE_DIR)>"src/"</strong></span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"└── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON_FOLDER))<strong class=(s::TREE_DIR)>"src/"</strong></span>
                                         <span class=(s::TREE_NOTE)>""</span>
                                     </div>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"    └── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON))<strong class=(s::TREE_DIR)>"web/"</strong></span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"    └── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON_FOLDER))<strong class=(s::TREE_DIR)>"web/"</strong></span>
                                         <span class=(s::TREE_NOTE)>""</span>
                                     </div>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"        └── "</span>(tree_icon(FileIcon::Rust, s::TREE_ICON))"handlers.rs"</span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"        └── "</span>(tree_icon(FileIcon::Rust, s::TREE_ICON_FILE))"handlers.rs"</span>
                                         <span class=(s::TREE_NOTE)>""</span>
                                     </div>
                                 </div>
@@ -479,71 +479,71 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                 <div class=(s::TREE_HEAD_GOOD)>"EXPLORER · CHAMFER COMPONENT WORKSPACE"</div>
                                 <div class=(s::TREE_BODY)>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)>(tree_icon(FileIcon::Folder, s::TREE_ICON))<strong class=(s::TREE_DIR)>"my-rust-app/"</strong></span>
+                                        <span class=(s::TREE_PATH)>(tree_icon(FileIcon::Folder, s::TREE_ICON_FOLDER))<strong class=(s::TREE_DIR)>"my-rust-app/"</strong></span>
                                         <span class=(s::TREE_NOTE)>""</span>
                                     </div>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"├── "</span>(tree_icon(FileIcon::Rust, s::TREE_ICON))"build.rs"</span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"├── "</span>(tree_icon(FileIcon::Rust, s::TREE_ICON_FILE))"build.rs"</span>
                                         <span class=(s::TREE_NOTE)>"← runs chamfer at cargo build"</span>
                                     </div>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"├── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON))<strong class=(s::TREE_DIR)>"static/"</strong></span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"├── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON_FOLDER))<strong class=(s::TREE_DIR)>"static/"</strong></span>
                                         <span class=(s::TREE_NOTE)>""</span>
                                     </div>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   └── "</span>(tree_icon(FileIcon::Css, s::TREE_ICON))"tokens.css"</span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   └── "</span>(tree_icon(FileIcon::Css, s::TREE_ICON_FILE))"tokens.css"</span>
                                         <span class=(s::TREE_NOTE)>"← single source of tokens"</span>
                                     </div>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"├── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON))<strong class=(s::TREE_DIR)>"src/"</strong></span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"├── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON_FOLDER))<strong class=(s::TREE_DIR)>"src/"</strong></span>
                                         <span class=(s::TREE_NOTE)>""</span>
                                     </div>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   ├── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON))<strong class=(s::TREE_DIR)>"components/"</strong></span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   ├── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON_FOLDER))<strong class=(s::TREE_DIR)>"components/"</strong></span>
                                         <span class=(s::TREE_NOTE)>""</span>
                                     </div>
                                     <div class=(s::TREE_LINE_GOOD)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │   ├── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON))<strong class=(s::TREE_DIR)>"dialog/"</strong></span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │   ├── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON_FOLDER))<strong class=(s::TREE_DIR)>"dialog/"</strong></span>
                                         <span class=(s::TREE_NOTE)>"← 1 folder owns the widget"</span>
                                     </div>
                                     <div class=(s::TREE_LINE_GOOD)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │   │   ├── "</span>(tree_icon(FileIcon::Rust, s::TREE_ICON))"dialog.rs"</span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │   │   ├── "</span>(tree_icon(FileIcon::Rust, s::TREE_ICON_FILE))"dialog.rs"</span>
                                         <span class=(s::TREE_NOTE)>"← typed hypertext markup"</span>
                                     </div>
                                     <div class=(s::TREE_LINE_GOOD)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │   │   ├── "</span>(tree_icon(FileIcon::Css, s::TREE_ICON))"dialog.module.css"</span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │   │   ├── "</span>(tree_icon(FileIcon::Css, s::TREE_ICON_FILE))"dialog.module.css"</span>
                                         <span class=(s::TREE_NOTE)>"← hashed + token-checked"</span>
                                     </div>
                                     <div class=(s::TREE_LINE_GOOD)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │   │   └── "</span>(tree_icon(FileIcon::Js, s::TREE_ICON))"dialog.client.js"</span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │   │   └── "</span>(tree_icon(FileIcon::Js, s::TREE_ICON_FILE))"dialog.client.js"</span>
                                         <span class=(s::TREE_NOTE)>"← Light-DOM Custom Element"</span>
                                     </div>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │   └── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON))<strong class=(s::TREE_DIR)>"tabs/"</strong></span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │   └── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON_FOLDER))<strong class=(s::TREE_DIR)>"tabs/"</strong></span>
                                         <span class=(s::TREE_NOTE)>""</span>
                                     </div>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │       ├── "</span>(tree_icon(FileIcon::Rust, s::TREE_ICON))"tabs.rs"</span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │       ├── "</span>(tree_icon(FileIcon::Rust, s::TREE_ICON_FILE))"tabs.rs"</span>
                                         <span class=(s::TREE_NOTE)>""</span>
                                     </div>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │       ├── "</span>(tree_icon(FileIcon::Css, s::TREE_ICON))"tabs.module.css"</span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │       ├── "</span>(tree_icon(FileIcon::Css, s::TREE_ICON_FILE))"tabs.module.css"</span>
                                         <span class=(s::TREE_NOTE)>""</span>
                                     </div>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │       └── "</span>(tree_icon(FileIcon::Js, s::TREE_ICON))"tabs.client.js"</span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │       └── "</span>(tree_icon(FileIcon::Js, s::TREE_ICON_FILE))"tabs.client.js"</span>
                                         <span class=(s::TREE_NOTE)>""</span>
                                     </div>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   └── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON))<strong class=(s::TREE_DIR)>"web/"</strong></span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   └── "</span>(tree_icon(FileIcon::Folder, s::TREE_ICON_FOLDER))<strong class=(s::TREE_DIR)>"web/"</strong></span>
                                         <span class=(s::TREE_NOTE)>""</span>
                                     </div>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│       └── "</span>(tree_icon(FileIcon::Rust, s::TREE_ICON))"handlers.rs"</span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│       └── "</span>(tree_icon(FileIcon::Rust, s::TREE_ICON_FILE))"handlers.rs"</span>
                                         <span class=(s::TREE_NOTE)>""</span>
                                     </div>
                                     <div class=(s::TREE_LINE)>
-                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"└── "</span>(tree_icon(FileIcon::Toml, s::TREE_ICON))"Cargo.toml"</span>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"└── "</span>(tree_icon(FileIcon::Toml, s::TREE_ICON_FILE))"Cargo.toml"</span>
                                         <span class=(s::TREE_NOTE)>"← zero package.json / node_modules"</span>
                                     </div>
                                 </div>

@@ -240,15 +240,17 @@ mod tests {
             "https://livewire.laravel.com/docs/morphing",
             "https://livewire.laravel.com/docs/nesting",
             "https://livewire.laravel.com/docs/wire-model#live-updating",
-            "--icon-folder",
-            "--icon-html",
-            "--icon-css",
-            "--icon-js",
-            "--icon-rs",
-            "--icon-toml",
+            "data-icon=\"folder\"",
+            "data-icon=\"html\"",
+            "data-icon=\"css\"",
+            "data-icon=\"js\"",
+            "data-icon=\"rs\"",
+            "data-icon=\"toml\"",
+            "stroke=\"currentColor\"",
         ] {
             assert!(html.contains(needle), "missing source needle {needle}");
         }
+        assert!(!html.contains("--icon-html"), "leftover --icon-html token");
     }
 
     #[test]

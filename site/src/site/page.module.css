@@ -652,11 +652,21 @@
   color: var(--site-ink);
 }
 
-.treeIcon {
-  width: 15px;
-  height: 15px;
+.treeIconFolder {
+  width: 14px;
+  height: 14px;
   flex-shrink: 0;
   margin-right: 6px;
+  color: var(--site-ink);
+}
+
+.treeIconFile {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  margin-right: 6px;
+  color: var(--site-ink-3);
+  opacity: 0.72;
 }
 
 .treeBranch {
@@ -678,6 +688,11 @@
 }
 
 .treeLineGood .treeNote {
+  color: var(--site-ok-fg);
+}
+
+.treeLineGood .treeDir,
+.treeLineGood .treeIconFolder {
   color: var(--site-ok-fg);
 }
 
