@@ -52,8 +52,8 @@ const TOC_ITEMS: &[TocItem] = &[
         label: "Cookbook",
     },
     TocItem {
-        id: "governance",
-        label: "Governance",
+        id: "guardrails",
+        label: "Guardrails",
     },
     TocItem {
         id: "benchmarks",
@@ -412,7 +412,7 @@ rsx! {
                                 </p>
                                 <div class=(s::HERO_ACTIONS)>
                                     <a href="#playground" class=(s::CTA_PRIMARY)>"Try the headless playground"</a>
-                                    <a href="#governance" class=(s::CTA_SECONDARY)>"Try breaking a rule"</a>
+                                    <a href="#guardrails" class=(s::CTA_SECONDARY)>"Try breaking a rule"</a>
                                 </div>
                                 <div class=(s::INSTALL_ROW)>
                                     <code class=(s::INSTALL_CMD)>"cargo add chamfer chamfer-ui"</code>
@@ -830,7 +830,7 @@ rsx! {
                                 <span class=(s::FEATURE_NUM)>"Guardrails"</span>
                                 <h3 class=(s::FEATURE_TITLE)>"KB budgets & typed tokens.rs"</h3>
                                 <p class=(s::FEATURE_BODY)>"Set max_css_bytes and max_js_bytes to fail cargo build on silent bloat, and emit typed Rust constants for every token defined in tokens.css."</p>
-                                <a href="#governance" class=(s::FEATURE_LINK)>"Try the rules ›"</a>
+                                <a href="#guardrails" class=(s::FEATURE_LINK)>"Try the rules ›"</a>
                             </article>
                             <article class=(s::FEATURE_CARD)>
                                 <span class=(s::FEATURE_NUM)>"Scoping"</span>
@@ -884,7 +884,7 @@ rsx! {
                             <div class=(s::CODE_CARD)>
                                 <div class=(s::CODE_CARD_HEAD)>"Scoped @keyframes & local tokens · toast.module.css"</div>
                                 <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(recipe_keyframes_html.as_str()))</code></pre>
-                                <p class=(s::COOKBOOK_NOTE)>"Hashes fadeIn per module so two components never collide; module-local --lift passes governance cleanly."</p>
+                                <p class=(s::COOKBOOK_NOTE)>"Hashes fadeIn per module so two components never collide; module-local --lift passes guardrails cleanly."</p>
                             </div>
 
                             <div class=(s::CODE_CARD)>
@@ -900,9 +900,9 @@ rsx! {
                         </p>
                     </section>
 
-                    <section id="governance" class=(s::SECTION)>
+                    <section id="guardrails" class=(s::SECTION)>
                         <div class=(s::SECTION_HEAD)>
-                            <span class=(s::EYEBROW)>"07 · Compile-Time Governance"</span>
+                            <span class=(s::EYEBROW)>"07 · Compile-Time Guardrails"</span>
                             <h2 class=(s::H2)>"Design rules enforced by Cargo, not willpower"</h2>
                             <p class=(s::SECTION_LEAD)>
                                 "Style guides drift the moment multiple people—or multiple AI coding agents—ship UI quickly. Moving nine core rules into the build-time AST compiler turns taste, budgets, and CSP discipline into hard compile checks."
@@ -1850,7 +1850,7 @@ rsx! {
                                 <ul class=(s::FOOTER_COL_LINKS)>
                                     <li><a href="#playground">"Headless playground"</a></li>
                                     <li><a href="#askama">"Askama reality check"</a></li>
-                                    <li><a href="#governance">"Compiler governance"</a></li>
+                                    <li><a href="#guardrails">"Compiler guardrails"</a></li>
                                     <li><a href="#compare">"Stack matrix"</a></li>
                                 </ul>
                             </div>

@@ -48,7 +48,7 @@ impl Renderable for RuleSandbox {
                             <span class=(s::SOURCE_TAG)>"EDITABLE SOURCE"</span>
                         </div>
                         <label class=(s::SR_ONLY) for="chamfer-rule-editor">
-                            "Edit component CSS or JS to test Chamfer governance rules"
+                            "Edit component CSS or JS to test Chamfer guardrails"
                         </label>
                         <textarea
                             id="chamfer-rule-editor"

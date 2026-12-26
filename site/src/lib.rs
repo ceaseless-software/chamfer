@@ -83,7 +83,7 @@ pub fn render_llms_txt() -> String {
     out.push_str("## Guides\n\n");
     out.push_str("- [Authoring Guide](/guides/authoring): Build a colocated Chamfer component (`*.rs`, `*.module.css`, `*.client.js`).\n");
     out.push_str("- [Component Testing Guide](/guides/testing): Test Rust SSR markup and Playwright interactions using WAI-ARIA locators.\n");
-    out.push_str("- [Showcase Home](/): Architecture, Askama reality check, governance sandbox, benchmarks, deploy, and framework matrix.\n\n");
+    out.push_str("- [Showcase Home](/): Architecture, Askama reality check, guardrails sandbox, benchmarks, deploy, and framework matrix.\n\n");
     out.push_str("## Chamfer UI Primitives (35)\n\n");
     for slug in primitives_slugs() {
         out.push_str(&format!("- `{slug}`: /primitives/{slug}\n"));
@@ -131,7 +131,7 @@ mod tests {
             "id=\"playground\"",
             "id=\"capabilities\"",
             "id=\"cookbook\"",
-            "id=\"governance\"",
+            "id=\"guardrails\"",
             "id=\"benchmarks\"",
             "id=\"compare\"",
             "id=\"deploy\"",
