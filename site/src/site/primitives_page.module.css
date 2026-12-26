@@ -212,6 +212,10 @@
   border-radius: var(--radius-sm);
   background: var(--site-surface);
   box-shadow: var(--site-shadow-sm);
+
+  &[hidden] {
+    display: none;
+  }
 }
 
 .menuItem {
