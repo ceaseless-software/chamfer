@@ -8,10 +8,13 @@ use crate::{
     KIT_CSS_HASH,
 };
 use chamfer_ui::{
-    Accordion, AccordionItem, AccordionMode, AlertDialog, Checkbox, Collapsible, Combobox, Command,
-    CommandItem, CopyButton, Dialog, DropdownMenu, Field, MenuEntry, Popover, PopoverAlign,
-    PopoverSide, RadioGroup, RadioOption, RadioOrientation, Select, SelectOption, Sheet, SheetSide,
-    Slider, Switch, TabItem, TabOrientation, Tabs, ToastRegion, Tooltip,
+    Accordion, AccordionItem, AccordionMode, Alert, AlertDialog, AlertTone, Avatar, Badge,
+    Breadcrumb, BreadcrumbItem, Button, ButtonKind, Card, Checkbox, Collapsible, Combobox, Command,
+    CommandItem, CopyButton, Dialog, DropdownMenu, Field, Form, FormEnctype, FormMethod, Input,
+    Kbd, MenuEntry, Pagination, Popover, PopoverAlign, PopoverSide, Progress, RadioGroup,
+    RadioOption, RadioOrientation, Select, SelectOption, Separator, SeparatorOrientation, Sheet,
+    SheetSide, Skeleton, Slider, Switch, TabItem, TabOrientation, Tabs, Textarea, ToastRegion,
+    Tooltip,
 };
 use hypertext::{define_elements, prelude::*, Raw};
 
@@ -45,6 +48,179 @@ fn render_theme_toggle() -> impl Renderable {
 
 fn render_preview(slug: &'static str) -> String {
     match slug {
+        "button" => rsx! {
+            <div class=(p::ROW_FLEX)>
+                (Button { kind: ButtonKind::Button, href: None, variant: Some("default".into()), size: None, disabled: false, loading: false, aria_label: None, class: Some(p::BTN.into()), children: "Default" })
+                (Button { kind: ButtonKind::Button, href: None, variant: Some("primary".into()), size: None, disabled: false, loading: false, aria_label: None, class: Some(p::BTN_PRIMARY.into()), children: "Primary" })
+                (Button { kind: ButtonKind::Button, href: None, variant: Some("danger".into()), size: None, disabled: false, loading: false, aria_label: None, class: Some(p::BTN_DANGER.into()), children: "Danger" })
+                (Button { kind: ButtonKind::Button, href: None, variant: None, size: None, disabled: true, loading: false, aria_label: None, class: Some(p::BTN_MUTED.into()), children: "Disabled" })
+                (Button { kind: ButtonKind::Button, href: None, variant: None, size: None, disabled: false, loading: true, aria_label: None, class: Some(p::BTN_MUTED.into()), children: "Saving…" })
+                (Button { kind: ButtonKind::Button, href: Some("/guides/authoring".into()), variant: None, size: None, disabled: false, loading: false, aria_label: None, class: Some(p::BTN_LINK.into()), children: "Link button →" })
+            </div>
+        }
+        .render()
+        .into_inner(),
+        "input" => rsx! {
+            <div class=(p::STACK_COL)>
+                (Input { id: "prim-in-1".into(), name: "name".into(), input_type: Some("text".into()), value: None, placeholder: Some("Full name".into()), autocomplete: None, aria_describedby: None, disabled: false, readonly: false, required: false, invalid: false, class: Some(p::FIELD_INPUT.into()) })
+                (Input { id: "prim-in-2".into(), name: "email".into(), input_type: Some("email".into()), value: Some("not-an-email".into()), placeholder: None, autocomplete: None, aria_describedby: None, disabled: false, readonly: false, required: true, invalid: true, class: Some(p::FIELD_INPUT.into()) })
+            </div>
+        }
+        .render()
+        .into_inner(),
+        "textarea" => rsx! {
+            <div class=(p::FIELD_ROOT)>
+                <label for="prim-ta" class=(p::FIELD_LABEL)>"Release notes"</label>
+                (Textarea { id: "prim-ta".into(), name: "notes".into(), value: None, placeholder: Some("Summarize what changed...".into()), rows: Some(4), aria_describedby: None, disabled: false, readonly: false, required: false, invalid: false, class: Some(p::FIELD_INPUT.into()) })
+            </div>
+        }
+        .render()
+        .into_inner(),
+        "form" => {
+            let f = Form {
+                action: Some("/primitives/form".into()),
+                method: FormMethod::Post,
+                enctype: FormEnctype::UrlEncoded,
+                class: Some(p::STACK_COL.into()),
+                children: rsx! {
+                    (Field {
+                        id: "prim-form-email".into(),
+                        label: "Newsletter email".into(),
+                        hint: Some("Zero-JS native submit.".into()),
+                        error: None,
+                        required: true,
+                        disabled: false,
+                        root_class: Some(p::FIELD_ROOT.into()),
+                        label_class: Some(p::FIELD_LABEL.into()),
+                        hint_class: Some(p::FIELD_HINT.into()),
+                        error_class: Some(p::FIELD_ERROR.into()),
+                        control: Input { id: "prim-form-email".into(), name: "email".into(), input_type: Some("email".into()), value: None, placeholder: Some("you@example.com".into()), autocomplete: Some("email".into()), aria_describedby: Some("prim-form-email-hint".into()), disabled: false, readonly: false, required: true, invalid: false, class: Some(p::FIELD_INPUT.into()) },
+                    })
+                    (Button { kind: ButtonKind::Submit, href: None, variant: Some("primary".into()), size: None, disabled: false, loading: false, aria_label: None, class: Some(p::BTN_PRIMARY.into()), children: "Subscribe" })
+                },
+            };
+            f.render().into_inner()
+        }
+        "breadcrumb" => {
+            let bc = Breadcrumb {
+                aria_label: "Breadcrumb".into(),
+                separator: "/".into(),
+                items: vec![
+                    BreadcrumbItem { label: "Chamfer".into(), href: Some("/".into()) },
+                    BreadcrumbItem { label: "Primitives".into(), href: Some("/primitives".into()) },
+                    BreadcrumbItem { label: "Breadcrumb".into(), href: None },
+                ],
+                nav_class: None,
+                list_class: Some(p::BC_LIST.into()),
+                item_class: Some(p::BC_ITEM.into()),
+                link_class: Some(p::BC_LINK.into()),
+                current_class: Some(p::BC_CURRENT.into()),
+                separator_class: Some(p::BC_SEP.into()),
+            };
+            bc.render().into_inner()
+        }
+        "pagination" => {
+            let pag = Pagination {
+                aria_label: "Pagination".into(),
+                current: 2,
+                total: 5,
+                href_prefix: "?page=".into(),
+                prev_label: "Prev".into(),
+                next_label: "Next".into(),
+                nav_class: None,
+                list_class: Some(p::PAG_LIST.into()),
+                link_class: Some(p::PAG_LINK.into()),
+                current_class: Some(p::PAG_CURRENT.into()),
+            };
+            pag.render().into_inner()
+        }
+        "card" => {
+            let card = Card {
+                title: Some("Release summary".into()),
+                description: Some("Static build metrics from chamfer-site.".into()),
+                root_class: Some(p::DEMO_CARD.into()),
+                header_class: Some(p::DEMO_CARD_HEAD.into()),
+                title_class: Some(p::DEMO_CARD_TITLE.into()),
+                description_class: Some(p::FIELD_HINT.into()),
+                body_class: Some(p::DEMO_CARD_BODY.into()),
+                children: "33 headless primitives compiled into one binary with zero Node and zero WASM.",
+            };
+            card.render().into_inner()
+        }
+        "badge" => rsx! {
+            <div class=(p::ROW_FLEX)>
+                (Badge { tone: None, class: Some(p::BADGE.into()), children: "Neutral" })
+                (Badge { tone: Some("accent".into()), class: Some(p::BADGE.into()), children: "Accent" })
+                (Badge { tone: Some("success".into()), class: Some(p::BADGE.into()), children: "Verified" })
+                (Badge { tone: Some("danger".into()), class: Some(p::BADGE.into()), children: "Deprecated" })
+            </div>
+        }
+        .render()
+        .into_inner(),
+        "avatar" => rsx! {
+            <div class=(p::ROW_FLEX)>
+                (Avatar { src: None, alt: "Small avatar".into(), fallback: "SM".into(), size: Some("sm".into()), root_class: Some(p::AVATAR.into()), img_class: None, fallback_class: None })
+                (Avatar { src: None, alt: "Silouan Wright".into(), fallback: "SW".into(), size: Some("md".into()), root_class: Some(p::AVATAR.into()), img_class: None, fallback_class: None })
+                (Avatar { src: None, alt: "Chamfer UI".into(), fallback: "CH".into(), size: Some("lg".into()), root_class: Some(p::AVATAR.into()), img_class: None, fallback_class: None })
+            </div>
+        }
+        .render()
+        .into_inner(),
+        "separator" => rsx! {
+            <div class=(p::STACK_COL)>
+                <span class=(p::KEY_HINT)>"Section A"</span>
+                (Separator { orientation: SeparatorOrientation::Horizontal, decorative: false, class: Some(p::SEP.into()) })
+                <div class=(p::ROW_FLEX)>
+                    <span>"Docs"</span>
+                    (Separator { orientation: SeparatorOrientation::Vertical, decorative: true, class: Some(p::SEP.into()) })
+                    <span>"Primitives"</span>
+                    (Separator { orientation: SeparatorOrientation::Vertical, decorative: true, class: Some(p::SEP.into()) })
+                    <span>"Guides"</span>
+                </div>
+            </div>
+        }
+        .render()
+        .into_inner(),
+        "kbd" => rsx! {
+            <div class=(p::ROW_FLEX)>
+                (Kbd { keys: vec!["⌘".into(), "K".into()], group_class: Some(p::KBD_GROUP.into()), key_class: Some(p::KBD_KEY.into()) })
+                <span class=(p::KEY_HINT)>"·"</span>
+                (Kbd { keys: vec!["Shift".into(), "Tab".into()], group_class: Some(p::KBD_GROUP.into()), key_class: Some(p::KBD_KEY.into()) })
+            </div>
+        }
+        .render()
+        .into_inner(),
+        "skeleton" => rsx! {
+            <div class=(p::SKEL_CARD)>
+                (Skeleton { shape: Some("circle".into()), class: Some(p::SKEL_CIRCLE.into()) })
+                <div class=(p::SKEL_LINES)>
+                    (Skeleton { shape: Some("line".into()), class: Some(p::SKEL_LINE.into()) })
+                    (Skeleton { shape: Some("line".into()), class: Some(p::SKEL_LINE_SM.into()) })
+                </div>
+            </div>
+        }
+        .render()
+        .into_inner(),
+        "alert" => rsx! {
+            <div class=(p::STACK_COL)>
+                (Alert { tone: AlertTone::Info, title: "Heads up".into(), root_class: Some(p::ALERT_BOX.into()), title_class: Some(p::ALERT_BOX_TITLE.into()), body_class: Some(p::ALERT_BOX_BODY.into()), children: "This uses role=\"status\" for polite announcements." })
+                (Alert { tone: AlertTone::Success, title: "Build passed".into(), root_class: Some(p::ALERT_BOX.into()), title_class: Some(p::ALERT_BOX_TITLE.into()), body_class: Some(p::ALERT_BOX_BODY.into()), children: "All 33 primitives validated against tokens.css." })
+                (Alert { tone: AlertTone::Danger, title: "Token rejected".into(), root_class: Some(p::ALERT_BOX.into()), title_class: Some(p::ALERT_BOX_TITLE.into()), body_class: Some(p::ALERT_BOX_BODY.into()), children: "Raw hex color blocked by Cargo AST check." })
+            </div>
+        }
+        .render()
+        .into_inner(),
+        "progress" => rsx! {
+            <div class=(p::STACK_COL)>
+                <div class=(p::PROG_META)>
+                    <span>"Uploading assets"</span>
+                    <span class=(p::KEY_HINT)>"68%"</span>
+                </div>
+                (Progress { label: "Uploading assets".into(), value: Some(68.0), max: 100.0, root_class: Some(p::PROG_TRACK.into()), indicator_class: Some(p::PROG_BAR.into()) })
+            </div>
+        }
+        .render()
+        .into_inner(),
         "dialog" => {
             let nested = Dialog {
                 id: "prim-dialog-nested".into(),
@@ -502,7 +678,7 @@ fn render_preview(slug: &'static str) -> String {
                     class=(p::BTN_PRIMARY)
                     data-toast-trigger
                     data-toast-title="Saved changes"
-                    data-toast-description="All 19 primitives passed checks."
+                    data-toast-description="All 33 primitives passed checks."
                     data-toast-tone="success"
                     data-toast-action-label="Undo"
                 >"Success toast"</button>
@@ -599,7 +775,7 @@ fn render_guides_nav_tree(active_slug: &str) -> String {
                 <div class=(p::NAV_GROUP_LABEL)>"Companion library"</div>
                 <ul class=(p::NAV_LIST)>
                     <li>
-                        <a href="/primitives" class=(p::NAV_LINK)>"Chamfer UI (19 primitives)"</a>
+                        <a href="/primitives" class=(p::NAV_LINK)>"Chamfer UI (33 primitives)"</a>
                     </li>
                 </ul>
             </div>
@@ -991,7 +1167,7 @@ fn render_primitives_shell(slug: &str, asset_prefix: &str, js_hash: &str) -> Str
     let nav_sheet = Sheet {
         id: "prim-nav-sheet".into(),
         title: "chamfer-ui".into(),
-        description: Some("19 headless primitives".into()),
+        description: Some("33 headless primitives".into()),
         close_label: "Close components menu".into(),
         side: SheetSide::Left,
         dialog_class: Some(p::SHEET_DIALOG.into()),
@@ -1039,7 +1215,7 @@ fn render_primitives_shell(slug: &str, asset_prefix: &str, js_hash: &str) -> Str
                                 <a href="/" class=(p::BACK_LINK)>"← Chamfer"</a>
                                 <span class=(p::KEY_HINT)>"/"</span>
                                 <span class=(p::TOP_TITLE)>"chamfer-ui"</span>
-                                <span class=(p::TAG_BADGE)>"19 primitives"</span>
+                                <span class=(p::TAG_BADGE)>"33 primitives"</span>
                             </div>
                             <div class=(p::ROW_FLEX)>
                                 <a href="/guides/authoring" class=(p::BACK_LINK)>"Guides"</a>

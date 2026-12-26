@@ -1,6 +1,12 @@
 pub mod a_core;
 pub mod accordion;
+pub mod alert;
 pub mod alert_dialog;
+pub mod avatar;
+pub mod badge;
+pub mod breadcrumb;
+pub mod button;
+pub mod card;
 pub mod checkbox;
 pub mod collapsible;
 pub mod combobox;
@@ -10,13 +16,20 @@ pub mod dialog;
 pub mod dropdown_menu;
 pub mod field;
 pub mod form;
+pub mod input;
+pub mod kbd;
+pub mod pagination;
 pub mod popover;
+pub mod progress;
 pub mod radio_group;
 pub mod select;
+pub mod separator;
 pub mod sheet;
+pub mod skeleton;
 pub mod slider;
 pub mod switch;
 pub mod tabs;
+pub mod textarea;
 pub mod toast;
 pub mod tooltip;
 
@@ -24,7 +37,13 @@ pub use a_core::{
     DialogBody, DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogRoot, DialogTitle,
 };
 pub use accordion::{Accordion, AccordionItem, AccordionMode};
+pub use alert::{Alert, AlertTone};
 pub use alert_dialog::AlertDialog;
+pub use avatar::Avatar;
+pub use badge::Badge;
+pub use breadcrumb::{Breadcrumb, BreadcrumbItem};
+pub use button::{Button, ButtonKind};
+pub use card::Card;
 pub use checkbox::Checkbox;
 pub use collapsible::Collapsible;
 pub use combobox::Combobox;
@@ -34,13 +53,20 @@ pub use dialog::Dialog;
 pub use dropdown_menu::{DropdownMenu, MenuEntry};
 pub use field::Field;
 pub use form::{Form, FormEnctype, FormMethod};
+pub use input::Input;
+pub use kbd::Kbd;
+pub use pagination::Pagination;
 pub use popover::{Popover, PopoverAlign, PopoverSide};
+pub use progress::Progress;
 pub use radio_group::{RadioGroup, RadioOption, RadioOrientation};
 pub use select::{Select, SelectOption};
+pub use separator::{Separator, SeparatorOrientation};
 pub use sheet::{Sheet, SheetSide};
+pub use skeleton::Skeleton;
 pub use slider::Slider;
 pub use switch::Switch;
 pub use tabs::{TabItem, TabOrientation, Tabs};
+pub use textarea::Textarea;
 pub use toast::{ToastItem, ToastRegion};
 pub use tooltip::Tooltip;
 
@@ -489,5 +515,216 @@ mod tests {
         .into_inner();
         assert!(fm.contains("enctype=\"multipart/form-data\""));
         assert!(fm.contains("method=\"post\""));
+    }
+
+    #[test]
+    fn foundational_ssr_primitives_render_aria_and_state() {
+        let btn = Button {
+            kind: ButtonKind::Submit,
+            href: None,
+            variant: Some("primary".into()),
+            size: Some("md".into()),
+            disabled: false,
+            loading: true,
+            aria_label: None,
+            class: None,
+            children: "Save",
+        }
+        .render()
+        .into_inner();
+        assert!(btn.contains("type=\"submit\""));
+        assert!(btn.contains("aria-busy=\"true\""));
+        assert!(btn.contains("data-loading"));
+        assert!(btn.contains("disabled"));
+
+        let link_btn = Button {
+            kind: ButtonKind::Button,
+            href: Some("/docs".into()),
+            variant: None,
+            size: None,
+            disabled: true,
+            loading: false,
+            aria_label: None,
+            class: None,
+            children: "Docs",
+        }
+        .render()
+        .into_inner();
+        assert!(link_btn.contains("aria-disabled=\"true\""));
+        assert!(!link_btn.contains("href=\"/docs\""));
+
+        let inp = Input {
+            id: "i1".into(),
+            name: "email".into(),
+            input_type: Some("email".into()),
+            value: None,
+            placeholder: Some("a@b.com".into()),
+            autocomplete: None,
+            aria_describedby: None,
+            disabled: false,
+            readonly: false,
+            required: true,
+            invalid: true,
+            class: None,
+        }
+        .render()
+        .into_inner();
+        assert!(inp.contains("type=\"email\""));
+        assert!(inp.contains("aria-invalid=\"true\""));
+
+        let ta = Textarea {
+            id: "t1".into(),
+            name: "bio".into(),
+            value: Some("Hello".into()),
+            placeholder: None,
+            rows: Some(4),
+            aria_describedby: None,
+            disabled: false,
+            readonly: false,
+            required: false,
+            invalid: false,
+            class: None,
+        }
+        .render()
+        .into_inner();
+        assert!(ta.contains("rows=\"4\""));
+        assert!(ta.contains(">Hello</textarea>"));
+
+        let bd = Badge {
+            tone: Some("success".into()),
+            class: None,
+            children: "New",
+        }
+        .render()
+        .into_inner();
+        assert!(bd.contains("data-badge"));
+        assert!(bd.contains("data-tone=\"success\""));
+
+        let al = Alert {
+            tone: AlertTone::Danger,
+            title: "Error".into(),
+            root_class: None,
+            title_class: None,
+            body_class: None,
+            children: "Failed.",
+        }
+        .render()
+        .into_inner();
+        assert!(al.contains("role=\"alert\""));
+        assert!(al.contains("data-tone=\"danger\""));
+
+        let cd = Card {
+            title: Some("Title".into()),
+            description: Some("Desc".into()),
+            root_class: None,
+            header_class: None,
+            title_class: None,
+            description_class: None,
+            body_class: None,
+            children: "Body",
+        }
+        .render()
+        .into_inner();
+        assert!(cd.contains("data-card"));
+        assert!(cd.contains("Title"));
+
+        let av = Avatar {
+            src: None,
+            alt: "Silouan Wright".into(),
+            fallback: "SW".into(),
+            size: Some("md".into()),
+            root_class: None,
+            img_class: None,
+            fallback_class: None,
+        }
+        .render()
+        .into_inner();
+        assert!(av.contains("role=\"img\""));
+        assert!(av.contains("aria-label=\"Silouan Wright\""));
+
+        let sep = Separator {
+            orientation: SeparatorOrientation::Vertical,
+            decorative: false,
+            class: None,
+        }
+        .render()
+        .into_inner();
+        assert!(sep.contains("role=\"separator\""));
+        assert!(sep.contains("aria-orientation=\"vertical\""));
+
+        let pg = Progress {
+            label: "Upload".into(),
+            value: Some(68.0),
+            max: 100.0,
+            root_class: None,
+            indicator_class: None,
+        }
+        .render()
+        .into_inner();
+        assert!(pg.contains("role=\"progressbar\""));
+        assert!(pg.contains("aria-valuenow=\"68\""));
+        assert!(pg.contains("--progress-pct: 68.00%"));
+
+        let bc = Breadcrumb {
+            aria_label: "Breadcrumb".into(),
+            separator: "/".into(),
+            items: vec![
+                BreadcrumbItem {
+                    label: "Home".into(),
+                    href: Some("/".into()),
+                },
+                BreadcrumbItem {
+                    label: "Docs".into(),
+                    href: None,
+                },
+            ],
+            nav_class: None,
+            list_class: None,
+            item_class: None,
+            link_class: None,
+            current_class: None,
+            separator_class: None,
+        }
+        .render()
+        .into_inner();
+        assert!(bc.contains("aria-current=\"page\""));
+        assert!(bc.contains("aria-hidden=\"true\""));
+
+        let pag = Pagination {
+            aria_label: "Pages".into(),
+            current: 2,
+            total: 4,
+            href_prefix: "?page=".into(),
+            prev_label: "Prev".into(),
+            next_label: "Next".into(),
+            nav_class: None,
+            list_class: None,
+            link_class: None,
+            current_class: None,
+        }
+        .render()
+        .into_inner();
+        assert!(pag.contains("aria-current=\"page\""));
+        assert!(pag.contains("rel=\"prev\""));
+        assert!(pag.contains("rel=\"next\""));
+
+        let kbd = Kbd {
+            keys: vec!["⌘".into(), "K".into()],
+            group_class: None,
+            key_class: None,
+        }
+        .render()
+        .into_inner();
+        assert!(kbd.contains("<kbd"));
+        assert!(kbd.contains("⌘"));
+
+        let sk = Skeleton {
+            shape: Some("circle".into()),
+            class: None,
+        }
+        .render()
+        .into_inner();
+        assert!(sk.contains("aria-hidden=\"true\""));
+        assert!(sk.contains("data-shape=\"circle\""));
     }
 }

@@ -323,7 +323,7 @@ mod tests {
         assert!(html.contains("prim-nav-sheet"));
         assert!(html.contains("hl-k"));
 
-        assert_eq!(primitives_slugs().len(), 19);
+        assert_eq!(primitives_slugs().len(), 33);
         assert!(render_primitives_route("nonexistent", "/assets").is_none());
         assert!(render_primitives_route("authoring", "/assets").is_none());
         assert!(render_primitives_route("testing", "/assets").is_none());
@@ -361,6 +361,11 @@ mod tests {
             }
         }
 
+        let btn = render_primitives_route("button", "/assets").expect("button route");
+        assert!(btn.contains("id=\"kit-button\""));
+        assert!(btn.contains("Styles (.css)"));
+        assert!(btn.contains("button.rs"));
+
         let toast = render_primitives_route("toast-region", "/assets").expect("toast route");
         assert!(toast.contains("data-toast-trigger"));
     }
@@ -374,7 +379,7 @@ mod tests {
         assert!(html.contains("aria-current=\"page\""));
         assert!(html.contains("rating.rs"));
         assert!(html.contains("rating.client.js"));
-        assert!(html.contains("Chamfer UI (19 primitives)"));
+        assert!(html.contains("Chamfer UI (33 primitives)"));
 
         let testing = render_guide_route("testing", "/assets").expect("testing guide");
         assert!(testing.contains("id=\"testing\""));

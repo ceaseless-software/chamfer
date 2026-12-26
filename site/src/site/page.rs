@@ -391,7 +391,7 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                         </div>
                         (&playground)
                         <p class=(s::BODY_SM)>
-                            <a href="/primitives" class=(s::CITE_PHRASE)>"Open the interactive 19-primitive chamfer-ui harness →"</a>
+                            <a href="/primitives" class=(s::CITE_PHRASE)>"Open the interactive 33-primitive chamfer-ui harness →"</a>
                         </p>
                     </section>
 

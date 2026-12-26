@@ -6,14 +6,15 @@ use crate::{
 use chamfer_ui::{CopyButton, TabItem, TabOrientation, Tabs};
 use hypertext::{prelude::*, Raw};
 
-pub const DEFAULT_SLUG: &str = "dialog";
+pub const DEFAULT_SLUG: &str = "button";
 pub const DEFAULT_GUIDE_SLUG: &str = "authoring";
 
 pub const CATEGORIES: &[&str] = &[
+    "Actions & Forms",
     "Overlays",
     "Menus & Floating",
     "Disclosure & Nav",
-    "Form Controls",
+    "Layout & Display",
     "Feedback & Utilities",
 ];
 
@@ -1412,7 +1413,7 @@ pub const DOCS: &[PrimitiveDoc] = &[
     // ── Form Controls ─────────────────────────────────────────────────────────
     PrimitiveDoc {
         slug: "checkbox",
-        category: "Form Controls",
+        category: "Actions & Forms",
         title: "Checkbox",
         tag: "<ch-checkbox>",
         keyboard: "Space toggles · form reset",
@@ -1487,7 +1488,7 @@ pub const DOCS: &[PrimitiveDoc] = &[
     },
     PrimitiveDoc {
         slug: "switch",
-        category: "Form Controls",
+        category: "Actions & Forms",
         title: "Switch",
         tag: "<ch-switch>",
         keyboard: "Space / Enter toggles",
@@ -1547,7 +1548,7 @@ pub const DOCS: &[PrimitiveDoc] = &[
     },
     PrimitiveDoc {
         slug: "radio-group",
-        category: "Form Controls",
+        category: "Actions & Forms",
         title: "RadioGroup",
         tag: "<ch-radio-group>",
         keyboard: "Arrow keys move + select",
@@ -1609,7 +1610,7 @@ pub const DOCS: &[PrimitiveDoc] = &[
     },
     PrimitiveDoc {
         slug: "slider",
-        category: "Form Controls",
+        category: "Actions & Forms",
         title: "Slider",
         tag: "<ch-slider>",
         keyboard: "Arrow · PageUp/Down · Home/End",
@@ -1681,7 +1682,7 @@ pub const DOCS: &[PrimitiveDoc] = &[
     },
     PrimitiveDoc {
         slug: "field",
-        category: "Form Controls",
+        category: "Actions & Forms",
         title: "Field",
         tag: "Pure Rust SSR",
         keyboard: "Native label → input focus",
@@ -1887,5 +1888,707 @@ pub const DOCS: &[PrimitiveDoc] = &[
             ("button_class", "Option<String>", "Optional scoped class"),
         ],
         data_attrs: &["data-state=\"idle|copied\"", "data-copied-label", "aria-live=\"polite\""],
+    },
+    // ── Foundational Pure-Rust SSR Primitives ────────────────────────────────
+    PrimitiveDoc {
+        slug: "button",
+        category: "Actions & Forms",
+        title: "Button",
+        tag: "Pure Rust SSR",
+        keyboard: "Enter / Space · link or button",
+        summary: "Polymorphic button or link with variant/size data hooks, disabled handling, and aria-busy loading state.",
+        usage_rs: r#"Button {
+    kind: ButtonKind::Button,
+    href: None,
+    variant: Some("primary".into()),
+    size: Some("md".into()),
+    disabled: false,
+    loading: false,
+    aria_label: None,
+    class: Some(s::BTN_PRIMARY.into()),
+    children: "Save changes",
+}"#,
+        example_css: r#".btn {
+  padding: 7px 14px;
+  border: 1px solid var(--site-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--site-surface-2);
+  }
+
+  &[data-variant="primary"] {
+    border-color: var(--site-cta-bg);
+    background: var(--site-cta-bg);
+    color: var(--site-cta-fg);
+  }
+
+  &[data-disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &[data-loading] {
+    cursor: progress;
+  }
+}"#,
+        source_rs_name: "button.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/button.rs"),
+        source_js: None,
+        props: &[
+            ("kind", "ButtonKind", "Button, Submit, or Reset"),
+            ("href", "Option<String>", "Renders <a> when Some"),
+            ("variant / size", "Option<String>", "Sets data-variant / data-size"),
+            ("disabled / loading", "bool", "Sets disabled & aria-busy"),
+            ("children", "R: Renderable", "Label text or icon + text"),
+        ],
+        data_attrs: &["data-variant", "data-size", "data-loading", "aria-busy"],
+    },
+    PrimitiveDoc {
+        slug: "input",
+        category: "Actions & Forms",
+        title: "Input",
+        tag: "Pure Rust SSR",
+        keyboard: "Native input interaction",
+        summary: "Headless text, email, password, or search input with ARIA invalid, readonly, required, and disabled hooks.",
+        usage_rs: r#"Input {
+    id: "work-email".into(),
+    name: "email".into(),
+    input_type: Some("email".into()),
+    value: None,
+    placeholder: Some("you@example.com".into()),
+    autocomplete: Some("email".into()),
+    aria_describedby: None,
+    disabled: false,
+    readonly: false,
+    required: true,
+    invalid: false,
+    class: Some(s::FIELD_INPUT.into()),
+}"#,
+        example_css: r#".input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--site-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  font-size: 0.9rem;
+
+  &[aria-invalid="true"] {
+    border-color: var(--site-err-ring);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}"#,
+        source_rs_name: "input.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/input.rs"),
+        source_js: None,
+        props: &[
+            ("id / name", "String", "Element ID and form field name"),
+            ("input_type", "Option<String>", "Defaults to \"text\""),
+            ("value / placeholder", "Option<String>", "Initial value & placeholder"),
+            ("invalid / required", "bool", "Sets aria-invalid / required"),
+            ("disabled / readonly", "bool", "Sets data-disabled / data-readonly"),
+        ],
+        data_attrs: &["aria-invalid", "data-invalid", "data-disabled", "data-readonly"],
+    },
+    PrimitiveDoc {
+        slug: "textarea",
+        category: "Actions & Forms",
+        title: "Textarea",
+        tag: "Pure Rust SSR",
+        keyboard: "Native multiline editing",
+        summary: "Headless multiline text input with rows, ARIA invalid/describedby wiring, and state data attributes.",
+        usage_rs: r#"Textarea {
+    id: "notes".into(),
+    name: "notes".into(),
+    value: None,
+    placeholder: Some("Write a note...".into()),
+    rows: Some(4),
+    aria_describedby: None,
+    disabled: false,
+    readonly: false,
+    required: false,
+    invalid: false,
+    class: Some(s::FIELD_INPUT.into()),
+}"#,
+        example_css: r#".textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--site-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  font-family: inherit;
+  font-size: 0.9rem;
+  resize: vertical;
+
+  &[aria-invalid="true"] {
+    border-color: var(--site-err-ring);
+  }
+}"#,
+        source_rs_name: "textarea.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/textarea.rs"),
+        source_js: None,
+        props: &[
+            ("id / name", "String", "Element ID and form field name"),
+            ("value / placeholder", "Option<String>", "Inner text & placeholder"),
+            ("rows", "Option<u16>", "Visible text rows"),
+            ("invalid / required", "bool", "Sets aria-invalid / required"),
+            ("disabled / readonly", "bool", "Sets data-disabled / data-readonly"),
+        ],
+        data_attrs: &["aria-invalid", "data-invalid", "data-disabled", "data-readonly"],
+    },
+    PrimitiveDoc {
+        slug: "form",
+        category: "Actions & Forms",
+        title: "Form",
+        tag: "Pure Rust SSR",
+        keyboard: "Enter submits",
+        summary: "Zero-JS native <form> wrapper with typed FormMethod (Get/Post/Dialog) and FormEnctype (UrlEncoded/Multipart).",
+        usage_rs: r#"Form {
+    action: Some("/subscribe".into()),
+    method: FormMethod::Post,
+    enctype: FormEnctype::UrlEncoded,
+    class: Some(s::FORM_STACK.into()),
+    children: rsx! {
+        // Field + Input + Button(Submit)
+    },
+}"#,
+        example_css: r#".formStack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 340px;
+}"#,
+        source_rs_name: "form.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/form.rs"),
+        source_js: None,
+        props: &[
+            ("action", "Option<String>", "Form submit target URL"),
+            ("method", "FormMethod", "Get, Post, or Dialog"),
+            ("enctype", "FormEnctype", "UrlEncoded or Multipart"),
+            ("class", "Option<String>", "Optional scoped class"),
+            ("children", "R: Renderable", "Inputs, fields, and submit button"),
+        ],
+        data_attrs: &["method", "enctype", "action"],
+    },
+    PrimitiveDoc {
+        slug: "breadcrumb",
+        category: "Disclosure & Nav",
+        title: "Breadcrumb",
+        tag: "Pure Rust SSR",
+        keyboard: "Tab between links",
+        summary: "Semantic <nav><ol> breadcrumb trail with aria-hidden separators and aria-current=\"page\" on the final item.",
+        usage_rs: r#"Breadcrumb {
+    aria_label: "Breadcrumb".into(),
+    separator: "/".into(),
+    items: vec![
+        BreadcrumbItem {
+            label: "Chamfer".into(),
+            href: Some("/".into()),
+        },
+        BreadcrumbItem {
+            label: "Primitives".into(),
+            href: Some("/primitives".into()),
+        },
+        BreadcrumbItem {
+            label: "Breadcrumb".into(),
+            href: None,
+        },
+    ],
+    ..Default::default()
+}"#,
+        example_css: r#".breadcrumbList {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.86rem;
+}
+
+.breadcrumbLink {
+  color: var(--site-accent);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.breadcrumbCurrent {
+  color: var(--site-ink);
+  font-weight: 600;
+}
+
+.breadcrumbSep {
+  color: var(--site-ink-3);
+  margin-left: 6px;
+}"#,
+        source_rs_name: "breadcrumb.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/breadcrumb.rs"),
+        source_js: None,
+        props: &[
+            ("aria_label", "String", "Accessible name for <nav>"),
+            ("separator", "String", "Rendered with aria-hidden=\"true\""),
+            ("items", "Vec<BreadcrumbItem>", "label + optional href"),
+            ("*_class", "Option<String>", "nav, list, item, link, current"),
+        ],
+        data_attrs: &["aria-current=\"page\"", "aria-hidden=\"true\""],
+    },
+    PrimitiveDoc {
+        slug: "pagination",
+        category: "Disclosure & Nav",
+        title: "Pagination",
+        tag: "Pure Rust SSR",
+        keyboard: "Tab between page links",
+        summary: "Accessible page navigation with rel=\"prev\" / rel=\"next\", boundary aria-disabled states, and aria-current=\"page\".",
+        usage_rs: r#"Pagination {
+    aria_label: "Pagination".into(),
+    current: 2,
+    total: 5,
+    href_prefix: "?page=".into(),
+    prev_label: "Prev".into(),
+    next_label: "Next".into(),
+    nav_class: None,
+    list_class: Some(s::PAG_LIST.into()),
+    link_class: Some(s::PAG_LINK.into()),
+    current_class: Some(s::PAG_CURRENT.into()),
+}"#,
+        example_css: r#".pagList {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pagLink,
+.pagCurrent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--site-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.pagLink {
+  background: var(--site-surface);
+  color: var(--site-ink);
+
+  &[data-disabled] {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+}
+
+.pagCurrent {
+  background: var(--site-accent-soft);
+  border-color: var(--site-accent);
+  color: var(--site-accent);
+  font-weight: 700;
+}"#,
+        source_rs_name: "pagination.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/pagination.rs"),
+        source_js: None,
+        props: &[
+            ("current / total", "usize", "Clamped 1-based page indices"),
+            ("href_prefix", "String", "Prepended to each page number"),
+            ("prev_label / next_label", "String", "Boundary control labels"),
+            ("*_class", "Option<String>", "nav, list, link, current"),
+        ],
+        data_attrs: &["aria-current=\"page\"", "rel=\"prev|next\"", "aria-disabled"],
+    },
+    PrimitiveDoc {
+        slug: "card",
+        category: "Layout & Display",
+        title: "Card",
+        tag: "Pure Rust SSR",
+        keyboard: "Static container",
+        summary: "Semantic <section> surface container with optional title, description, header, and body class slots.",
+        usage_rs: r#"Card {
+    title: Some("Release summary".into()),
+    description: Some("Static build metrics.".into()),
+    root_class: Some(s::DEMO_CARD.into()),
+    header_class: Some(s::DEMO_CARD_HEAD.into()),
+    title_class: Some(s::DEMO_CARD_TITLE.into()),
+    description_class: Some(s::FIELD_HINT.into()),
+    body_class: Some(s::DEMO_CARD_BODY.into()),
+    children: "Zero JS frameworks shipped.",
+}"#,
+        example_css: r#".card {
+  width: 100%;
+  max-width: 380px;
+  border: 1px solid var(--site-border);
+  border-radius: var(--radius-md);
+  background: var(--site-surface);
+  box-shadow: var(--site-shadow-sm);
+  overflow: hidden;
+}
+
+.cardHead {
+  padding: 16px 18px 8px;
+}
+
+.cardTitle {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.cardBody {
+  padding: 0 18px 16px;
+  font-size: 0.88rem;
+  color: var(--site-ink-2);
+}"#,
+        source_rs_name: "card.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/card.rs"),
+        source_js: None,
+        props: &[
+            ("title", "Option<String>", "Renders <h3> when Some"),
+            ("description", "Option<String>", "Renders <p> when Some"),
+            ("children", "R: Renderable", "Any card body content"),
+            ("*_class", "Option<String>", "root, header, title, body"),
+        ],
+        data_attrs: &["data-card"],
+    },
+    PrimitiveDoc {
+        slug: "badge",
+        category: "Layout & Display",
+        title: "Badge",
+        tag: "Pure Rust SSR",
+        keyboard: "Static label",
+        summary: "Compact inline status or category pill styled via data-tone attributes and design tokens.",
+        usage_rs: r#"Badge {
+    tone: Some("success".into()),
+    class: Some(s::BADGE.into()),
+    children: "Verified",
+}"#,
+        example_css: r#".badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--site-border);
+  border-radius: 999px;
+  background: var(--site-surface-2);
+  color: var(--site-ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+
+  &[data-tone="accent"] {
+    border-color: var(--site-accent);
+    background: var(--site-accent-soft);
+    color: var(--site-accent);
+  }
+
+  &[data-tone="success"] {
+    border-color: var(--site-ok-ring);
+    background: var(--site-ok-bg);
+    color: var(--site-ok-fg);
+  }
+
+  &[data-tone="danger"] {
+    border-color: var(--site-err-ring);
+    background: var(--site-err-bg);
+    color: var(--site-err-fg);
+  }
+}"#,
+        source_rs_name: "badge.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/badge.rs"),
+        source_js: None,
+        props: &[
+            ("tone", "Option<String>", "Sets data-tone for styling"),
+            ("class", "Option<String>", "Optional scoped class"),
+            ("children", "R: Renderable", "Badge text or icon"),
+        ],
+        data_attrs: &["data-badge", "data-tone"],
+    },
+    PrimitiveDoc {
+        slug: "avatar",
+        category: "Layout & Display",
+        title: "Avatar",
+        tag: "Pure Rust SSR",
+        keyboard: "Static media / initials",
+        summary: "User image avatar with accessible initials fallback (role=\"img\" + aria-label) and data-size hook.",
+        usage_rs: r#"Avatar {
+    src: None,
+    alt: "Silouan Wright".into(),
+    fallback: "SW".into(),
+    size: Some("md".into()),
+    root_class: Some(s::AVATAR.into()),
+    img_class: None,
+    fallback_class: None,
+}"#,
+        example_css: r#".avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid var(--site-border-strong);
+  background: var(--site-accent-soft);
+  color: var(--site-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  overflow: hidden;
+
+  &[data-size="sm"] {
+    width: 28px;
+    height: 28px;
+    font-size: 0.68rem;
+  }
+
+  &[data-size="lg"] {
+    width: 52px;
+    height: 52px;
+    font-size: 0.96rem;
+  }
+}"#,
+        source_rs_name: "avatar.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/avatar.rs"),
+        source_js: None,
+        props: &[
+            ("src", "Option<String>", "Renders <img> when Some"),
+            ("alt", "String", "Accessible name / img alt"),
+            ("fallback", "String", "Initials shown when src is None"),
+            ("size", "Option<String>", "Sets data-size"),
+        ],
+        data_attrs: &["data-avatar", "data-size", "role=\"img\""],
+    },
+    PrimitiveDoc {
+        slug: "separator",
+        category: "Layout & Display",
+        title: "Separator",
+        tag: "Pure Rust SSR",
+        keyboard: "Visual or ARIA divider",
+        summary: "Horizontal or vertical divider that emits role=\"separator\" + aria-orientation, or role=\"none\" when decorative.",
+        usage_rs: r#"Separator {
+    orientation: SeparatorOrientation::Horizontal,
+    decorative: false,
+    class: Some(s::SEP.into()),
+}"#,
+        example_css: r#".sep {
+  background: var(--site-border-strong);
+
+  &[data-orientation="horizontal"] {
+    width: 100%;
+    height: 1px;
+  }
+
+  &[data-orientation="vertical"] {
+    width: 1px;
+    height: 20px;
+  }
+}"#,
+        source_rs_name: "separator.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/separator.rs"),
+        source_js: None,
+        props: &[
+            ("orientation", "SeparatorOrientation", "Horizontal or Vertical"),
+            ("decorative", "bool", "Uses role=\"none\" when true"),
+            ("class", "Option<String>", "Optional scoped class"),
+        ],
+        data_attrs: &["role=\"separator\"", "aria-orientation", "data-orientation"],
+    },
+    PrimitiveDoc {
+        slug: "kbd",
+        category: "Layout & Display",
+        title: "Kbd",
+        tag: "Pure Rust SSR",
+        keyboard: "Shortcut hint display",
+        summary: "Renders accessible grouped <kbd> keycaps for documenting keyboard shortcuts consistently.",
+        usage_rs: r#"Kbd {
+    keys: vec!["⌘".into(), "K".into()],
+    group_class: Some(s::KBD_GROUP.into()),
+    key_class: Some(s::KBD_KEY.into()),
+}"#,
+        example_css: r#".kbdGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.kbdKey {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--site-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  box-shadow: var(--site-shadow-sm);
+}"#,
+        source_rs_name: "kbd.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/kbd.rs"),
+        source_js: None,
+        props: &[
+            ("keys", "Vec<String>", "Sequence of keycap labels"),
+            ("group_class", "Option<String>", "Wrapper flex container class"),
+            ("key_class", "Option<String>", "Individual <kbd> class"),
+        ],
+        data_attrs: &["data-kbd-group"],
+    },
+    PrimitiveDoc {
+        slug: "skeleton",
+        category: "Layout & Display",
+        title: "Skeleton",
+        tag: "Pure Rust SSR",
+        keyboard: "aria-hidden placeholder",
+        summary: "Subtle CSS loading placeholder hidden from screen readers with shape variants (circle, line, block).",
+        usage_rs: r#"Skeleton {
+    shape: Some("line".into()),
+    class: Some(s::SKEL_LINE.into()),
+}"#,
+        example_css: r#".skeleton {
+  display: block;
+  background: var(--site-surface-2);
+  border-radius: var(--radius-sm);
+  height: 12px;
+  animation: pulse 1.4s ease-in-out infinite;
+
+  &[data-shape="circle"] {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}"#,
+        source_rs_name: "skeleton.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/skeleton.rs"),
+        source_js: None,
+        props: &[
+            ("shape", "Option<String>", "Sets data-shape (circle, line)"),
+            ("class", "Option<String>", "Dimensions and animation class"),
+        ],
+        data_attrs: &["aria-hidden=\"true\"", "data-skeleton", "data-shape"],
+    },
+    PrimitiveDoc {
+        slug: "alert",
+        category: "Feedback & Utilities",
+        title: "Alert",
+        tag: "Pure Rust SSR",
+        keyboard: "role=\"status\" or \"alert\"",
+        summary: "Inline callout banner emitting role=\"alert\" for Danger and role=\"status\" for Info, Success, and Warning tones.",
+        usage_rs: r#"Alert {
+    tone: AlertTone::Success,
+    title: "Build succeeded".into(),
+    root_class: Some(s::ALERT_BOX.into()),
+    title_class: Some(s::ALERT_BOX_TITLE.into()),
+    body_class: Some(s::ALERT_BOX_BODY.into()),
+    children: "Static export finished in 338 ms.",
+}"#,
+        example_css: r#".alertBox {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--site-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--site-surface);
+  color: var(--site-ink);
+
+  &[data-tone="success"] {
+    border-color: var(--site-ok-ring);
+    background: var(--site-ok-bg);
+    color: var(--site-ok-fg);
+  }
+
+  &[data-tone="danger"] {
+    border-color: var(--site-err-ring);
+    background: var(--site-err-bg);
+    color: var(--site-err-fg);
+  }
+}
+
+.alertBoxTitle {
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.alertBoxBody {
+  font-size: 0.84rem;
+}"#,
+        source_rs_name: "alert.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/alert.rs"),
+        source_js: None,
+        props: &[
+            ("tone", "AlertTone", "Info, Success, Warning, Danger"),
+            ("title", "String", "Heading line inside banner"),
+            ("children", "R: Renderable", "Body message content"),
+            ("*_class", "Option<String>", "root, title, body"),
+        ],
+        data_attrs: &["role=\"status|alert\"", "data-alert", "data-tone"],
+    },
+    PrimitiveDoc {
+        slug: "progress",
+        category: "Feedback & Utilities",
+        title: "Progress",
+        tag: "Pure Rust SSR",
+        keyboard: "role=\"progressbar\"",
+        summary: "Accessible determinate or indeterminate progress bar driven purely via --progress-pct and ARIA value attributes.",
+        usage_rs: r#"Progress {
+    label: "Upload progress".into(),
+    value: Some(68.0),
+    max: 100.0,
+    root_class: Some(s::PROG_TRACK.into()),
+    indicator_class: Some(s::PROG_BAR.into()),
+}"#,
+        example_css: r#".progressTrack {
+  width: 100%;
+  max-width: 320px;
+  height: 8px;
+  border-radius: 999px;
+  border: 1px solid var(--site-border);
+  background: var(--site-surface-2);
+  overflow: hidden;
+}
+
+.progressBar {
+  height: 100%;
+  width: var(--progress-pct);
+  background: var(--site-accent);
+  transition: width 220ms var(--ease-out);
+}"#,
+        source_rs_name: "progress.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/progress.rs"),
+        source_js: None,
+        props: &[
+            ("label", "String", "Accessible aria-label"),
+            ("value", "Option<f64>", "None renders indeterminate state"),
+            ("max", "f64", "Maximum value (defaults to 100)"),
+            ("*_class", "Option<String>", "root, indicator"),
+        ],
+        data_attrs: &["role=\"progressbar\"", "aria-valuenow", "--progress-pct"],
     },
 ];

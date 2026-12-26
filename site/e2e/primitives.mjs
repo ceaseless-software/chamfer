@@ -17,7 +17,7 @@ async function loadPlaywright() {
 const { chromium } = await loadPlaywright();
 const BASE = (process.env.BASE_URL || 'http://127.0.0.1:8796').replace(/\/$/, '');
 
-const ALL_COUNT = 20;
+const ALL_COUNT = 34;
 
 const errors = [];
 const checks = [];
@@ -366,6 +366,36 @@ try {
       && !testMjs.includes('data-dialog-id'),
     'Chamfer /guides/authoring & /guides/testing separate from chamfer-ui and use getByRole'
   );
+
+  // 20b. Foundational pure-Rust SSR primitives (0 extra JS bytes)
+  const ssrSlugs = [
+    'button', 'input', 'textarea', 'form',
+    'breadcrumb', 'pagination', 'card', 'badge',
+    'avatar', 'separator', 'kbd', 'skeleton', 'alert', 'progress',
+  ];
+  for (const slug of ssrSlugs) {
+    await page.goto(`${BASE}/primitives/${slug}`, { waitUntil: 'networkidle' });
+    const ov = await checkPreOverflow(page, slug);
+    if (ov) overflows.push(ov);
+    if (slug === 'button') {
+      const dis = await page.getByRole('button', { name: 'Disabled' }).isDisabled();
+      const busy = await page.getByRole('button', { name: 'Saving…' }).getAttribute('aria-busy');
+      assert(dis && busy === 'true', 'Button disabled & loading aria-busy="true"');
+    } else if (slug === 'progress') {
+      const now = await page.getByRole('progressbar', { name: 'Uploading assets' }).getAttribute('aria-valuenow');
+      assert(now === '68', `Progress role="progressbar" aria-valuenow=68 (got ${now})`);
+    } else if (slug === 'alert') {
+      const alertVis = await page.getByRole('alert').isVisible();
+      const statusCount = await page.getByRole('status').count();
+      assert(alertVis && statusCount === 2, `Alert roles (alert=${alertVis}, status=${statusCount})`);
+    } else if (slug === 'breadcrumb') {
+      const bcCur = await page.getByRole('navigation', { name: 'Breadcrumb' }).locator('[aria-current="page"]').innerText();
+      assert(bcCur === 'Breadcrumb', `Breadcrumb aria-current="page" (${bcCur})`);
+    } else if (slug === 'pagination') {
+      const pagCur = await page.getByRole('navigation', { name: 'Pagination' }).first().locator('[aria-current="page"]').innerText();
+      assert(pagCur === '2', `Pagination aria-current="page" (${pagCur})`);
+    }
+  }
 
   assert(overflows.length === 0, `Zero .codePre horizontal overflow across all pages (${JSON.stringify(overflows)})`);
   await ctx.close();

@@ -152,7 +152,7 @@ fn spawn_dev_watcher(dev_assets: Arc<RwLock<DevAssets>>) {
                 out_tokens_rs_path: None,
                 layer_name: Some("chamfer_kit".into()),
                 targets: chamfer::modern_targets(),
-                max_css_bytes: Some(40 * 1024),
+                max_css_bytes: Some(48 * 1024),
                 require_paired_rs: true,
                 emit_cargo_directives: false,
             };
