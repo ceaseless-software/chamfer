@@ -543,15 +543,15 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                         <div class=(s::MISSION_META)>
                             <span class=(s::EYEBROW)>"Mission"</span>
                             <p class=(s::MISSION_KICKER)>
-                                "Thick apps belong in JS. Content sites belong on the server."
+                                "Component craft from React & Vue. Single-binary speed from Rust."
                             </p>
                         </div>
                         <div class=(s::MISSION_BODY)>
                             <p class=(s::MISSION_QUOTE)>
-                                "React and Vue shine for thick client apps where SSR and SEO don't matter. For content sites—forums, docs, portals—they pay a steep JS hydration tax."
+                                "Get the component architecture that made React and Vue win—without the JS hydration tax, Node toolchain, or global template sprawl."
                             </p>
                             <p class=(s::MISSION_SUB)>
-                                "Chamfer brings the component model directly to plain Rust SSR so every widget ships clean HTML, scoped CSS, and tiny Light-DOM behavior in one binary."
+                                "Existing Rust web stacks force a false choice: scattered Askama/Tera templates with global CSS, or heavy WASM frameworks. Chamfer gets Rust closer to true component ergonomics than anything else—colocated HTML, scoped Lightning CSS, and Light-DOM behavior compiled into one binary."
                             </p>
                         </div>
                     </section>
