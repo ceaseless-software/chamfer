@@ -151,7 +151,10 @@ mod tests {
         for heading in [
             "Askama / Tera / Maud + Global CSS",
             "Go + Templ (+ HTMX / Datastar)",
+            "Phoenix LiveView (Elixir / BEAM)",
             "Tailwind CSS",
+            "Astro (Islands Architecture)",
+            "SvelteKit / Qwik",
             "React / Vue / Next.js",
             "Leptos / Dioxus (Rust WASM)",
             "Companion hypermedia: HTMX + Idiomorph vs. Datastar (not a competitor)",
@@ -189,16 +192,27 @@ mod tests {
         assert!(html.contains("exit 1"), "missing exit 1 badge");
         for needle in [
             "id=\"faq-csp\"",
+            "id=\"faq-liveview\"",
+            "id=\"faq-astro-svelte-qwik\"",
             "href=\"#src-6\"",
             "href=\"#src-7\"",
             "href=\"#src-8\"",
             "href=\"#src-9\"",
+            "href=\"#src-12\"",
+            "href=\"#src-13\"",
+            "href=\"#src-14\"",
+            "href=\"#src-15\"",
             "https://data-star.dev/reference/security#csp-mode",
             "https://github.com/starfederation/datastar/issues/1142",
             "https://htmx.org/docs/#security",
             "https://templ.guide/syntax-and-usage/css-style-management/",
             "https://github.com/a-h/templ/issues/740",
             "https://discord.com/blog/why-discord-is-switching-from-go-to-rust",
+            "https://hexdocs.pm/phoenix_live_view/Phoenix.LiveView.html",
+            "https://hexdocs.pm/phoenix_live_view/Phoenix.LiveView.JS.html",
+            "https://docs.astro.build/en/concepts/islands/",
+            "https://svelte.dev/docs/kit/page-options",
+            "https://qwik.dev/docs/concepts/resumable/",
         ] {
             assert!(html.contains(needle), "missing source needle {needle}");
         }

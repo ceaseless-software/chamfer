@@ -920,6 +920,27 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
 
                                     <tr>
                                         <th scope="row" class=(s::COMPARE_STACK)>
+                                            <span class=(s::COMPARE_STACK_NAME)>"Phoenix LiveView (Elixir / BEAM)"</span>
+                                            <span class=(s::COMPARE_KIND)>"Stateful WebSocket SSR"</span>
+                                        </th>
+                                        <td class=(s::COMPARE_RUNTIME)>"BEAM process/tab · persistent WebSocket"</td>
+                                        <td>
+                                            <ul class=(s::BULLETS)>
+                                                <li>"Real-time collaborative UIs, live dashboards, and presence where server-pushed diffs over BEAM processes shine with minimal JS."</li>
+                                                <li>"Declarative "<a href="#src-12" class=(s::CITE_PHRASE)>"Phoenix.LiveView.JS commands"</a>" and streams reduce boilerplate for server-driven updates."</li>
+                                            </ul>
+                                        </td>
+                                        <td class=(s::COMPARE_WIN_CELL)>
+                                            <ul class=(s::BULLETS)>
+                                                <li><strong>"Stateless HTTP & full CDN/edge caching:"</strong>" LiveView keeps "<a href="#src-12" class=(s::CITE_PHRASE)>"socket.assigns in a per-tab BEAM process"</a>" and cannot edge-cache dynamic views. Chamfer serves stateless HTTP (or 0 ms static exports) that cache cleanly on Cloudflare/Nginx with zero per-tab server RAM."</li>
+                                                <li><strong>"Resilient on flaky mobile networks:"</strong>" LiveView interactions round-trip over the WebSocket unless manually scripted; dropped connections freeze and remount state. Chamfer's Light-DOM Custom Elements (tabs, dialogs, toggles) respond locally in 0 ms even offline."</li>
+                                                <li><strong>"Zero sticky sessions & compile-time CSS governance:"</strong>" Rolling deploys cause zero WebSocket reconnect storms, and Cargo enforces static Rust types plus CSS Modules/token AST checks (Phoenix defaults to untyped Tailwind/global CSS)."</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <th scope="row" class=(s::COMPARE_STACK)>
                                             <span class=(s::COMPARE_STACK_NAME)>"Tailwind CSS"</span>
                                             <span class=(s::COMPARE_KIND)>"Utility CSS"</span>
                                         </th>
@@ -935,6 +956,48 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                                 <li>"Zero Node, npm, or separate CSS watcher—everything builds inside Cargo."</li>
                                                 <li>"Clean, readable HTML templates without 15-class utility strings on every div."</li>
                                                 <li>"Enforces semantic design tokens and bans hardcoded colors or !important by AST check."</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <th scope="row" class=(s::COMPARE_STACK)>
+                                            <span class=(s::COMPARE_STACK_NAME)>"Astro (Islands Architecture)"</span>
+                                            <span class=(s::COMPARE_KIND)>"Node / Vite SSG & SSR + Islands"</span>
+                                        </th>
+                                        <td class=(s::COMPARE_RUNTIME)>"Node build · 0 KB shell + framework islands"</td>
+                                        <td>
+                                            <ul class=(s::BULLETS)>
+                                                <li>"Best-in-class JS-ecosystem DX for content sites, blogs, and docs with "<a href="#src-13" class=(s::CITE_PHRASE)>"zero JS by default and selective island hydration"</a>"."</li>
+                                                <li>"Lets TypeScript teams drop existing React, Vue, or Svelte widgets into static pages via client:visible / client:load."</li>
+                                            </ul>
+                                        </td>
+                                        <td class=(s::COMPARE_WIN_CELL)>
+                                            <ul class=(s::BULLETS)>
+                                                <li><strong>"One Rust binary, zero Node/Vite:"</strong>" Astro still requires Node, npm, and a separate backend API (or Node SSR adapter) when your data layer is in Rust. Chamfer serves dynamic Axum routes AND runs static export inside Cargo with zero node_modules."</li>
+                                                <li><strong>"No framework runtime per island:"</strong>" Hydrating a single interactive Astro island still ships a React/Vue/Svelte runtime and requires Nano Stores or URL glue to share state across islands. Chamfer's Light-DOM Custom Elements are ~1–3 KB vanilla browser APIs."</li>
+                                                <li><strong>"Compile-time CSS AST governance:"</strong>" Cargo rejects raw hex colors, unknown tokens, !important, dead CSS classes, and rounded single-side borders before a deploy—guardrails Astro does not enforce."</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <th scope="row" class=(s::COMPARE_STACK)>
+                                            <span class=(s::COMPARE_STACK_NAME)>"SvelteKit / Qwik"</span>
+                                            <span class=(s::COMPARE_KIND)>"Lean JS meta-frameworks"</span>
+                                        </th>
+                                        <td class=(s::COMPARE_RUNTIME)>"Node/Edge JS · hydration (SK) or QRLs (Qwik)"</td>
+                                        <td>
+                                            <ul class=(s::BULLETS)>
+                                                <li>"SvelteKit compiles away most framework overhead for ergonomic full-stack TypeScript apps with tiny bundles."</li>
+                                                <li><a href="#src-15" class=(s::CITE_PHRASE)>"Qwik eliminates initial hydration via resumability"</a>", serializing state and lazy-loading event handlers on interaction for instant mobile INP."</li>
+                                            </ul>
+                                        </td>
+                                        <td class=(s::COMPARE_WIN_CELL)>
+                                            <ul class=(s::BULLETS)>
+                                                <li><strong>"Single Rust stack instead of a split JS frontend:"</strong>" Both require a Node/Edge JS runtime and split types, auth, and containers if your backend is Rust. Chamfer renders directly from your Rust domain structs."</li>
+                                                <li><strong>"No hydration tax or QRL serialization constraints:"</strong>" SvelteKit still hydrates pages on load ("<a href="#src-14" class=(s::CITE_PHRASE)>"turning off csr disables Svelte interactivity"</a>"); Qwik avoids hydration by imposing strict $ QRL serialization rules, micro-chunk debugging, and a smaller third-party ecosystem."</li>
+                                                <li><strong>"Standard browser primitives & strict static CSP:"</strong>" Chamfer ships one static, content-hashed IIFE with zero eval, zero serialized framework state blobs, and compile-time design-token enforcement."</li>
                                             </ul>
                                         </td>
                                     </tr>
@@ -1011,6 +1074,7 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                 <li>"Offline-first canvas, spreadsheet, or Figma-class editors where all state lives in the browser."</li>
                                 <li>"Heavy client-side CRDT multiplayer apps that require constant sub-50ms local graph updates."</li>
                                 <li>"Teams already standardized on an existing React/Vue design system with dozens of bespoke JS widgets."</li>
+                                <li>"Continuous server-pushed collaborative apps where your team already runs Elixir/BEAM (Phoenix LiveView is purpose-built for that)."</li>
                             </ul>
                         </div>
                     </section>
@@ -1155,6 +1219,28 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                 </p>
                             </details>
 
+                            <details id="faq-liveview" class=(s::FAQ_ITEM)>
+                                <summary class=(s::FAQ_SUMMARY)>
+                                    <span>"How does Chamfer compare to Phoenix LiveView?"</span>
+                                    <span class=(s::FAQ_CHEVRON) aria-hidden="true">"+"</span>
+                                </summary>
+                                <p class=(s::FAQ_BODY)>
+                                    "Phoenix LiveView keeps UI state on the server inside a persistent BEAM process per browser tab ("<code>"socket.assigns"</code>", with "<code>"streams"</code>" to cap list memory) and pushes DOM diffs over a WebSocket, using "<a href="#src-12" class=(s::CITE_PHRASE)>"Phoenix.LiveView.JS commands"</a>" to avoid round-trips for local transitions. That makes LiveView awesome for live collaborative dashboards and presence, at the cost of per-tab server RAM, non-CDN-cacheable dynamic pages, sticky deploys, and disconnects on flaky mobile networks. Chamfer takes the stateless HTTP + Light-DOM Custom Element path: plain cacheable HTML (or 0 ms static export), instant offline-capable local UI controls, Rust's static type system, and compile-time CSS Modules + token governance inside Cargo."
+                                </p>
+                            </details>
+
+                            <details id="faq-astro-svelte-qwik" class=(s::FAQ_ITEM)>
+                                <summary class=(s::FAQ_SUMMARY)>
+                                    <span>"Why not Astro, SvelteKit, or Qwik if I already want fast SSR and minimal JS?"</span>
+                                    <span class=(s::FAQ_CHEVRON) aria-hidden="true">"+"</span>
+                                </summary>
+                                <p class=(s::FAQ_BODY)>
+                                    <strong>"Astro"</strong>" is the closest JS cousin ("<a href="#src-13" class=(s::CITE_PHRASE)>"zero JS by default + static export"</a>"), great for TypeScript/content teams—but still brings Node/Vite, a separate backend boundary for Rust apps, framework runtimes inside interactive islands, and no compile-time CSS token governance. "
+                                    <strong>"SvelteKit"</strong>" ships much smaller JS than React/Next.js, yet still runs a JS server/build toolchain and hydrates pages on load unless "<code>"csr"</code>" is disabled ("<a href="#src-14" class=(s::CITE_PHRASE)>"which removes Svelte interactivity"</a>"). "
+                                    <strong>"Qwik"</strong>" bypasses initial hydration via "<a href="#src-15" class=(s::CITE_PHRASE)>"resumability"</a>" (serialized state + "<code>"$"</code>" QRL lazy chunks), trading hydration for strict serializability rules, micro-chunk debugging, a smaller ecosystem, and still living in Node/JS separate from Rust. Chamfer gives Rust teams that same sub-second HTML baseline inside one Cargo workspace, with zero "<code>"node_modules"</code>" and zero framework runtimes."
+                                </p>
+                            </details>
+
                             <details id="faq-when-not" class=(s::FAQ_ITEM)>
                                 <summary class=(s::FAQ_SUMMARY)>
                                     <span>"When should I NOT use Chamfer and stick with React, Vue, or Rust WASM?"</span>
@@ -1292,6 +1378,50 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                 <div class=(s::SOURCE_BODY)>
                                     <a href="https://discord.com/blog/why-discord-is-switching-from-go-to-rust" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Discord Engineering — Why Discord is Switching from Go to Rust"</a>
                                     ": Real-world evidence on Go GC tail-latency spikes versus Rust's deterministic performance and lower memory footprint."
+                                </div>
+                            </li>
+                            <li id="src-12" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[12]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://hexdocs.pm/phoenix_live_view/Phoenix.LiveView.html" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Phoenix.LiveView Docs"</a>
+                                    " & "
+                                    <a href="https://hexdocs.pm/phoenix_live_view/Phoenix.LiveView.JS.html" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Phoenix.LiveView.JS Docs"</a>
+                                    ": Documents stateful server-side "
+                                    <code>"socket.assigns"</code>
+                                    " over persistent WebSockets, "
+                                    <code>"streams"</code>
+                                    " for bounding server memory on large collections, and declarative "
+                                    <code>"JS"</code>
+                                    " commands for local client transitions without a server round-trip."
+                                </div>
+                            </li>
+                            <li id="src-13" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[13]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://docs.astro.build/en/concepts/islands/" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Astro Docs — Islands Architecture"</a>
+                                    ": Explains Astro's zero-JS-by-default HTML rendering and selective client hydration ("
+                                    <code>"client:load"</code>
+                                    ", "
+                                    <code>"client:visible"</code>
+                                    ") of isolated UI framework islands in a Node/Vite pipeline."
+                                </div>
+                            </li>
+                            <li id="src-14" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[14]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://svelte.dev/docs/kit/page-options" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"SvelteKit Docs — Page Options (ssr / csr / prerender)"</a>
+                                    ": Explains SvelteKit's SSR + client hydration model and how setting "
+                                    <code>"csr = false"</code>
+                                    " removes client JavaScript along with Svelte interactivity."
+                                </div>
+                            </li>
+                            <li id="src-15" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[15]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://qwik.dev/docs/concepts/resumable/" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Qwik Docs — Resumability"</a>
+                                    ": Explains Qwik's serialization of component boundaries and "
+                                    <code>"$"</code>
+                                    " QRL event handlers into HTML to resume execution lazily without traditional hydration, along with its serializability requirements."
                                 </div>
                             </li>
                         </ol>
