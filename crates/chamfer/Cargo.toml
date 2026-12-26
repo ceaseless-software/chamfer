@@ -2,9 +2,9 @@
 name = "chamfer"
 version = "0.1.0"
 edition = "2021"
-license = "MIT"
-repository = "https://github.com/silouan/chamfer"
-homepage = "https://github.com/silouan/chamfer"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/ceaseless-software/chamfer"
+homepage = "https://chamfer.ceaseless.software"
 documentation = "https://docs.rs/chamfer"
 description = "Compile-time CSS Modules, Light-DOM client JS bundling, typed CSS token constants, and AST governance for server-rendered Rust."
 keywords = ["css", "css-modules", "ssr", "lightningcss", "web"]

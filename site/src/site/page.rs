@@ -378,6 +378,8 @@ rsx! {
                 <script src=(theme_init_href) blocking="render"></script>
                 <title>"Chamfer — Zero-Node UI components for Rust servers"</title>
                 <meta name="description" content="Organize Rust server UI around components instead of global file silos: Lightning CSS Modules, Light-DOM Custom Elements, and headless primitives." />
+                <link rel="canonical" href="https://chamfer.ceaseless.software/" />
+                (Raw::dangerously_create(r#"<meta property="og:type" content="website"><meta property="og:url" content="https://chamfer.ceaseless.software/"><meta property="og:title" content="Chamfer — Zero-Node UI components for Rust servers"><meta property="og:description" content="Headless Rust components, scoped Lightning CSS, and Light-DOM Custom Elements—compiled by Cargo with zero Node and zero WASM.">"#))
                 <link rel="icon" type="image/svg+xml" href=(CHAMFER_FAVICON_HREF) />
                 <link rel="stylesheet" href=(tokens_href) />
                 <link rel="stylesheet" href=(css_href) />
@@ -396,6 +398,7 @@ rsx! {
                         <nav class=(s::NAV_LINKS) aria-label="Primary">
                             <a href="/guides/authoring">"Guides"</a>
                             <a href="/primitives">"Chamfer UI"</a>
+                            <a href="https://github.com/ceaseless-software/chamfer" target="_blank" rel="noopener noreferrer">"GitHub"</a>
                             <a href="#start" class=(s::NAV_CTA)>"Get started"</a>
                             (SiteThemeToggle)
                         </nav>
@@ -1842,6 +1845,7 @@ rsx! {
                                     <li><a href="/guides/authoring">"Authoring guide"</a></li>
                                     <li><a href="/guides/testing">"Component testing"</a></li>
                                     <li><a href="/primitives">"35 Primitives"</a></li>
+                                    <li><a href="https://github.com/ceaseless-software/chamfer" target="_blank" rel="noopener noreferrer">"GitHub"</a></li>
                                     <li><a href="/llms.txt">"llms.txt"</a></li>
                                 </ul>
                             </div>
@@ -1865,7 +1869,7 @@ rsx! {
                             </div>
                         </div>
                         <div class=(s::FOOTER_META)>
-                            <span>"Chamfer — built and dogfooded in Rust with Lightning CSS and hypertext."</span>
+                            <span>"Chamfer by Ceaseless Software — MIT OR Apache-2.0."</span>
                             <span>"Zero Node · Zero WASM · Self-hosted Mona Sans (SIL OFL)."</span>
                         </div>
                     </div>
