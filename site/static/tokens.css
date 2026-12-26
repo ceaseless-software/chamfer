@@ -58,8 +58,8 @@
   --site-err-fg: light-dark(#8c2323, #f0b2b8);
   --site-err-ring: light-dark(rgb(140 35 35 / 22%), rgb(240 178 184 / 26%));
   --site-focus: light-dark(#1e4d6b, #a4bacb);
-  --site-focus-line-bg: light-dark(rgb(245 197 66 / 18%), rgb(234 179 8 / 14%));
-  --site-focus-line-bar: light-dark(#c99416, #d8ab38);
+  --site-focus-line-bg: light-dark(rgb(30 77 107 / 9%), rgb(140 165 184 / 14%));
+  --site-focus-line-bar: light-dark(#1e4d6b, #8ca5b8);
   --hl-comment: light-dark(#626c7a, #8492a3);
   --hl-keyword: light-dark(#1e4d6b, #8cb4d4);
   --hl-string: light-dark(#1b5937, #8fd1ae);
