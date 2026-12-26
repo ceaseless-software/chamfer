@@ -151,8 +151,8 @@ error: constant `UNUSED_LEGACY_BOX` is never used"#
             <head>
                 <meta charset="utf-8" />
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
-                <title>"css-kit — Headless Rust UI components with zero Node"</title>
-                <meta name="description" content="Build-time CSS Modules, AST design governance, and Light-DOM Custom Elements for Rust servers and static exports." />
+                <title>"css-kit — Zero-Node UI components for Rust servers"</title>
+                <meta name="description" content="Organize Rust server UI around components instead of global file silos: Lightning CSS Modules, Light-DOM Custom Elements, and headless primitives." />
                 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2313161b'/%3E%3Crect x='4' y='4' width='8' height='8' rx='1' fill='none' stroke='%23f8f8f6' stroke-width='1.5'/%3E%3C/svg%3E" />
                 <link rel="stylesheet" href=(tokens_href) />
                 <link rel="stylesheet" href=(css_href) />
@@ -163,9 +163,10 @@ error: constant `UNUSED_LEGACY_BOX` is never used"#
                     <div class=(s::NAV_INNER)>
                         <a href="#top" class=(s::WORDMARK)>"css-kit"</a>
                         <nav class=(s::NAV_LINKS) aria-label="Primary">
+                            <a href="#why">"Why"</a>
+                            <a href="#before-after">"Before / After"</a>
                             <a href="#playground">"Playground"</a>
                             <a href="#governance">"Governance"</a>
-                            <a href="#benchmarks">"Numbers"</a>
                             <a href="#compare">"Compare"</a>
                             <a href="#deploy">"Deploy"</a>
                         </nav>
@@ -177,11 +178,11 @@ error: constant `UNUSED_LEGACY_BOX` is never used"#
                         <div class=(s::HERO_COPY)>
                             <h1 class=(s::H1)>"Zero-Node UI components for Rust servers."</h1>
                             <p class=(s::LEAD)>
-                                "Write headless, accessible components in plain Rust, scope styles with Lightning CSS at build time, and ship tiny Light-DOM Custom Elements. Bring your own tokens—or borrow Soft Rim · Nordic Mist as an example."
+                                "React and Vue solved UI complexity by grouping markup, styles, and behavior around each component. css-kit brings that same component model to plain Rust SSR—headless primitives, scoped Lightning CSS, and Light-DOM Custom Elements—with zero Node and zero WASM."
                             </p>
                             <div class=(s::HERO_ACTIONS)>
                                 <a href="#playground" class=(s::CTA_PRIMARY)>"Try the headless playground"</a>
-                                <a href="#compare" class=(s::CTA_SECONDARY)>"Compare alternatives"</a>
+                                <a href="#why" class=(s::CTA_SECONDARY)>"See how the architecture differs"</a>
                             </div>
                         </div>
                         <div class=(s::CODE_CARD)>
@@ -189,50 +190,136 @@ error: constant `UNUSED_LEGACY_BOX` is never used"#
                         </div>
                     </section>
 
+                    <section id="why" class=(s::SECTION)>
+                        <div class=(s::SECTION_HEAD)>
+                            <h2 class=(s::H2)>"Why components won—and why Rust web hasn't caught up"</h2>
+                            <p class=(s::SECTION_LEAD)>
+                                "The breakthrough of React and Vue was not virtual DOMs. It was changing how we separate concerns: grouping code by what a widget does (a dialog, a tab bar, a composer) instead of by file type (all HTML in one place, all CSS in one giant stylesheet, all JS in one global script). Most Rust server apps still split code by technology, forcing you to either live with global sprawl or jump all the way to client-side WASM."
+                            </p>
+                        </div>
+
+                        <div class=(s::DIAGRAM_GRID)>
+                            <figure class=(s::DIAGRAM_CARD)>
+                                <figcaption class=(s::DIAGRAM_TITLE)>"Organized by technology (traditional server templates)"</figcaption>
+                                <p class=(s::DIAGRAM_DESC)>"One UI feature is scattered across three distant global silos. Touching one style risks breaking another page, and nobody dares delete old CSS or JS."</p>
+                                <div class=(s::SILO_LIST)>
+                                    <div class=(s::SILO_BOX)>
+                                        <span class=(s::SILO_PATH)>"templates/page.html"</span>
+                                        <span class=(s::SILO_NOTE)>"String class names like \"modal-box\" with no compiler check."</span>
+                                    </div>
+                                    <div class=(s::SILO_BOX)>
+                                        <span class=(s::SILO_PATH)>"static/css/app.css (6,000+ lines)"</span>
+                                        <span class=(s::SILO_NOTE)>"Global cascade. Specificity fights. Dead selectors stay forever."</span>
+                                    </div>
+                                    <div class=(s::SILO_BOX)>
+                                        <span class=(s::SILO_PATH)>"static/js/app.js (800+ lines)"</span>
+                                        <span class=(s::SILO_NOTE)>"Global click switch statements + manual htmx:afterSwap re-binding."</span>
+                                    </div>
+                                </div>
+                                <p class=(s::DIAGRAM_VERDICT_BAD)>"Result: delete one widget and leftover CSS/JS silently rots behind it."</p>
+                            </figure>
+
+                            <figure class=(s::DIAGRAM_CARD_GOOD)>
+                                <figcaption class=(s::DIAGRAM_TITLE)>"Organized by concern (css-kit component model)"</figcaption>
+                                <p class=(s::DIAGRAM_DESC)>"Each widget owns its markup, scoped CSS, and Light-DOM behavior in one folder—just like a Vue SFC or React CSS Module—compiled directly by Cargo."</p>
+                                <div class=(s::COMPONENT_STACK)>
+                                    <div class=(s::COMPONENT_BOX)>
+                                        <span class=(s::SILO_PATH)>"primitives/dialog/"</span>
+                                        <div class=(s::FILE_ROW)>
+                                            <span class=(s::FILE_CHIP)>"dialog.rs"</span>
+                                            <span class=(s::FILE_CHIP)>"dialog.module.css"</span>
+                                            <span class=(s::FILE_CHIP)>"dialog.client.js"</span>
+                                        </div>
+                                    </div>
+                                    <div class=(s::COMPONENT_BOX)>
+                                        <span class=(s::SILO_PATH)>"primitives/tabs/"</span>
+                                        <div class=(s::FILE_ROW)>
+                                            <span class=(s::FILE_CHIP)>"tabs.rs"</span>
+                                            <span class=(s::FILE_CHIP)>"tabs.module.css"</span>
+                                            <span class=(s::FILE_CHIP)>"tabs.client.js"</span>
+                                        </div>
+                                    </div>
+                                    <div class=(s::ARROW_ROW) aria-hidden="true">"↓  cargo build (Lightning CSS + CSP JS bundler)"</div>
+                                    <div class=(s::OUTPUT_ROW)>
+                                        <span class=(s::OUT_CHIP)>"Typed Rust constants"</span>
+                                        <span class=(s::OUT_CHIP)>"kit.<hash>.css"</span>
+                                        <span class=(s::OUT_CHIP)>"kit.<hash>.js"</span>
+                                    </div>
+                                </div>
+                                <p class=(s::DIAGRAM_VERDICT_GOOD)>"Result: delete one folder and the feature—HTML, CSS, and JS—is cleanly gone."</p>
+                            </figure>
+                        </div>
+                    </section>
+
+                    <section id="before-after" class=(s::SECTION)>
+                        <div class=(s::SECTION_HEAD)>
+                            <h2 class=(s::H2)>"Before and after: the exact same modal"</h2>
+                            <p class=(s::SECTION_LEAD)>
+                                "Here is how a traditional Rust MPA attaches CSS and JS to a dialog compared to the component-scoped way in css-kit. Notice how the right side reads like React or Vue—except it compiles to plain HTML with zero hydration."
+                            </p>
+                        </div>
+
+                        <div class=(s::COMPARE_CODE_GRID)>
+                            <div class=(s::CODE_CARD)>
+                                <div class=(s::CODE_CARD_HEAD_BAD)>"Before — 3 distant global files"</div>
+                                <pre class=(s::CODE_PRE)><code>r#"<!-- templates/modals.html -->
+<div class="modal-box" data-modal="edit">
+  <button data-action="close-modal">×</button>
+</div>
+
+/* static/css/app.css (global scope) */
+.modal-box { background: #1a2026 !important; }
+
+// static/js/app.js (global listener)
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-action="close-modal"]')) {
+    // hope this still matches after a swap
+  }
+});
+document.body.addEventListener('htmx:afterSwap', rebind);"#</code></pre>
+                            </div>
+
+                            <div class=(s::CODE_CARD)>
+                                <div class=(s::CODE_CARD_HEAD_GOOD)>"After — 1 cohesive component (css-kit)"</div>
+                                <pre class=(s::CODE_PRE)><code>r#"// dialog/dialog.rs (typed constant, zero typos)
+<ck-dialog data-dialog-id=(id)>
+  <dialog class=(s::DIALOG)>...</dialog>
+</ck-dialog>
+
+/* dialog/dialog.module.css (hashed + token-checked) */
+.dialog { background: var(--demo-surface); }
+
+// dialog/dialog.client.js (browser-native lifecycle)
+class CkDialog extends HTMLElement {
+  connectedCallback() { /* auto-runs on HTMX swap */ }
+  disconnectedCallback() { this._ac.abort(); }
+}
+customElements.define('ck-dialog', CkDialog);"#</code></pre>
+                            </div>
+                        </div>
+
+                        <ul class=(s::TAKEAWAYS)>
+                            <li><strong>"No global listener soup:"</strong>" Custom Elements automatically call connectedCallback() when inserted—even after an HTMX or Idiomorph swap—and clean themselves up in disconnectedCallback()."</li>
+                            <li><strong>"Zero specificity wars:"</strong>" css-kit hashes every class name (e.g. dialog_a1b2c3_dialog) and puts output inside @layer, so editing one component can never bleed into another."</li>
+                            <li><strong>"No dead-code fear:"</strong>" Rust's #[deny(dead_code)] fails compilation the moment a CSS class in a module is no longer referenced in its paired .rs file."</li>
+                        </ul>
+                    </section>
+
                     <section id="playground" class=(s::SECTION)>
                         <div class=(s::SECTION_HEAD)>
                             <h2 class=(s::H2)>"Headless behavior, bring-your-own theme"</h2>
                             <p class=(s::SECTION_LEAD)>
-                                "Click Unstyled (Headless) to strip every color, shadow, and radius. Keyboard tabs (arrow keys, Home, End), disclosure Escape handling, and the native dialog keep working identically."
+                                "The UI primitive library itself is headless: it ships semantic HTML, ARIA attributes, focus return, and keyboard navigation with zero visual styling. Click Unstyled (Headless) below to strip every color, shadow, and radius—then compare Soft Rim · Nordic Mist and two other example token skins."
                             </p>
                         </div>
                         (&playground)
                     </section>
 
-                    <section class=(s::SECTION)>
-                        <div class=(s::SECTION_HEAD)>
-                            <h2 class=(s::H2)>"Three layers, zero hydration"</h2>
-                            <p class=(s::SECTION_LEAD)>
-                                "Every component owns its markup, scoped stylesheet, and Light-DOM behavior in one folder—compiled by Cargo with no npm, Vite, or WebAssembly runtime."
-                            </p>
-                        </div>
-                        <div class=(s::ARCH_GRID)>
-                            <div class=(s::ARCH_STEP)>
-                                <h3 class=(s::H3)>"Build time (css-kit)"</h3>
-                                <p class=(s::BODY_SM)>
-                                    "Parses *.module.css with Lightning CSS, enforces token and border rules, emits @layer CSS plus Rust constants, and wraps *.client.js into strict-CSP IIFEs."
-                                </p>
-                            </div>
-                            <div class=(s::ARCH_STEP)>
-                                <h3 class=(s::H3)>"Render time (hypertext)"</h3>
-                                <p class=(s::BODY_SM)>
-                                    "Typed Rust RSX renders complete HTML in microseconds. Custom tags like <ck-dialog> and <ck-tabs> are checked at compile time with define_elements!."
-                                </p>
-                            </div>
-                            <div class=(s::ARCH_STEP)>
-                                <h3 class=(s::H3)>"Delivery (Server or Static)"</h3>
-                                <p class=(s::BODY_SM)>
-                                    "Serve dynamically from Axum on a VPS, or run one subcommand to write plain HTML, hashed CSS/JS, and fonts for Cloudflare Pages."
-                                </p>
-                            </div>
-                        </div>
-                    </section>
-
                     <section id="governance" class=(s::SECTION)>
                         <div class=(s::SECTION_HEAD)>
-                            <h2 class=(s::H2)>"Design rules enforced by the compiler"</h2>
+                            <h2 class=(s::H2)>"Design rules enforced by Cargo, not willpower"</h2>
                             <p class=(s::SECTION_LEAD)>
-                                "Instead of hoping every contributor or coding agent remembers your style guide, cargo build rejects six failure modes before a page ships."
+                                "Style guides drift the moment multiple people—or multiple AI coding agents—ship UI quickly. Moving six core rules into the build-time AST compiler turns taste and CSP discipline into hard compile checks."
                             </p>
                         </div>
                         <div class=(s::CODE_CARD)>
@@ -242,9 +329,9 @@ error: constant `UNUSED_LEGACY_BOX` is never used"#
 
                     <section id="benchmarks" class=(s::SECTION)>
                         <div class=(s::SECTION_HEAD)>
-                            <h2 class=(s::H2)>"Measured numbers from Forumshelf"</h2>
+                            <h2 class=(s::H2)>"Measured on a real production migration"</h2>
                             <p class=(s::SECTION_LEAD)>
-                                "Real outputs from migrating our first six production views and primitives off Askama and global CSS."
+                                "Numbers captured when migrating the first six core views and primitives of a production Rust web app off traditional server templates and a global stylesheet."
                             </p>
                         </div>
                         <div class=(s::TABLE_WRAP)>
@@ -252,8 +339,8 @@ error: constant `UNUSED_LEGACY_BOX` is never used"#
                                 <thead>
                                     <tr>
                                         <th>"Metric"</th>
-                                        <th>"css-kit stack"</th>
-                                        <th>"Previous stack (Askama + global CSS)"</th>
+                                        <th>"css-kit component stack"</th>
+                                        <th>"Previous global template stack"</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -265,17 +352,17 @@ error: constant `UNUSED_LEGACY_BOX` is never used"#
                                     <tr>
                                         <td>"CSS value edit (cargo check)"</td>
                                         <td>"399 ms (styles.rs untouched)"</td>
-                                        <td>"Full Askama template rebuild"</td>
+                                        <td>"Full template crate rebuild"</td>
                                     </tr>
                                     <tr>
                                         <td>"Client runtime (compressed)"</td>
                                         <td>"~18 KB (HTMX + Idiomorph + Custom Elements)"</td>
-                                        <td>"Global 793-line forum.js + plugins"</td>
+                                        <td>"793-line global script + plugins"</td>
                                     </tr>
                                     <tr>
                                         <td>"Node / npm / bundler deps"</td>
                                         <td>"0"</td>
-                                        <td>"0 (but no scoped CSS or JS)"</td>
+                                        <td>"0 (no scoped CSS or JS)"</td>
                                     </tr>
                                     <tr>
                                         <td>"unsafe-eval / Shadow DOM"</td>
@@ -285,70 +372,142 @@ error: constant `UNUSED_LEGACY_BOX` is never used"#
                                 </tbody>
                             </table>
                         </div>
+                        <p class=(s::BODY_SM)>
+                            "Why it matters: the CSS payload dropped roughly 18× compressed because each page only ships rules belonging to real components. Editing a spacing or color value does not regenerate styles.rs, so Rust only repackages the CSS asset without recompiling downstream modules."
+                        </p>
                     </section>
 
                     <section id="compare" class=(s::SECTION)>
                         <div class=(s::SECTION_HEAD)>
-                            <h2 class=(s::H2)>"Honest comparison"</h2>
+                            <h2 class=(s::H2)>"Honest comparisons"</h2>
                             <p class=(s::SECTION_LEAD)>
-                                "No stack wins every app. Here is where css-kit beats the field and where you should pick something else."
+                                "No single UI architecture wins every project. Here is where each popular alternative genuinely shines—and where css-kit wins instead."
                             </p>
                         </div>
-                        <div class=(s::TABLE_WRAP)>
-                            <table class=(s::TABLE)>
-                                <thead>
-                                    <tr>
-                                        <th>"Stack"</th>
-                                        <th>"Where css-kit wins"</th>
-                                        <th>"When to pick the alternative instead"</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td><strong>"Askama + global CSS"</strong></td>
-                                        <td>"Scoped CSS, token/a11y compiler checks, dead-code elimination, faster release compiles."</td>
-                                        <td>"Small one-off template where you already maintain Askama."</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>"Tailwind CSS"</strong></td>
-                                        <td>"Zero Node toolchain, readable HTML, strict token enforcement without utility bloat."</td>
-                                        <td>"Fast prototyping with off-the-shelf Basecoat or shadcn kits."</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>"Leptos / Dioxus (WASM)"</strong></td>
-                                        <td>"No 300 KB–2 MB WASM bundle, no hydration step, instant first paint."</td>
-                                        <td>"Offline-first or compute-heavy client apps written in Rust."</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>"React / Vue / Next.js"</strong></td>
-                                        <td>"One language and binary—no duplicate frontend repo, JSON API layer, or hydration bugs."</td>
-                                        <td>"Thick client canvases like Figma, Linear, or collaborative editors."</td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>"Datastar"</strong></td>
-                                        <td>"True zero-eval/zero-nonce-parsing CSP for untrusted user HTML, URL-driven state."</td>
-                                        <td>"Live multiplayer dashboards driven by continuous SSE signal push."</td>
-                                    </tr>
-                                </tbody>
-                            </table>
+
+                        <div class=(s::COMPARE_LIST)>
+                            <article class=(s::COMPARE_ITEM)>
+                                <h3 class=(s::COMPARE_TITLE)>"Askama / Tera / Maud + Global CSS"</h3>
+                                <div class=(s::COMPARE_COLS)>
+                                    <div>
+                                        <p class=(s::COMPARE_LABEL)>"Where it shines"</p>
+                                        <ul class=(s::BULLETS)>
+                                            <li>"Dead-simple setup for tiny 1–3 page tools with almost no interactive JS."</li>
+                                            <li>"Mature ecosystem and straightforward HTML authoring."</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <p class=(s::COMPARE_LABEL_WIN)>"Where css-kit wins"</p>
+                                        <ul class=(s::BULLETS)>
+                                            <li>"Eliminates global CSS specificity wars and accidental cross-page regressions."</li>
+                                            <li>"Catches misspelled classes, bad design tokens, and unused CSS at compile time."</li>
+                                            <li>"Replaces global listener spaghetti with self-cleaning Light-DOM Custom Elements."</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <article class=(s::COMPARE_ITEM)>
+                                <h3 class=(s::COMPARE_TITLE)>"Tailwind CSS"</h3>
+                                <div class=(s::COMPARE_COLS)>
+                                    <div>
+                                        <p class=(s::COMPARE_LABEL)>"Where it shines"</p>
+                                        <ul class=(s::BULLETS)>
+                                            <li>"Unmatched speed for rapid prototyping and huge copy-paste ecosystems (shadcn, Basecoat)."</li>
+                                            <li>"Colocates styling decisions right on the element without inventing class names."</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <p class=(s::COMPARE_LABEL_WIN)>"Where css-kit wins"</p>
+                                        <ul class=(s::BULLETS)>
+                                            <li>"Zero Node, npm, or separate CSS watcher—everything builds inside Cargo."</li>
+                                            <li>"Clean, readable HTML templates without 15-class utility strings on every div."</li>
+                                            <li>"Enforces semantic design tokens and bans hardcoded colors or !important by AST check."</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <article class=(s::COMPARE_ITEM)>
+                                <h3 class=(s::COMPARE_TITLE)>"React / Vue / Next.js"</h3>
+                                <div class=(s::COMPARE_COLS)>
+                                    <div>
+                                        <p class=(s::COMPARE_LABEL)>"Where it shines"</p>
+                                        <ul class=(s::BULLETS)>
+                                            <li>"Still the right choice for thick client apps: design tools, spreadsheets, offline-first canvases."</li>
+                                            <li>"Unrivaled library ecosystem (editors, charting, complex drag-and-drop)."</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <p class=(s::COMPARE_LABEL_WIN)>"Where css-kit wins"</p>
+                                        <ul class=(s::BULLETS)>
+                                            <li>"One language, one repo, and one compiled binary—no duplicate JSON API or type-sync layer."</li>
+                                            <li>"Zero client hydration bugs, tiny ~18 KB runtime, and instant server-rendered first paint."</li>
+                                            <li>"Gives Rust teams Vue/React-style component boundaries without running Node in production."</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <article class=(s::COMPARE_ITEM)>
+                                <h3 class=(s::COMPARE_TITLE)>"Leptos / Dioxus (Rust WASM)"</h3>
+                                <div class=(s::COMPARE_COLS)>
+                                    <div>
+                                        <p class=(s::COMPARE_LABEL)>"Where it shines"</p>
+                                        <ul class=(s::BULLETS)>
+                                            <li>"Great when you genuinely need heavy client-side Rust logic or offline reactivity."</li>
+                                            <li>"Fine-grained signals in Rust without writing a line of JavaScript."</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <p class=(s::COMPARE_LABEL_WIN)>"Where css-kit wins"</p>
+                                        <ul class=(s::BULLETS)>
+                                            <li>"Avoids 300 KB–2 MB WASM downloads and client hydration waterfalls on reading-heavy sites."</li>
+                                            <li>"Uses standard browser primitives (<dialog>, Custom Elements, CSS vars) directly."</li>
+                                            <li>"Pairs naturally with plain HTTP caching, Speculation Rules prefetch, and progressive enhancement."</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <article class=(s::COMPARE_ITEM)>
+                                <h3 class=(s::COMPARE_TITLE)>"Datastar"</h3>
+                                <div class=(s::COMPARE_COLS)>
+                                    <div>
+                                        <p class=(s::COMPARE_LABEL)>"Where it shines"</p>
+                                        <ul class=(s::BULLETS)>
+                                            <li>"Very terse inline reactive signals combined with SSE morphing in one ~14 KB script."</li>
+                                            <li>"Excellent fit for live multiplayer dashboards driven by continuous server push."</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <p class=(s::COMPARE_LABEL_WIN)>"Where css-kit wins"</p>
+                                        <ul class=(s::BULLETS)>
+                                            <li>"Strict zero-eval CSP without nonce-stamping attribute expressions on untrusted user HTML."</li>
+                                            <li>"Real .client.js syntax with proper stack traces instead of string expressions in HTML attributes."</li>
+                                            <li>"Natural fit for URL-driven, cacheable pages instead of holding SSE streams open everywhere."</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </article>
                         </div>
                     </section>
 
                     <section id="deploy" class=(s::SECTION)>
                         <div class=(s::SECTION_HEAD)>
-                            <h2 class=(s::H2)>"One codebase, two ways to ship"</h2>
+                            <h2 class=(s::H2)>"One Rust binary: live server or 0 ms static export"</h2>
                             <p class=(s::SECTION_LEAD)>
-                                "This page itself runs identically as a live Axum server on RackNerd or as a static folder on Cloudflare Pages."
+                                "This very site runs identically as an Axum server on a VPS or as a static folder on Cloudflare Pages—no Astro, no Node, no separate build tool."
                             </p>
                         </div>
                         <div class=(s::DEPLOY_GRID)>
                             <div class=(s::CODE_CARD)>
-                                <div class=(s::CODE_CARD_HEAD)>"Live server (Axum / RackNerd)"</div>
+                                <div class=(s::CODE_CARD_HEAD)>"Live server (Axum)"</div>
                                 <pre class=(s::CODE_PRE)><code>"css-kit-site serve --bind 0.0.0.0:8796"</code></pre>
                             </div>
                             <div class=(s::CODE_CARD)>
                                 <div class=(s::CODE_CARD_HEAD)>"Static export (Cloudflare Pages)"</div>
-                                <pre class=(s::CODE_PRE)><code>"css-kit-site export dist\n# writes index.html, tokens.css, kit.<hash>.css/js, fonts/"</code></pre>
+                                <pre class=(s::CODE_PRE)><code>"css-kit-site export dist\n# index.html, tokens.css, kit.<hash>.css/js, fonts/"</code></pre>
                             </div>
                         </div>
                     </section>
@@ -358,9 +517,9 @@ error: constant `UNUSED_LEGACY_BOX` is never used"#
                             <h2 class=(s::H2)>"Roadmap to publishing"</h2>
                         </div>
                         <ol class=(s::ROADMAP)>
-                            <li><strong>"Battle-test in Forumshelf:"</strong>" migrate all 70 templates (Tracks A–E) to surface the real 20–25 primitives every server app needs."</li>
-                            <li><strong>"Publish css-kit on crates.io:"</strong>" extract the compiler crate with zero Forumshelf coupling."</li>
-                            <li><strong>"Ship a copy-paste headless registry:"</strong>" publish unstyled .rs + .client.js primitives alongside optional starter themes including Soft Rim · Nordic Mist."</li>
+                            <li><strong>"Battle-test on a full production app:"</strong>" migrate all remaining server templates to surface the real 20–25 primitives every Rust web app needs."</li>
+                            <li><strong>"Publish css-kit on crates.io:"</strong>" release the standalone Lightning CSS + Light-DOM JS governance compiler crate."</li>
+                            <li><strong>"Ship a copy-paste headless registry:"</strong>" publish unstyled .rs + .client.js primitives alongside optional starter themes such as Soft Rim · Nordic Mist."</li>
                         </ol>
                     </section>
                 </main>

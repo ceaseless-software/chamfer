@@ -121,7 +121,7 @@ impl Renderable for SkinPlayground {
                 <div class=(d::STAGE_TOP)>
                     <div class=(d::STAGE_IDENTITY)>
                         <span class=(d::STAGE_DOT) aria-hidden="true"></span>
-                        <strong class=(d::STAGE_TITLE)>"Daylatch Support"</strong>
+                        <strong class=(d::STAGE_TITLE)>"Product Support"</strong>
                         " "
                         <span class=(d::STAGE_META) data-skin-label>"Soft Rim · Nordic Mist"</span>
                     </div>
@@ -138,9 +138,9 @@ impl Renderable for SkinPlayground {
 
                     <div class=(d::ROW)>
                         <div class=(d::ROW_MAIN)>
-                            <span class=(d::ROW_TITLE)>"Weekly accountability check-in thread"</span>
+                            <span class=(d::ROW_TITLE)>"Weekly release checklist & migration notes"</span>
                             " "
-                            <span class=(d::ROW_META)>"silouan · 14 replies · updated 12m ago"</span>
+                            <span class=(d::ROW_META)>"alex · 14 replies · updated 12m ago"</span>
                         </div>
                         <span class=(d::BADGE)>"Solved"</span>
                     </div>

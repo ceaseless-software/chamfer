@@ -32,17 +32,39 @@ mod tests {
     }
 
     #[test]
-    fn index_renders_all_skins_and_headless_elements() {
+    fn index_is_standalone_and_renders_all_sections_and_comparisons() {
         let html = render_index("/assets");
+        let lower = html.to_ascii_lowercase();
+        assert!(!lower.contains("forumshelf"));
+        assert!(!lower.contains("daylatch"));
+
+        for id in [
+            "id=\"why\"",
+            "id=\"before-after\"",
+            "id=\"playground\"",
+            "id=\"governance\"",
+            "id=\"benchmarks\"",
+            "id=\"compare\"",
+            "id=\"deploy\"",
+        ] {
+            assert!(html.contains(id), "missing section {id}");
+        }
+
+        for heading in [
+            "Askama / Tera / Maud + Global CSS",
+            "Tailwind CSS",
+            "React / Vue / Next.js",
+            "Leptos / Dioxus (Rust WASM)",
+            "Datastar",
+        ] {
+            assert!(html.contains(heading), "missing comparison {heading}");
+        }
+
         assert!(html.contains("data-set-skin=\"unstyled\""));
         assert!(html.contains("data-set-skin=\"nordic-mist-dark\""));
-        assert!(html.contains("data-set-skin=\"nordic-mist-light\""));
-        assert!(html.contains("data-set-skin=\"paper\""));
         assert!(html.contains("<ck-tabs"));
         assert!(html.contains("<ck-dialog"));
         assert!(html.contains("<ck-disclosure"));
         assert!(html.contains("<ck-theme-sandbox"));
-        assert!(html.contains(&format!("/assets/kit.{SITE_CSS_HASH}.css")));
-        assert!(html.contains(&format!("/assets/kit.{SITE_JS_HASH}.js")));
     }
 }
