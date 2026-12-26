@@ -52,6 +52,7 @@ mod tests {
             "id=\"benchmarks\"",
             "id=\"compare\"",
             "id=\"deploy\"",
+            "id=\"faq\"",
             "id=\"sources\"",
         ] {
             assert!(html.contains(id), "missing section {id}");
@@ -85,6 +86,10 @@ mod tests {
             "<ck-copy",
             "Further Reading · Practitioner Evidence",
             "Askama Issue #826",
+            "Locality of Behaviour",
+            "id=\"faq-htmx\"",
+            "id=\"faq-designers\"",
+            "href=\"#src-4\"",
             "hypermedia-agnostic",
             "hl-k",
         ] {

@@ -331,6 +331,7 @@ customElements.define('ck-dialog', CkDialog);"#,
                             <a href="#capabilities">"Features"</a>
                             <a href="#compare">"Compare"</a>
                             <a href="#deploy">"Deploy"</a>
+                            <a href="#faq">"FAQ"</a>
                         </nav>
                     </div>
                 </header>
@@ -378,7 +379,9 @@ customElements.define('ck-dialog', CkDialog);"#,
                             <span class=(s::EYEBROW)>"01 · Architecture"</span>
                             <h2 class=(s::H2)>"Why components won—and why Rust web hasn't caught up"</h2>
                             <p class=(s::SECTION_LEAD)>
-                                "The breakthrough of React and Vue was not virtual DOMs. It was changing how we separate concerns: grouping code by what a widget does (a dialog, a tab bar, a composer) instead of by file type (all HTML in one place, all CSS in one giant stylesheet, all JS in one global script). Most Rust server apps still split code by technology, forcing you to either live with global sprawl or jump all the way to client-side WASM."
+                                "The breakthrough of React and Vue was not virtual DOMs. It was changing how we separate concerns: "
+                                <a href="#src-1" class=(s::CITE_PHRASE)>"grouping code by what a widget does"</a>
+                                " (a dialog, a tab bar, a composer) instead of by file type (all HTML in one place, all CSS in one giant stylesheet, all JS in one global script). Most Rust server apps still split code by technology, forcing you to either live with global sprawl or jump all the way to client-side WASM."
                             </p>
                         </div>
 
@@ -543,12 +546,12 @@ customElements.define('ck-dialog', CkDialog);"#,
                             <article class=(s::ARCH_CARD)>
                                 <span class=(s::ARCH_TAG)>"OPTION B · SSR-BOLTED SPA"</span>
                                 <h3 class=(s::ARCH_TITLE)>"Next.js / Nuxt"</h3>
-                                <p class=(s::ARCH_BODY)>"Adds a Node server, duplicate JSON serialization, 150–300 KB JS download, and a 2nd hydration pass on mobile CPUs just to get SEO on a content site."<a href="#src-1" class=(s::FN_REF)>"[1]"</a></p>
+                                <p class=(s::ARCH_BODY)>"Adds a Node server, duplicate JSON serialization, 150–300 KB JS download, and "<a href="#src-2" class=(s::CITE_PHRASE)>"a 2nd hydration pass on mobile CPUs"</a>" just to get SEO on a content site."</p>
                             </article>
                             <article class=(s::ARCH_CARD_WIN)>
                                 <span class=(s::ARCH_TAG_WIN)>"OPTION C · SERVER-FIRST"</span>
                                 <h3 class=(s::ARCH_TITLE)>"css-kit + hypertext"</h3>
-                                <p class=(s::ARCH_BODY)>"Sends final HTML once with zero hydration—giving forums, docs, portals, and CRUD apps React/Vue-style components at native Rust speed."<a href="#src-2" class=(s::FN_REF)>"[2]"</a></p>
+                                <p class=(s::ARCH_BODY)>"Sends "<a href="#src-3" class=(s::CITE_PHRASE)>"final HTML once with zero hydration"</a>"—giving forums, docs, portals, and CRUD apps React/Vue-style components at native Rust speed."</p>
                             </article>
                         </div>
 
@@ -585,7 +588,7 @@ customElements.define('ck-dialog', CkDialog);"#,
                             </article>
                             <article class=(s::PITFALL_CARD)>
                                 <h3 class=(s::PITFALL_TITLE)>"4. The LLVM release-compile wall"</h3>
-                                <p class=(s::PITFALL_BODY)>"Compiling 50–70 Askama templates generates giant monomorphized render code that can stall opt-level = 3 or lto = \"thin\" builds for 10–20+ minutes—often forcing teams to downgrade release crates to opt-level = 1."</p>
+                                <p class=(s::PITFALL_BODY)>"Compiling 50–70 Askama templates generates giant monomorphized render code that can "<a href="#src-4" class=(s::CITE_PHRASE)>"stall opt-level = 3 or lto = \"thin\" builds for 10–20+ minutes"</a>"—often forcing teams to downgrade release crates to opt-level = 1."</p>
                             </article>
                         </div>
 
@@ -608,10 +611,9 @@ customElements.define('ck-dialog', CkDialog);"#,
                         </ul>
 
                         <div class=(s::TRADEOFF_NOTE)>
-                            <strong>"Honest trade-off:"</strong>
-                            " Inline Rust macros (hypertext / Maud) mean non-Rust web designers cannot edit standalone .html files in isolation"
-                            <a href="#src-3" class=(s::FN_REF)>"[3]"</a>
-                            ". For Rust-native and AI-assisted teams, trading separate template files for compile-time guarantees, typed structs, and zero LLVM template walls is usually a clear win."
+                            <strong>"About the \"designers editing HTML\" objection:"</strong>
+                            " Inline Rust macros do remove standalone .html files, but in real companies tightly coupled 3-file template/CSS/JS repos are rarely safe for non-engineers to hand-edit anyway. AI removes the syntax barrier, and Cargo catches far more footguns than raw HTML edits ever did. "
+                            <a href="#faq-designers" class=(s::INLINE_LINK)>"Read the full answer in the FAQ →"</a>
                         </div>
                     </section>
 
@@ -639,7 +641,7 @@ customElements.define('ck-dialog', CkDialog);"#,
                             <article class=(s::FEATURE_CARD)>
                                 <span class=(s::FEATURE_NUM)>"01"</span>
                                 <h3 class=(s::FEATURE_TITLE)>"Browser targets & modern CSS"</h3>
-                                <p class=(s::FEATURE_BODY)>"Write native & nesting, OKLCH colors, and range media queries (width <= 720px). Lightning CSS lowers and vendor-prefixes for your configured Targets—zero PostCSS."<a href="#src-4" class=(s::FN_REF)>"[4]"</a></p>
+                                <p class=(s::FEATURE_BODY)>"Write native & nesting, OKLCH colors, and range media queries (width <= 720px). Lightning CSS "<a href="#src-5" class=(s::CITE_PHRASE)>"lowers and vendor-prefixes for your configured Targets"</a>"—zero PostCSS."</p>
                             </article>
                             <article class=(s::FEATURE_CARD)>
                                 <span class=(s::FEATURE_NUM)>"02"</span>
@@ -909,6 +911,64 @@ customElements.define('ck-dialog', CkDialog);"#,
                         </div>
                     </section>
 
+                    <section id="faq" class=(s::SECTION)>
+                        <div class=(s::SECTION_HEAD)>
+                            <span class=(s::EYEBROW)>"10 · FAQ"</span>
+                            <h2 class=(s::H2)>"Frequently asked questions"</h2>
+                        </div>
+                        <div class=(s::FAQ_LIST)>
+                            <details id="faq-htmx" class=(s::FAQ_ITEM) open>
+                                <summary class=(s::FAQ_SUMMARY)>
+                                    <span>"Why do you pair this with HTMX + Idiomorph instead of Datastar? Does css-kit require HTMX?"</span>
+                                    <span class=(s::FAQ_CHEVRON) aria-hidden="true">"+"</span>
+                                </summary>
+                                <p class=(s::FAQ_BODY)>
+                                    "No. css-kit is hypermedia-agnostic—it only owns scoped CSS, design tokens, and Light-DOM Custom Elements. This showcase site ships zero HTMX and zero Datastar. Light-DOM Custom Elements mount cleanly after HTMX/Idiomorph swaps, Datastar SSE patches, or plain links. Our reference app defaults to HTMX + Idiomorph because it preserves a strict zero-eval CSP on untrusted user HTML without nonce-stamping attributes, keeps logic inside real .client.js files, and fits URL-driven cacheable pages. Use Datastar when you want continuous SSE server push and inline reactive signals for live dashboards."
+                                </p>
+                            </details>
+
+                            <details id="faq-designers" class=(s::FAQ_ITEM) open>
+                                <summary class=(s::FAQ_SUMMARY)>
+                                    <span>"If markup lives in Rust (hypertext), won't non-Rust designers be locked out of editing HTML?"</span>
+                                    <span class=(s::FAQ_CHEVRON) aria-hidden="true">"+"</span>
+                                </summary>
+                                <p class=(s::FAQ_BODY)>
+                                    "In theory, yes—inline Rust macros eliminate standalone .html template files. In practice, that objection overestimates how often designers safely hand-edit raw HTML inside a sprawling 3-file setup (templates/, global app.css, global app.js) where markup is tightly coupled to template structs and global JS listeners. Most teams don't actually work that way anymore—and with AI coding tools, the syntax barrier between Rust and HTML is effectively gone. Meanwhile, compiling markup and CSS in Rust catches far more real footguns (typos, dead CSS, unknown tokens, !important leaks, broken borders) than unguarded HTML edits ever could."
+                                </p>
+                            </details>
+
+                            <details id="faq-reload" class=(s::FAQ_ITEM)>
+                                <summary class=(s::FAQ_SUMMARY)>
+                                    <span>"Doesn't compiling templates and CSS in Rust ruin fast UI iteration?"</span>
+                                    <span class=(s::FAQ_CHEVRON) aria-hidden="true">"+"</span>
+                                </summary>
+                                <p class=(s::FAQ_BODY)>
+                                    "No. Editing CSS values without renaming classes leaves styles.rs untouched on disk, so cargo check only repackages the stylesheet (~399 ms). During active styling, serve --dev watches src/*.module.css and tokens.css, recompiles in-process via Lightning CSS, and hot-swaps the stylesheet in the browser with zero rustc rebuild and zero full-page flicker."
+                                </p>
+                            </details>
+
+                            <details id="faq-light-dom" class=(s::FAQ_ITEM)>
+                                <summary class=(s::FAQ_SUMMARY)>
+                                    <span>"Why Light-DOM Custom Elements instead of Shadow DOM or React/Vue islands?"</span>
+                                    <span class=(s::FAQ_CHEVRON) aria-hidden="true">"+"</span>
+                                </summary>
+                                <p class=(s::FAQ_BODY)>
+                                    "Shadow DOM blocks global design tokens and @layer stylesheets from reaching inside components and complicates partial HTML swaps. Light-DOM Custom Elements inherit scoped styles natively, automatically run connectedCallback() whenever inserted (even after HTMX or Idiomorph swaps), and clean up event listeners via AbortController in disconnectedCallback()—with zero framework runtime."
+                                </p>
+                            </details>
+
+                            <details id="faq-when-not" class=(s::FAQ_ITEM)>
+                                <summary class=(s::FAQ_SUMMARY)>
+                                    <span>"When should I NOT use css-kit and stick with React, Vue, or Rust WASM?"</span>
+                                    <span class=(s::FAQ_CHEVRON) aria-hidden="true">"+"</span>
+                                </summary>
+                                <p class=(s::FAQ_BODY)>
+                                    "Whenever you are building a thick client application behind a login where SSR and SEO do not matter: collaborative design canvases, spreadsheets, rich media editors, or offline-first local-state tools. Use css-kit when the server owns the data and pages should render fast as clean HTML."
+                                </p>
+                            </details>
+                        </div>
+                    </section>
+
                     <section id="sources" class=(s::SECTION)>
                         <div class=(s::SECTION_HEAD)>
                             <span class=(s::EYEBROW)>"Further Reading · Practitioner Evidence"</span>
@@ -918,30 +978,39 @@ customElements.define('ck-dialog', CkDialog);"#,
                             <li id="src-1" class=(s::SOURCE_ITEM)>
                                 <span class=(s::SOURCE_NUM)>"[1]"</span>
                                 <div class=(s::SOURCE_BODY)>
-                                    <a href="https://infrequently.org/" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Alex Russell — The Performance Inequality Gap (infrequently.org, 2024–2026)"</a>
-                                    ": Documents the CPU gap between developer laptops and 75th-percentile mobile phones, main-thread blocking from JS hydration, and low soft-navigation counts on content sites."
+                                    <a href="https://htmx.org/essays/locality-of-behaviour/" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Carson Gross — Locality of Behaviour (htmx.org)"</a>
+                                    ": Explains why keeping markup, styles, and behavior together makes a unit of code obvious on inspection and eliminates spooky action across distant global files."
                                 </div>
                             </li>
                             <li id="src-2" class=(s::SOURCE_ITEM)>
                                 <span class=(s::SOURCE_NUM)>"[2]"</span>
                                 <div class=(s::SOURCE_BODY)>
-                                    <a href="https://htmx.org/essays/" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"HTMX Essays & Real-World MPA Migrations (htmx.org)"</a>
-                                    ": Practitioner reports on replacing React/Next.js SPAs with server-rendered HTML fragments to remove duplicate JSON APIs, client caches, and state-sync bugs."
+                                    <a href="https://infrequently.org/" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Alex Russell — The Performance Inequality Gap (infrequently.org, 2024–2026)"</a>
+                                    ": Documents the CPU gap between developer laptops and 75th-percentile mobile phones, main-thread blocking from JS hydration, and low soft-navigation counts on content sites."
                                 </div>
                             </li>
                             <li id="src-3" class=(s::SOURCE_ITEM)>
                                 <span class=(s::SOURCE_NUM)>"[3]"</span>
                                 <div class=(s::SOURCE_BODY)>
-                                    <a href="https://github.com/rinja-rs/askama/issues/826" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Askama Issue #826 & Performance Docs"</a>
-                                    ": Tracks proc-macro compile times scaling with template count; official docs recommend "
-                                    <code>"askama_derive opt-level = 3"</code>
-                                    " and nightly "
-                                    <code>"-Z threads=16"</code>
-                                    ". Community threads also note the trade-off of inline Rust macros for non-Rust designers."
+                                    <a href="https://htmx.org/essays/" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"HTMX Essays & Real-World MPA Migrations (htmx.org)"</a>
+                                    ": Practitioner reports on replacing React/Next.js SPAs with server-rendered HTML fragments to remove duplicate JSON APIs, client caches, and state-sync bugs."
                                 </div>
                             </li>
                             <li id="src-4" class=(s::SOURCE_ITEM)>
                                 <span class=(s::SOURCE_NUM)>"[4]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://github.com/rinja-rs/askama/issues/826" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Askama Issue #826"</a>
+                                    " & "
+                                    <a href="https://askama.readthedocs.io/" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Askama Performance Docs"</a>
+                                    ": Tracks proc-macro compile times scaling with template count; official docs recommend "
+                                    <code>"askama_derive opt-level = 3"</code>
+                                    " and nightly "
+                                    <code>"-Z threads=16"</code>
+                                    " to keep incremental builds manageable."
+                                </div>
+                            </li>
+                            <li id="src-5" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[5]"</span>
                                 <div class=(s::SOURCE_BODY)>
                                     <a href="https://lightningcss.dev/" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Lightning CSS (lightningcss.dev)"</a>
                                     ": Rust-native CSS parser, bundler, minifier, and CSS Modules compiler supporting browser "
