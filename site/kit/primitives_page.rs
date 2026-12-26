@@ -69,7 +69,7 @@ fn render_preview(slug: &'static str) -> String {
                 body_class: Some(p::DIALOG_BODY.into()),
                 children: rsx! {
                     <div class=(p::DIALOG_ACTIONS)>
-                        <button type="button" class=(p::BTN) data-alert-cancel>"Cancel"</button>
+                        <button type="button" class=(p::BTN) data-alert-cancel autofocus>"Cancel"</button>
                         <button type="button" class=(p::BTN_DANGER) data-alert-action>"Confirm delete"</button>
                     </div>
                 },

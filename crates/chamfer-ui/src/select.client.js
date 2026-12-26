@@ -10,19 +10,21 @@ class ChSelect extends HTMLElement {
     const input = this.querySelector('[data-select-input]');
     if (!trigger || !list) return;
 
+    const initVal = input ? input.value : '';
+    const initLabel = valueEl ? valueEl.textContent : '';
     const isOpen = () => this.dataset.state === 'open';
-
-    const enabledOptions = () =>
+    const enabled = () =>
       Array.from(list.querySelectorAll('[role="option"]')).filter(
         (el) => !el.hasAttribute('data-disabled') && el.getAttribute('aria-disabled') !== 'true'
       );
 
-    const setHighlight = (target) => {
+    const highlight = (target) => {
       for (const el of list.querySelectorAll('[role="option"]')) {
         if (el === target) {
           el.setAttribute('data-highlighted', '');
           el.tabIndex = 0;
-          el.focus();
+          el.focus({ preventScroll: true });
+          if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
         } else {
           el.removeAttribute('data-highlighted');
           el.tabIndex = -1;
@@ -30,28 +32,26 @@ class ChSelect extends HTMLElement {
       }
     };
 
-    const setOpen = async (open) => {
-      const state = open ? 'open' : 'closed';
-      this.dataset.state = state;
-      trigger.dataset.state = state;
+    const setOpen = (open) => {
+      const s = open ? 'open' : 'closed';
+      this.dataset.state = s;
+      trigger.dataset.state = s;
       trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      list.dataset.state = s;
       if (open) {
         list.removeAttribute('data-closing');
         list.hidden = false;
-        list.dataset.state = 'open';
-        const opts = enabledOptions();
-        const current = opts.find((el) => el.getAttribute('aria-selected') === 'true') || opts[0];
-        if (current) setHighlight(current);
+        window.__chPos(this, trigger, list, 'bottom');
+        const opts = enabled();
+        const cur = opts.find((el) => el.getAttribute('aria-selected') === 'true') || opts[0];
+        if (cur) highlight(cur);
         return;
       }
-      list.dataset.state = 'closed';
-      for (const el of list.querySelectorAll('[role="option"]')) {
-        el.removeAttribute('data-highlighted');
-      }
+      list.querySelectorAll('[role="option"]').forEach((el) => el.removeAttribute('data-highlighted'));
       window.__chHide(list, 400);
     };
 
-    const choose = (opt) => {
+    const choose = (opt, close) => {
       if (!opt || opt.hasAttribute('data-disabled')) return;
       const val = opt.dataset.value || '';
       const label = opt.dataset.label || opt.textContent.trim();
@@ -61,115 +61,71 @@ class ChSelect extends HTMLElement {
         el.dataset.state = active ? 'checked' : 'unchecked';
       }
       if (valueEl) valueEl.textContent = label;
-      if (input) {
+      if (input && close) {
         input.value = val;
         input.dispatchEvent(new Event('change', { bubbles: true }));
       }
-      setOpen(false);
-      trigger.focus();
+      if (close) { setOpen(false); trigger.focus(); }
     };
 
-    let typeahead = '';
-    let typeTimer = null;
+    let ta = '';
+    let taT = null;
 
-    trigger.addEventListener(
-      'click',
-      (event) => {
-        event.stopPropagation();
-        setOpen(!isOpen());
-      },
-      { signal: ac.signal }
-    );
+    trigger.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!isOpen()); }, { signal: ac.signal });
+    trigger.addEventListener('keydown', (e) => {
+      if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { e.preventDefault(); setOpen(true); }
+    }, { signal: ac.signal });
 
-    trigger.addEventListener(
-      'keydown',
-      (event) => {
-        if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          setOpen(true);
-        }
-      },
-      { signal: ac.signal }
-    );
+    list.addEventListener('click', (e) => {
+      const opt = e.target instanceof Element ? e.target.closest('[role="option"]') : null;
+      if (opt) choose(opt, true);
+    }, { signal: ac.signal });
 
-    list.addEventListener(
-      'click',
-      (event) => {
-        const opt = event.target instanceof Element ? event.target.closest('[role="option"]') : null;
-        if (opt) choose(opt);
-      },
-      { signal: ac.signal }
-    );
+    list.addEventListener('pointermove', (e) => {
+      const opt = e.target instanceof Element ? e.target.closest('[role="option"]') : null;
+      if (opt && !opt.hasAttribute('data-disabled')) highlight(opt);
+    }, { signal: ac.signal });
 
-    list.addEventListener(
-      'pointermove',
-      (event) => {
-        const opt = event.target instanceof Element ? event.target.closest('[role="option"]') : null;
-        if (opt && !opt.hasAttribute('data-disabled')) setHighlight(opt);
-      },
-      { signal: ac.signal }
-    );
+    list.addEventListener('keydown', (e) => {
+      const opts = enabled();
+      if (!opts.length) return;
+      const i = opts.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); highlight(opts[(i + 1) % opts.length]); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(opts[(i - 1 + opts.length) % opts.length]); }
+      else if (e.key === 'Home') { e.preventDefault(); highlight(opts[0]); }
+      else if (e.key === 'End') { e.preventDefault(); highlight(opts[opts.length - 1]); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (i >= 0) choose(opts[i], true); }
+      else if (e.key === 'Escape') { e.preventDefault(); setOpen(false); trigger.focus(); }
+      else if (e.key === 'Tab') { setOpen(false); }
+      else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        ta += e.key.toLowerCase();
+        if (taT) clearTimeout(taT);
+        taT = setTimeout(() => { ta = ''; }, 500);
+        const m = opts.find((el) => (el.dataset.label || el.textContent).trim().toLowerCase().startsWith(ta));
+        if (m) highlight(m);
+      }
+    }, { signal: ac.signal });
 
-    list.addEventListener(
-      'keydown',
-      (event) => {
-        const opts = enabledOptions();
-        if (opts.length === 0) return;
-        const idx = opts.indexOf(document.activeElement);
-        if (event.key === 'ArrowDown') {
-          event.preventDefault();
-          setHighlight(opts[(idx + 1) % opts.length]);
-        } else if (event.key === 'ArrowUp') {
-          event.preventDefault();
-          setHighlight(opts[(idx - 1 + opts.length) % opts.length]);
-        } else if (event.key === 'Home') {
-          event.preventDefault();
-          setHighlight(opts[0]);
-        } else if (event.key === 'End') {
-          event.preventDefault();
-          setHighlight(opts[opts.length - 1]);
-        } else if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          if (idx >= 0) choose(opts[idx]);
-        } else if (event.key === 'Escape') {
-          event.preventDefault();
-          setOpen(false);
-          trigger.focus();
-        } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
-          typeahead += event.key.toLowerCase();
-          if (typeTimer) clearTimeout(typeTimer);
-          typeTimer = setTimeout(() => {
-            typeahead = '';
-          }, 500);
-          const match = opts.find((el) =>
-            (el.dataset.label || el.textContent).trim().toLowerCase().startsWith(typeahead)
-          );
-          if (match) setHighlight(match);
-        }
-      },
-      { signal: ac.signal }
-    );
+    const form = this.closest('form');
+    if (form) {
+      form.addEventListener('reset', () => {
+        setTimeout(() => {
+          const orig = Array.from(list.querySelectorAll('[role="option"]')).find((el) => (el.dataset.value || '') === initVal);
+          if (orig) choose(orig, false);
+          if (input) input.value = initVal;
+          if (valueEl) valueEl.textContent = initLabel;
+        }, 0);
+      }, { signal: ac.signal });
+    }
 
-    document.addEventListener(
-      'click',
-      (event) => {
-        if (isOpen() && !this.contains(event.target)) {
-          setOpen(false);
-        }
-      },
-      { signal: ac.signal }
-    );
-
-    ac.signal.addEventListener('abort', () => {
-      if (typeTimer) clearTimeout(typeTimer);
-    });
+    document.addEventListener('pointerdown', (e) => { if (isOpen() && !this.contains(e.target)) setOpen(false); }, { signal: ac.signal });
+    document.addEventListener('focusin', (e) => { if (isOpen() && !this.contains(e.target)) setOpen(false); }, { signal: ac.signal });
+    const onView = () => { if (isOpen()) window.__chPos(this, trigger, list, 'bottom'); };
+    window.addEventListener('scroll', onView, { capture: true, passive: true, signal: ac.signal });
+    window.addEventListener('resize', onView, { signal: ac.signal });
+    ac.signal.addEventListener('abort', () => { if (taT) clearTimeout(taT); });
   }
-
-  disconnectedCallback() {
-    this._ac?.abort();
-  }
+  disconnectedCallback() { this._ac?.abort(); }
 }
 
-if (!customElements.get('ch-select')) {
-  customElements.define('ch-select', ChSelect);
-}
+if (!customElements.get('ch-select')) customElements.define('ch-select', ChSelect);

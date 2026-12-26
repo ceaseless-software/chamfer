@@ -5,80 +5,50 @@ class ChDialog extends HTMLElement {
     this._ac = ac;
 
     const id = this.dataset.dialogId;
-    const dialog = this.querySelector('dialog');
-    if (!id || !dialog) return;
+    const d = this.querySelector('dialog');
+    if (!id || !d) return;
 
-    let lastOpener = null;
+    let opener = null;
+    let downOut = false;
+    const set = (s) => { this.dataset.state = s; d.dataset.state = s; };
+    set(d.open ? 'open' : 'closed');
+    window.__chLockScroll(d, ac.signal);
 
-    const setState = (state) => {
-      this.dataset.state = state;
-      dialog.dataset.state = state;
-    };
+    document.addEventListener('click', (e) => {
+      const btn = e.target instanceof Element ? e.target.closest(`[data-open-dialog="${CSS.escape(id)}"]`) : null;
+      if (!btn) return;
+      e.preventDefault();
+      opener = btn;
+      d.removeAttribute('data-closing');
+      if (typeof d.showModal === 'function' && !d.open) { d.showModal(); set('open'); }
+    }, { signal: ac.signal });
 
-    setState(dialog.open ? 'open' : 'closed');
+    d.addEventListener('pointerdown', (e) => {
+      downOut = window.__chIsOutside(e, d);
+    }, { signal: ac.signal });
 
-    document.addEventListener(
-      'click',
-      (event) => {
-        const el = event.target instanceof Element ? event.target : null;
-        const opener = el?.closest(`[data-open-dialog="${CSS.escape(id)}"]`);
-        if (opener) {
-          event.preventDefault();
-          lastOpener = opener;
-          dialog.removeAttribute('data-closing');
-          if (typeof dialog.showModal === 'function' && !dialog.open) {
-            dialog.showModal();
-            setState('open');
-          }
-        }
-      },
-      { signal: ac.signal }
-    );
+    d.addEventListener('pointerup', (e) => {
+      if (downOut && window.__chIsOutside(e, d)) window.__chCloseDialog(d);
+      downOut = false;
+    }, { signal: ac.signal });
 
-    dialog.addEventListener(
-      'click',
-      (event) => {
-        if (event.target === dialog) {
-          window.__chCloseDialog(dialog);
-          return;
-        }
-        const el = event.target instanceof Element ? event.target : null;
-        if (el?.closest('[data-dialog-close]')) {
-          window.__chCloseDialog(dialog);
-        }
-      },
-      { signal: ac.signal }
-    );
+    d.addEventListener('click', (e) => {
+      const el = e.target instanceof Element ? e.target : null;
+      if (el?.closest('[data-dialog-close]')) window.__chCloseDialog(d);
+    }, { signal: ac.signal });
 
-    dialog.addEventListener(
-      'cancel',
-      (event) => {
-        if (!window.__chTopExit()) {
-          event.preventDefault();
-          window.__chCloseDialog(dialog);
-        }
-      },
-      { signal: ac.signal }
-    );
+    d.addEventListener('cancel', (e) => {
+      if (!window.__chTopExit()) { e.preventDefault(); window.__chCloseDialog(d); }
+    }, { signal: ac.signal });
 
-    dialog.addEventListener(
-      'close',
-      () => {
-        dialog.removeAttribute('data-closing');
-        setState('closed');
-        if (lastOpener && typeof lastOpener.focus === 'function' && lastOpener.isConnected) {
-          lastOpener.focus();
-        }
-      },
-      { signal: ac.signal }
-    );
+    d.addEventListener('close', () => {
+      d.returnValue = '';
+      d.removeAttribute('data-closing');
+      set('closed');
+      if (opener?.isConnected && opener.focus) opener.focus();
+    }, { signal: ac.signal });
   }
-
-  disconnectedCallback() {
-    this._ac?.abort();
-  }
+  disconnectedCallback() { this._ac?.abort(); }
 }
 
-if (!customElements.get('ch-dialog')) {
-  customElements.define('ch-dialog', ChDialog);
-}
+if (!customElements.get('ch-dialog')) customElements.define('ch-dialog', ChDialog);

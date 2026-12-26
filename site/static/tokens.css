@@ -292,6 +292,15 @@
     font-family: var(--font-mono);
   }
 
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
   .hl-c { color: var(--hl-comment); font-style: italic; }
   .hl-k { color: var(--hl-keyword); font-weight: 600; }
   .hl-s { color: var(--hl-string); }

@@ -6,7 +6,7 @@ class ChTabs extends HTMLElement {
 
     const list = this.querySelector('[role="tablist"]');
     const tabs = Array.from(this.querySelectorAll('[role="tab"]'));
-    if (!list || tabs.length === 0) return;
+    if (!list || !tabs.length) return;
 
     const select = (target, focus) => {
       for (const tab of tabs) {
@@ -14,57 +14,38 @@ class ChTabs extends HTMLElement {
         tab.setAttribute('aria-selected', active ? 'true' : 'false');
         tab.dataset.state = active ? 'active' : 'inactive';
         tab.tabIndex = active ? 0 : -1;
-        const panelId = tab.getAttribute('aria-controls');
-        if (panelId) {
-          const panel = this.querySelector(`#${CSS.escape(panelId)}`);
-          if (panel) {
-            panel.hidden = !active;
-            panel.dataset.state = active ? 'active' : 'inactive';
-          }
+        const id = tab.getAttribute('aria-controls');
+        const panel = id ? this.querySelector(`#${CSS.escape(id)}`) : null;
+        if (panel) {
+          panel.hidden = !active;
+          panel.dataset.state = active ? 'active' : 'inactive';
         }
       }
       if (focus) target.focus();
     };
 
     for (const tab of tabs) {
-      tab.addEventListener(
-        'click',
-        () => select(tab, false),
-        { signal: ac.signal }
-      );
-      tab.addEventListener(
-        'keydown',
-        (event) => {
-          const idx = tabs.indexOf(tab);
-          if (idx === -1) return;
-          const orient = list.getAttribute('aria-orientation') || this.dataset.orientation || 'horizontal';
-          const prevKey = orient === 'vertical' ? 'ArrowUp' : 'ArrowLeft';
-          const nextKey = orient === 'vertical' ? 'ArrowDown' : 'ArrowRight';
-          let next = null;
-          if (event.key === nextKey || event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-            next = tabs[(idx + 1) % tabs.length];
-          } else if (event.key === prevKey || event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-            next = tabs[(idx - 1 + tabs.length) % tabs.length];
-          } else if (event.key === 'Home') {
-            next = tabs[0];
-          } else if (event.key === 'End') {
-            next = tabs[tabs.length - 1];
-          }
-          if (next) {
-            event.preventDefault();
-            select(next, true);
-          }
-        },
-        { signal: ac.signal }
-      );
+      tab.addEventListener('click', () => {
+        if (!tab.disabled && tab.getAttribute('aria-disabled') !== 'true') select(tab, false);
+      }, { signal: ac.signal });
+
+      tab.addEventListener('keydown', (e) => {
+        const enabled = tabs.filter((t) => !t.disabled && t.getAttribute('aria-disabled') !== 'true');
+        const i = enabled.indexOf(tab);
+        if (i < 0) return;
+        const vert = (list.getAttribute('aria-orientation') || this.dataset.orientation || 'horizontal') === 'vertical';
+        const rtl = !vert && getComputedStyle(list).direction === 'rtl';
+        const nextKey = vert ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';
+        const prevKey = vert ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft';
+        const next = e.key === nextKey ? enabled[(i + 1) % enabled.length]
+          : e.key === prevKey ? enabled[(i - 1 + enabled.length) % enabled.length]
+          : e.key === 'Home' ? enabled[0]
+          : e.key === 'End' ? enabled[enabled.length - 1] : null;
+        if (next) { e.preventDefault(); select(next, true); }
+      }, { signal: ac.signal });
     }
   }
-
-  disconnectedCallback() {
-    this._ac?.abort();
-  }
+  disconnectedCallback() { this._ac?.abort(); }
 }
 
-if (!customElements.get('ch-tabs')) {
-  customElements.define('ch-tabs', ChTabs);
-}
+if (!customElements.get('ch-tabs')) customElements.define('ch-tabs', ChTabs);

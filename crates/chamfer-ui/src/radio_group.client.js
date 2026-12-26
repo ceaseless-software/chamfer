@@ -6,11 +6,12 @@ class ChRadioGroup extends HTMLElement {
 
     const input = this.querySelector('[data-radio-input]');
     const radios = Array.from(this.querySelectorAll('[role="radio"]'));
-    if (radios.length === 0) return;
+    if (!radios.length) return;
 
-    const enabledRadios = () => radios.filter((el) => !el.disabled);
+    const initVal = input ? input.value : '';
+    const enabled = () => radios.filter((el) => !el.disabled);
 
-    const select = (target, focus) => {
+    const select = (target, focus, emit) => {
       for (const el of radios) {
         const active = el === target;
         el.setAttribute('aria-checked', active ? 'true' : 'false');
@@ -19,50 +20,37 @@ class ChRadioGroup extends HTMLElement {
       }
       if (input) {
         input.value = target.dataset.value || '';
-        input.dispatchEvent(new Event('change', { bubbles: true }));
+        if (emit) input.dispatchEvent(new Event('change', { bubbles: true }));
       }
       if (focus) target.focus();
     };
 
     for (const radio of radios) {
-      radio.addEventListener(
-        'click',
-        () => {
-          if (!radio.disabled) select(radio, false);
-        },
-        { signal: ac.signal }
-      );
-      radio.addEventListener(
-        'keydown',
-        (event) => {
-          const enabled = enabledRadios();
-          const idx = enabled.indexOf(radio);
-          if (idx === -1) return;
-          let target = null;
-          if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
-            target = enabled[(idx + 1) % enabled.length];
-          } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
-            target = enabled[(idx - 1 + enabled.length) % enabled.length];
-          } else if (event.key === 'Home') {
-            target = enabled[0];
-          } else if (event.key === 'End') {
-            target = enabled[enabled.length - 1];
-          }
-          if (target) {
-            event.preventDefault();
-            select(target, true);
-          }
-        },
-        { signal: ac.signal }
-      );
+      radio.addEventListener('click', () => { if (!radio.disabled) select(radio, false, true); }, { signal: ac.signal });
+      radio.addEventListener('keydown', (e) => {
+        const list = enabled();
+        const i = list.indexOf(radio);
+        if (i < 0) return;
+        if (e.key === ' ') { e.preventDefault(); select(radio, false, true); return; }
+        const next = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? list[(i + 1) % list.length]
+          : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? list[(i - 1 + list.length) % list.length]
+          : e.key === 'Home' ? list[0]
+          : e.key === 'End' ? list[list.length - 1] : null;
+        if (next) { e.preventDefault(); select(next, true, true); }
+      }, { signal: ac.signal });
+    }
+
+    const form = this.closest('form');
+    if (form) {
+      form.addEventListener('reset', () => {
+        setTimeout(() => {
+          const orig = radios.find((el) => (el.dataset.value || '') === initVal);
+          if (orig) select(orig, false, false);
+        }, 0);
+      }, { signal: ac.signal });
     }
   }
-
-  disconnectedCallback() {
-    this._ac?.abort();
-  }
+  disconnectedCallback() { this._ac?.abort(); }
 }
 
-if (!customElements.get('ch-radio-group')) {
-  customElements.define('ch-radio-group', ChRadioGroup);
-}
+if (!customElements.get('ch-radio-group')) customElements.define('ch-radio-group', ChRadioGroup);

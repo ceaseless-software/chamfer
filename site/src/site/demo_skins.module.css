@@ -319,6 +319,7 @@
   background: var(--demo-surface);
   color: var(--demo-text);
   box-shadow: var(--demo-shadow-float);
+  overscroll-behavior: contain;
   opacity: 0;
   transition-property: opacity, transform, display, overlay;
   transition-duration: 200ms;
@@ -331,6 +332,8 @@
 }
 
 :global([data-theme-styled]) .dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
   background-color: transparent;
   backdrop-filter: blur(0px);
   transition-property: background-color, backdrop-filter, display, overlay;
