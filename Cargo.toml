@@ -9,6 +9,7 @@ license = "MIT"
 axum = "0.8"
 css-kit = { path = "../neoforum/crates/css-kit" }
 hypertext = "0.12.1"
+syntect = { version = "5", default-features = false, features = ["default-fancy"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "time"] }
 tower-http = { version = "0.6", features = ["compression-zstd", "compression-gzip"] }
 

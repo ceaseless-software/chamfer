@@ -1,4 +1,4 @@
-use hypertext::{define_elements, prelude::*};
+use hypertext::{define_elements, prelude::*, Raw};
 
 mod hypertext_elements {
     pub use hypertext::validation::hypertext_elements::*;
@@ -12,6 +12,7 @@ pub struct TabItem {
     pub label: String,
     pub content: String,
     pub is_code: bool,
+    pub is_raw_html: bool,
 }
 
 pub struct Tabs {
@@ -67,7 +68,11 @@ impl Renderable for Tabs {
                             class=(self.panel_class.as_deref())
                         >
                             @if item.is_code {
-                                <pre class=(self.code_class.as_deref())><code>(item.content.as_str())</code></pre>
+                                @if item.is_raw_html {
+                                    <pre class=(self.code_class.as_deref())><code>(Raw::dangerously_create(item.content.as_str()))</code></pre>
+                                } @else {
+                                    <pre class=(self.code_class.as_deref())><code>(item.content.as_str())</code></pre>
+                                }
                             } @else {
                                 <p>(item.content.as_str())</p>
                             }
@@ -82,7 +87,11 @@ impl Renderable for Tabs {
                             class=(self.panel_class.as_deref())
                         >
                             @if item.is_code {
-                                <pre class=(self.code_class.as_deref())><code>(item.content.as_str())</code></pre>
+                                @if item.is_raw_html {
+                                    <pre class=(self.code_class.as_deref())><code>(Raw::dangerously_create(item.content.as_str()))</code></pre>
+                                } @else {
+                                    <pre class=(self.code_class.as_deref())><code>(item.content.as_str())</code></pre>
+                                }
                             } @else {
                                 <p>(item.content.as_str())</p>
                             }

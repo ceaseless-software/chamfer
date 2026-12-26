@@ -4,6 +4,7 @@ use crate::{
         tabs::{TabItem, Tabs},
     },
     site::{
+        code_block::{highlight_code, HighlightTone},
         demo_skins::SkinPlayground,
         diagrams::{
             BuildPipelineDiagram, SilosVsComponentsDiagram, SsrSequenceDiagram,
@@ -13,7 +14,7 @@ use crate::{
     styles::page as s,
     SITE_CSS_HASH, SITE_JS_HASH,
 };
-use hypertext::prelude::*;
+use hypertext::{prelude::*, Raw};
 
 pub fn render_site(asset_prefix: &str) -> String {
     let prefix = asset_prefix.trim_end_matches('/');
@@ -28,34 +29,45 @@ pub fn render_site(asset_prefix: &str) -> String {
             TabItem {
                 id: "rs".into(),
                 label: "dialog.rs".into(),
-                content: r#"pub struct Dialog<R: Renderable> {
+                content: highlight_code(
+                    r#"pub struct Dialog<R: Renderable> {
     pub id: String,
     pub title: String,
     pub dialog_class: Option<String>,
     pub children: R,
 }
 
-// Headless: zero CSS baked in. Wire any theme via tokens."#
-                    .into(),
+// Headless: zero CSS. Theme via tokens."#,
+                    "rs",
+                    &[4, 8],
+                    HighlightTone::Neutral,
+                ),
                 is_code: true,
+                is_raw_html: true,
             },
             TabItem {
                 id: "css".into(),
                 label: "skin.module.css".into(),
-                content: r#".dialog {
+                content: highlight_code(
+                    r#".dialog {
   border: 1px solid var(--demo-border);
   border-radius: var(--demo-radius-card);
   background: var(--demo-surface);
   color: var(--demo-text);
   box-shadow: var(--demo-shadow-float);
-}"#
-                .into(),
+}"#,
+                    "css",
+                    &[2, 4],
+                    HighlightTone::Neutral,
+                ),
                 is_code: true,
+                is_raw_html: true,
             },
             TabItem {
                 id: "js".into(),
                 label: "dialog.client.js".into(),
-                content: r#"class CkDialog extends HTMLElement {
+                content: highlight_code(
+                    r#"class CkDialog extends HTMLElement {
   connectedCallback() {
     this._ac = new AbortController();
     const dialog = this.querySelector('dialog');
@@ -65,9 +77,13 @@ pub fn render_site(asset_prefix: &str) -> String {
   }
   disconnectedCallback() { this._ac?.abort(); }
 }
-customElements.define('ck-dialog', CkDialog);"#
-                    .into(),
+customElements.define('ck-dialog', CkDialog);"#,
+                    "js",
+                    &[3, 9],
+                    HighlightTone::Neutral,
+                ),
                 is_code: true,
+                is_raw_html: true,
             },
         ],
         list_class: Some(s::CODE_TAB_LIST.into()),
@@ -84,99 +100,144 @@ customElements.define('ck-dialog', CkDialog);"#
             TabItem {
                 id: "tokens".into(),
                 label: "Unknown token".into(),
-                content: r#"/* Rejected at cargo build */
+                content: highlight_code(
+                    r#"/* Rejected at cargo build */
 .card { color: var(--brand-purple); }
 
 css-kit error: card.module.css: unknown design token `var(--brand-purple)`
-(not defined in tokens.css or this module)"#
-                    .into(),
+(not defined in tokens.css or this module)"#,
+                    "css",
+                    &[2],
+                    HighlightTone::Bad,
+                ),
                 is_code: true,
+                is_raw_html: true,
             },
             TabItem {
                 id: "colors".into(),
                 label: "Raw colors".into(),
-                content: r#"/* Rejected at cargo build */
+                content: highlight_code(
+                    r#"/* Rejected at cargo build */
 .btn { background: #3b82f6; }
 
 css-kit error: btn.module.css: hardcoded color literal is disallowed
-in component CSS (use a `var(--*)` token from tokens.css)"#
-                    .into(),
+in component CSS (use a `var(--*)` token from tokens.css)"#,
+                    "css",
+                    &[2],
+                    HighlightTone::Bad,
+                ),
                 is_code: true,
+                is_raw_html: true,
             },
             TabItem {
                 id: "important".into(),
                 label: "!important".into(),
-                content: r#"/* Rejected at cargo build */
+                content: highlight_code(
+                    r#"/* Rejected at cargo build */
 .row { padding: 12px !important; }
 
-css-kit error: row.module.css: `!important` is disallowed on `Padding`"#
-                    .into(),
+css-kit error: row.module.css: `!important` is disallowed on `Padding`"#,
+                    "css",
+                    &[2],
+                    HighlightTone::Bad,
+                ),
                 is_code: true,
+                is_raw_html: true,
             },
             TabItem {
                 id: "borders".into(),
                 label: "Rounded side border".into(),
-                content: r#"/* Rejected at cargo build (prevents pinched corner hooks) */
+                content: highlight_code(
+                    r#"/* Rejected at cargo build (prevents pinched corner hooks) */
 .card { border-radius: 10px; border-top: 2px solid var(--border); }
 
 css-kit error: card.module.css: combines `border-radius` with single-side
-border (border-top) — use a uniform border or inset pseudo-element"#
-                    .into(),
+border (border-top) — use a uniform border or inset pseudo-element"#,
+                    "css",
+                    &[2],
+                    HighlightTone::Bad,
+                ),
                 is_code: true,
+                is_raw_html: true,
             },
             TabItem {
                 id: "js".into(),
                 label: "eval / Shadow DOM".into(),
-                content: r#"/* Rejected at cargo build (strict CSP + Light DOM only) */
+                content: highlight_code(
+                    r#"/* Rejected at cargo build (strict CSP + Light DOM only) */
 eval('1');
 this.attachShadow({ mode: 'open' });
 
 css-kit js error: bad.client.js: `eval(` is disallowed in client JS
-css-kit js error: bad.client.js: `attachShadow(` is disallowed"#
-                    .into(),
+css-kit js error: bad.client.js: `attachShadow(` is disallowed"#,
+                    "js",
+                    &[2, 3],
+                    HighlightTone::Bad,
+                ),
                 is_code: true,
+                is_raw_html: true,
             },
             TabItem {
                 id: "dead".into(),
                 label: "Dead CSS class".into(),
-                content: r#"/* Rejected by rustc with #[deny(dead_code)] */
+                content: highlight_code(
+                    r#"/* Rejected by rustc with #[deny(dead_code)] */
 .unusedLegacyBox { padding: 8px; }
 
-error: constant `UNUSED_LEGACY_BOX` is never used"#
-                    .into(),
+error: constant `UNUSED_LEGACY_BOX` is never used"#,
+                    "css",
+                    &[2],
+                    HighlightTone::Bad,
+                ),
                 is_code: true,
+                is_raw_html: true,
             },
             TabItem {
                 id: "orphan".into(),
                 label: "Orphan CSS / JS".into(),
-                content: r#"/* Rejected when the paired .rs file is deleted */
+                content: highlight_code(
+                    r#"/* Rejected when the paired .rs file is deleted */
 css-kit error: lonely.module.css: orphan CSS module
   (expected paired component file lonely.rs)
 css-kit js error: lonely.client.js: orphan client JS
-  (expected paired component file lonely.rs)"#
-                    .into(),
+  (expected paired component file lonely.rs)"#,
+                    "css",
+                    &[],
+                    HighlightTone::Bad,
+                ),
                 is_code: true,
+                is_raw_html: true,
             },
             TabItem {
                 id: "global".into(),
                 label: "Global leak".into(),
-                content: r#"/* Rejected at cargo build (keeps modules hermetically scoped) */
+                content: highlight_code(
+                    r#"/* Rejected at cargo build (keeps modules hermetically scoped) */
 :global(.leak) { color: var(--text); }
 .a { composes: b; }
 
 css-kit error: bad.module.css: disallowed `:global(` selector
-css-kit error: bad.module.css: `composes:` is disallowed"#
-                    .into(),
+css-kit error: bad.module.css: `composes:` is disallowed"#,
+                    "css",
+                    &[2, 3],
+                    HighlightTone::Bad,
+                ),
                 is_code: true,
+                is_raw_html: true,
             },
             TabItem {
                 id: "budget".into(),
                 label: "Bundle budget".into(),
-                content: r#"/* Rejected at cargo build when max_css_bytes / max_js_bytes trips */
+                content: highlight_code(
+                    r#"/* Rejected at cargo build when max_css_bytes / max_js_bytes trips */
 css-kit error: CSS bundle size (71204 B) exceeds configured budget (65536 B)
-css-kit js error: Client JS bundle size (19412 B) exceeds configured budget (16384 B)"#
-                    .into(),
+css-kit js error: Client JS bundle size (19412 B) exceeds configured budget (16384 B)"#,
+                    "txt",
+                    &[],
+                    HighlightTone::Bad,
+                ),
                 is_code: true,
+                is_raw_html: true,
             },
         ],
         list_class: Some(s::CODE_TAB_LIST.into()),
@@ -185,6 +246,60 @@ css-kit js error: Client JS bundle size (19412 B) exceeds configured budget (163
         code_class: Some(s::CODE_PRE.into()),
         root_class: None,
     };
+
+    let before_modal_html = highlight_code(
+        r#"<!-- templates/modals.html -->
+<div class="modal-box" data-modal="edit">
+  <button data-action="close-modal">×</button>
+</div>
+
+/* static/css/app.css (global scope) */
+.modal-box { background: #1a2026 !important; }
+
+// static/js/app.js (global listener)
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-action="close-modal"]')) {
+    // hope this still matches after a swap
+  }
+});
+document.body.addEventListener('htmx:afterSwap', rebind);"#,
+        "js",
+        &[7, 15],
+        HighlightTone::Bad,
+    );
+
+    let after_modal_html = highlight_code(
+        r#"// dialog/dialog.rs (typed constant, zero typos)
+<ck-dialog data-dialog-id=(id)>
+  <dialog class=(s::DIALOG)>...</dialog>
+</ck-dialog>
+
+/* dialog/dialog.module.css (hashed + token-checked) */
+.dialog { background: var(--demo-surface); }
+
+// dialog/dialog.client.js (browser-native lifecycle)
+class CkDialog extends HTMLElement {
+  connectedCallback() { /* auto-runs on HTMX swap */ }
+  disconnectedCallback() { this._ac.abort(); }
+}
+customElements.define('ck-dialog', CkDialog);"#,
+        "js",
+        &[3, 7, 11],
+        HighlightTone::Good,
+    );
+
+    let deploy_dev_html = highlight_code(
+        "css-kit-site serve --dev --bind 0.0.0.0:8796",
+        "sh",
+        &[1],
+        HighlightTone::Neutral,
+    );
+    let deploy_export_html = highlight_code(
+        "css-kit-site export dist\n# index.html, tokens.css, kit.<hash>.css/js, fonts/",
+        "sh",
+        &[1],
+        HighlightTone::Neutral,
+    );
 
     let playground = SkinPlayground;
 
@@ -477,39 +592,12 @@ css-kit js error: Client JS bundle size (19412 B) exceeds configured budget (163
                         <div class=(s::COMPARE_CODE_GRID)>
                             <div class=(s::CODE_CARD)>
                                 <div class=(s::CODE_CARD_HEAD_BAD)>"Askama / traditional MPA — 3 distant global files"</div>
-                                <pre class=(s::CODE_PRE)><code>r#"<!-- templates/modals.html -->
-<div class="modal-box" data-modal="edit">
-  <button data-action="close-modal">×</button>
-</div>
-
-/* static/css/app.css (global scope) */
-.modal-box { background: #1a2026 !important; }
-
-// static/js/app.js (global listener)
-document.addEventListener('click', (e) => {
-  if (e.target.closest('[data-action="close-modal"]')) {
-    // hope this still matches after a swap
-  }
-});
-document.body.addEventListener('htmx:afterSwap', rebind);"#</code></pre>
+                                <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(before_modal_html.as_str()))</code></pre>
                             </div>
 
                             <div class=(s::CODE_CARD)>
                                 <div class=(s::CODE_CARD_HEAD_GOOD)>"css-kit + hypertext — 1 cohesive component"</div>
-                                <pre class=(s::CODE_PRE)><code>r#"// dialog/dialog.rs (typed constant, zero typos)
-<ck-dialog data-dialog-id=(id)>
-  <dialog class=(s::DIALOG)>...</dialog>
-</ck-dialog>
-
-/* dialog/dialog.module.css (hashed + token-checked) */
-.dialog { background: var(--demo-surface); }
-
-// dialog/dialog.client.js (browser-native lifecycle)
-class CkDialog extends HTMLElement {
-  connectedCallback() { /* auto-runs on HTMX swap */ }
-  disconnectedCallback() { this._ac.abort(); }
-}
-customElements.define('ck-dialog', CkDialog);"#</code></pre>
+                                <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(after_modal_html.as_str()))</code></pre>
                             </div>
                         </div>
 
@@ -651,7 +739,7 @@ customElements.define('ck-dialog', CkDialog);"#</code></pre>
                             <span class=(s::EYEBROW)>"08 · Honest Comparisons"</span>
                             <h2 class=(s::H2)>"Honest comparisons"</h2>
                             <p class=(s::SECTION_LEAD)>
-                                "No single UI architecture wins every project. Here is where each popular alternative genuinely shines—and where css-kit wins instead."
+                                "No single UI architecture wins every project. Here is where each alternative genuinely shines—and note that css-kit itself is hypermedia-agnostic: it pairs cleanly with plain HTML (this site uses zero HTMX), HTMX + Idiomorph, or Datastar."
                             </p>
                         </div>
 
@@ -744,21 +832,21 @@ customElements.define('ck-dialog', CkDialog);"#</code></pre>
                             </article>
 
                             <article class=(s::COMPARE_ITEM)>
-                                <h3 class=(s::COMPARE_TITLE)>"Datastar"</h3>
+                                <h3 class=(s::COMPARE_TITLE)>"Companion hypermedia: HTMX + Idiomorph vs. Datastar (not a competitor)"</h3>
                                 <div class=(s::COMPARE_COLS)>
                                     <div>
-                                        <p class=(s::COMPARE_LABEL)>"Where it shines"</p>
+                                        <p class=(s::COMPARE_LABEL)>"Works with both (css-kit is agnostic)"</p>
                                         <ul class=(s::BULLETS)>
-                                            <li>"Very terse inline reactive signals combined with SSE morphing in one ~14 KB script."</li>
-                                            <li>"Excellent fit for live multiplayer dashboards driven by continuous server push."</li>
+                                            <li>"css-kit only owns scoped CSS, design tokens, and Light-DOM Custom Elements—zero dependency on HTMX (this site ships neither)."</li>
+                                            <li>"Light-DOM Custom Elements auto-mount cleanly after HTMX/Idiomorph swaps, Datastar SSE patches, or plain page loads."</li>
                                         </ul>
                                     </div>
                                     <div>
-                                        <p class=(s::COMPARE_LABEL_WIN)>"Where css-kit wins"</p>
+                                        <p class=(s::COMPARE_LABEL_WIN)>"Why our reference stack defaults to HTMX + Idiomorph (and when Datastar fits)"</p>
                                         <ul class=(s::BULLETS)>
-                                            <li>"Strict zero-eval CSP without nonce-stamping attribute expressions on untrusted user HTML."</li>
-                                            <li>"Real .client.js syntax with proper stack traces instead of string expressions in HTML attributes."</li>
-                                            <li>"Natural fit for URL-driven, cacheable pages instead of holding SSE streams open everywhere."</li>
+                                            <li>"HTMX + Idiomorph keeps strict zero-eval CSP without nonce-stamping HTML attributes on untrusted user content."</li>
+                                            <li>"Real .client.js files give proper stack traces and natural fit for URL-driven, cacheable pages."</li>
+                                            <li>"Swap in Datastar when you want continuous SSE server push and inline reactive signals on live multiplayer dashboards."</li>
                                         </ul>
                                     </div>
                                 </div>
@@ -783,7 +871,7 @@ customElements.define('ck-dialog', CkDialog);"#</code></pre>
                                         button_class: Some(s::COPY_BTN.into()),
                                     })
                                 </div>
-                                <pre class=(s::CODE_PRE)><code>"css-kit-site serve --dev --bind 0.0.0.0:8796"</code></pre>
+                                <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(deploy_dev_html.as_str()))</code></pre>
                             </div>
                             <div class=(s::CODE_CARD)>
                                 <div class=(s::CODE_CARD_HEAD_ROW)>
@@ -793,7 +881,7 @@ customElements.define('ck-dialog', CkDialog);"#</code></pre>
                                         button_class: Some(s::COPY_BTN.into()),
                                     })
                                 </div>
-                                <pre class=(s::CODE_PRE)><code>"css-kit-site export dist\n# index.html, tokens.css, kit.<hash>.css/js, fonts/"</code></pre>
+                                <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(deploy_export_html.as_str()))</code></pre>
                             </div>
                         </div>
                     </section>

@@ -726,12 +726,49 @@
 
 .codePre {
   margin: 0;
-  padding: 16px;
+  padding: 12px 0;
   overflow-x: auto;
   font-size: 0.82rem;
   line-height: 1.55;
   color: var(--site-ink);
   font-variant-ligatures: none;
+}
+
+.codeLine,
+.codeLineFocus,
+.codeLineGood,
+.codeLineBad {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 12px;
+  padding: 1px 16px 1px 10px;
+}
+
+.codeLineFocus {
+  background: var(--site-focus-line-bg);
+  box-shadow: inset 3px 0 0 var(--site-focus-line-bar);
+}
+
+.codeLineGood {
+  background: var(--site-ok-bg);
+  box-shadow: inset 3px 0 0 var(--site-ok-fg);
+}
+
+.codeLineBad {
+  background: var(--site-err-bg);
+  box-shadow: inset 3px 0 0 var(--site-err-fg);
+}
+
+.codeLineNum {
+  text-align: right;
+  color: var(--site-ink-3);
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.codeLineText {
+  white-space: pre;
 }
 
 .takeaways {

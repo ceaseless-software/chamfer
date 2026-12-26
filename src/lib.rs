@@ -85,16 +85,22 @@ mod tests {
             "<ck-copy",
             "Further Reading · Practitioner Evidence",
             "Askama Issue #826",
+            "hypermedia-agnostic",
+            "hl-k",
         ] {
             assert!(html.contains(phrase), "missing thesis phrase {phrase}");
         }
+        assert!(
+            !html.contains("<span style="),
+            "unexpected inline style on highlighted span"
+        );
 
         for heading in [
             "Askama / Tera / Maud + Global CSS",
             "Tailwind CSS",
             "React / Vue / Next.js",
             "Leptos / Dioxus (Rust WASM)",
-            "Datastar",
+            "Companion hypermedia: HTMX + Idiomorph vs. Datastar (not a competitor)",
         ] {
             assert!(html.contains(heading), "missing comparison {heading}");
         }
