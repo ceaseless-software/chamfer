@@ -234,10 +234,19 @@ version = "0.1.0"
 dependencies = [
  "axum",
  "chamfer",
+ "chamfer-ui",
  "hypertext",
  "syntect",
  "tokio",
  "tower-http",
+]
+
+[[package]]
+name = "chamfer-ui"
+version = "0.1.0"
+dependencies = [
+ "chamfer",
+ "hypertext",
 ]
 
 [[package]]

@@ -16,8 +16,27 @@ pub const SITE_CSS_HASH: &str = include_str!(concat!(env!("OUT_DIR"), "/site.bun
 pub const SITE_JS: &str = include_str!(concat!(env!("OUT_DIR"), "/site.bundle.js"));
 pub const SITE_JS_HASH: &str = include_str!(concat!(env!("OUT_DIR"), "/site.bundle.js.hash"));
 
+pub fn combined_js() -> String {
+    format!("{}\n{}", chamfer_ui::CLIENT_JS, SITE_JS)
+}
+
+pub fn combined_js_hash() -> String {
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for byte in combined_js().bytes() {
+        hash ^= u64::from(byte);
+        hash = hash.wrapping_mul(0x0100_0000_01b3);
+    }
+    format!("{hash:016x}")[..12].to_string()
+}
+
 pub fn render_index(asset_prefix: &str) -> String {
-    site::page::render_site(asset_prefix)
+    let js_hash = combined_js_hash();
+    site::page::render_site(asset_prefix, &js_hash)
+}
+
+pub fn render_primitives(asset_prefix: &str) -> String {
+    let js_hash = combined_js_hash();
+    site::primitives_page::render_primitives_page(asset_prefix, &js_hash)
 }
 
 #[cfg(test)]
@@ -29,10 +48,11 @@ mod tests {
         assert!(SITE_CSS.starts_with("@layer chamfer_site {"));
         assert!(!SITE_CSS.contains("!important"));
         assert_eq!(SITE_CSS_HASH.len(), 12);
-        assert!(SITE_JS.starts_with("\"use strict\";\n"));
-        assert!(!SITE_JS.contains("eval("));
-        assert!(!SITE_JS.contains("attachShadow("));
-        assert_eq!(SITE_JS_HASH.len(), 12);
+        let js = combined_js();
+        assert!(js.starts_with("\"use strict\";\n"));
+        assert!(!js.contains("eval("));
+        assert!(!js.contains("attachShadow("));
+        assert_eq!(combined_js_hash().len(), 12);
     }
 
     #[test]
@@ -64,7 +84,6 @@ mod tests {
 
         for phrase in [
             "SPA vs SSR vs content sites",
-            "PARSE + HYDRATE",
             "FINAL HTML + 16 KB",
             "If you use Askama today",
             "LLVM release-compile wall",
@@ -79,7 +98,6 @@ mod tests {
             "build-pipeline-mobile-title",
             "stack-quadrant-title",
             "stack-quadrant-mobile-title",
-            "EXPLORER · TRADITIONAL RUST TEMPLATES",
             "EXPLORER · CHAMFER COMPONENT WORKSPACE",
             "zero package.json / node_modules",
             "Browser targets &amp; modern CSS",
@@ -98,6 +116,9 @@ mod tests {
             "max_css_bytes",
             "out_tokens_rs_path",
             "hl-k",
+            "Go + Templ (+ HTMX / Datastar)",
+            "href=\"#src-10\"",
+            "href=\"#src-11\"",
         ] {
             assert!(html.contains(phrase), "missing thesis phrase {phrase}");
         }
@@ -108,6 +129,7 @@ mod tests {
 
         for heading in [
             "Askama / Tera / Maud + Global CSS",
+            "Go + Templ (+ HTMX / Datastar)",
             "Tailwind CSS",
             "React / Vue / Next.js",
             "Leptos / Dioxus (Rust WASM)",
@@ -127,7 +149,7 @@ mod tests {
         }
         assert!(html.contains("<ch-tabs"));
         assert!(html.contains("<ch-dialog"));
-        assert!(html.contains("<ch-disclosure"));
+        assert!(html.contains("<ch-collapsible"));
         assert!(html.contains("<ch-theme-sandbox"));
         assert!(!html.contains("css-kit"), "leftover css-kit in HTML");
         assert!(!html.contains("css_kit"), "leftover css_kit in HTML");
@@ -153,8 +175,11 @@ mod tests {
             "https://data-star.dev/reference/security#csp-mode",
             "https://github.com/starfederation/datastar/issues/1142",
             "https://htmx.org/docs/#security",
+            "https://templ.guide/syntax-and-usage/css-style-management/",
+            "https://github.com/a-h/templ/issues/740",
+            "https://discord.com/blog/why-discord-is-switching-from-go-to-rust",
         ] {
-            assert!(html.contains(needle), "missing CSP/source needle {needle}");
+            assert!(html.contains(needle), "missing source needle {needle}");
         }
     }
 }

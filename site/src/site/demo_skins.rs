@@ -1,7 +1,7 @@
 use crate::{
     primitives::{
+        collapsible::Collapsible,
         dialog::Dialog,
-        disclosure::Disclosure,
         tabs::{TabItem, Tabs},
         theme_sandbox::ThemeSandbox,
     },
@@ -27,7 +27,7 @@ impl Renderable for SkinPlayground {
                 TabItem {
                     id: "guides".into(),
                     label: "Guides".into(),
-                    content: "Structured documentation lives beside discussions using the exact same headless <ch-tabs>, <ch-disclosure>, and <ch-dialog> primitives.".into(),
+                    content: "Structured documentation lives beside discussions using the exact same headless <ch-tabs>, <ch-collapsible>, and <ch-dialog> primitives.".into(),
                     is_code: false,
                     is_raw_html: false,
                 },
@@ -44,12 +44,15 @@ impl Renderable for SkinPlayground {
             tab_class: Some(d::TAB.into()),
             panel_class: Some(d::PANEL.into()),
             code_class: None,
+            ..Default::default()
         };
 
-        let disclosure = Disclosure {
+        let disclosure = Collapsible {
             id: "demo-filter".into(),
             trigger_label: "Filter view".into(),
-            wrapper_class: Some(d::DISCLOSURE.into()),
+            default_open: false,
+            disabled: false,
+            root_class: Some(d::DISCLOSURE.into()),
             trigger_class: Some(d::BTN_SECONDARY.into()),
             panel_class: Some(d::POPOVER.into()),
             children: rsx! {

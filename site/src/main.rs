@@ -6,7 +6,10 @@ use axum::{
     Router,
 };
 use chamfer::{compile_styles, CompileConfig};
-use chamfer_site::{render_index, SITE_CSS, SITE_CSS_HASH, SITE_JS, SITE_JS_HASH, TOKENS_CSS};
+use chamfer_site::{
+    combined_js, combined_js_hash, render_index, render_primitives, SITE_CSS, SITE_CSS_HASH,
+    TOKENS_CSS,
+};
 use std::{
     fs,
     path::{Path as FsPath, PathBuf},
@@ -150,6 +153,14 @@ async fn index(State(state): State<AppState>) -> Html<String> {
     Html(html)
 }
 
+async fn primitives_view(State(state): State<AppState>) -> Html<String> {
+    let mut html = render_primitives("/assets");
+    if state.dev.is_some() {
+        html = html.replace("</body>", &format!("{DEV_RELOAD_SCRIPT}</body>"));
+    }
+    Html(html)
+}
+
 async fn dev_version(State(state): State<AppState>) -> Response {
     if let Some(dev) = &state.dev {
         if let Ok(guard) = dev.read() {
@@ -229,7 +240,7 @@ async fn kit_js() -> Response {
                 HeaderValue::from_static("public, max-age=31536000, immutable"),
             ),
         ],
-        SITE_JS,
+        combined_js(),
     )
         .into_response()
 }
@@ -261,13 +272,15 @@ fn export_static(out_dir: &FsPath) -> Result<(), String> {
     fs::create_dir_all(&fonts_dir).map_err(|e| format!("create dir: {e}"))?;
 
     let html = render_index(".");
+    let js = combined_js();
+    let js_hash = combined_js_hash();
     let css_name = format!("chamfer.{SITE_CSS_HASH}.css");
-    let js_name = format!("chamfer.{SITE_JS_HASH}.js");
+    let js_name = format!("chamfer.{js_hash}.js");
 
     fs::write(out_dir.join("index.html"), html.as_bytes()).map_err(|e| e.to_string())?;
     fs::write(out_dir.join("tokens.css"), TOKENS_CSS.as_bytes()).map_err(|e| e.to_string())?;
     fs::write(out_dir.join(&css_name), SITE_CSS.as_bytes()).map_err(|e| e.to_string())?;
-    fs::write(out_dir.join(&js_name), SITE_JS.as_bytes()).map_err(|e| e.to_string())?;
+    fs::write(out_dir.join(&js_name), js.as_bytes()).map_err(|e| e.to_string())?;
     fs::write(fonts_dir.join("mona-sans-vf.woff2"), FONT_REGULAR).map_err(|e| e.to_string())?;
     fs::write(fonts_dir.join("mona-sans-vf-italic.woff2"), FONT_ITALIC)
         .map_err(|e| e.to_string())?;
@@ -280,7 +293,7 @@ fn export_static(out_dir: &FsPath) -> Result<(), String> {
         html.len(),
         TOKENS_CSS.len(),
         SITE_CSS.len(),
-        SITE_JS.len(),
+        js.len(),
     );
     Ok(())
 }
@@ -305,8 +318,9 @@ async fn main() {
             } else {
                 "127.0.0.1:8796"
             };
+            let js_hash = combined_js_hash();
             let css_route = format!("/assets/chamfer.{SITE_CSS_HASH}.css");
-            let js_route = format!("/assets/chamfer.{SITE_JS_HASH}.js");
+            let js_route = format!("/assets/chamfer.{js_hash}.js");
 
             let dev = if dev_mode {
                 let assets = Arc::new(RwLock::new(DevAssets {
@@ -324,6 +338,7 @@ async fn main() {
 
             let app = Router::new()
                 .route("/", get(index))
+                .route("/primitives", get(primitives_view))
                 .route("/healthz", get(healthz))
                 .route("/dev/version", get(dev_version))
                 .route("/assets/tokens.css", get(tokens_css))

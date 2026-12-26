@@ -12,7 +12,7 @@ use crate::{
         },
     },
     styles::page as s,
-    SITE_CSS_HASH, SITE_JS_HASH,
+    SITE_CSS_HASH,
 };
 use hypertext::{prelude::*, Raw};
 
@@ -63,11 +63,11 @@ fn gov_split(
     .into_inner()
 }
 
-pub fn render_site(asset_prefix: &str) -> String {
+pub fn render_site(asset_prefix: &str, js_hash: &str) -> String {
     let prefix = asset_prefix.trim_end_matches('/');
     let tokens_href = format!("{prefix}/tokens.css");
     let css_href = format!("{prefix}/chamfer.{SITE_CSS_HASH}.css");
-    let js_href = format!("{prefix}/chamfer.{SITE_JS_HASH}.js");
+    let js_href = format!("{prefix}/chamfer.{js_hash}.js");
 
     let anatomy_tabs = Tabs {
         id_prefix: "anatomy".into(),
@@ -137,7 +137,7 @@ customElements.define('ch-dialog', ChDialog);"#,
         tab_class: Some(s::CODE_TAB.into()),
         panel_class: Some(s::CODE_PANEL.into()),
         code_class: Some(s::CODE_PRE.into()),
-        root_class: None,
+        ..Default::default()
     };
 
     let governance_tabs = Tabs {
@@ -348,7 +348,7 @@ customElements.define('ch-dialog', ChDialog);"#,
         tab_class: Some(s::CODE_TAB.into()),
         panel_class: Some(s::CODE_PANEL.into()),
         code_class: Some(s::CODE_PRE.into()),
-        root_class: None,
+        ..Default::default()
     };
 
     let before_modal_html = highlight_code(
@@ -808,6 +808,9 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                             </p>
                         </div>
                         (&playground)
+                        <p class=(s::BODY_SM)>
+                            <a href="/primitives" class=(s::CITE_PHRASE)>"Open the interactive 14-primitive chamfer-ui harness →"</a>
+                        </p>
                     </section>
 
                     <section id="capabilities" class=(s::SECTION)>
@@ -989,6 +992,27 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                             </article>
 
                             <article class=(s::COMPARE_ITEM)>
+                                <h3 class=(s::COMPARE_TITLE)>"Go + Templ (+ HTMX / Datastar)"</h3>
+                                <div class=(s::COMPARE_COLS)>
+                                    <div>
+                                        <p class=(s::COMPARE_LABEL)>"Where it shines"</p>
+                                        <ul class=(s::BULLETS)>
+                                            <li>"Fast compile times, shallow human learning curve, and simple goroutine DX."</li>
+                                            <li>"Mature community starter kits for HTMX and Datastar."</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <p class=(s::COMPARE_LABEL_WIN)>"Where Rust + Chamfer wins"</p>
+                                        <ul class=(s::BULLETS)>
+                                            <li><strong>"Built for the age of AI agents:"</strong>" Go's main edge was human typing DX. Agents write Rust effortlessly while benefiting massively from a stricter compiler—exhaustive enum UI states, no nil/zero-value drift, and #[deny(dead_code)] on unused CSS classes."</li>
+                                            <li>"Real compile-time CSS Modules & AST governance: templ's built-in css blocks lack :hover, nesting, and @media (proposed for deprecation in "<a href="#src-10" class=(s::CITE_PHRASE)>"a-h/templ#740"</a>"), pushing apps back to untyped Tailwind/global CSS; Chamfer compiles full modern CSS inside Cargo with zero templ generate codegen step."</li>
+                                            <li>"Faster, deterministic runtime: single Rust binary with no GC tail-latency cliffs under load ("<a href="#src-11" class=(s::CITE_PHRASE)>"lower memory and predictable p99 latency"</a>")."</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <article class=(s::COMPARE_ITEM)>
                                 <h3 class=(s::COMPARE_TITLE)>"Tailwind CSS"</h3>
                                 <div class=(s::COMPARE_COLS)>
                                     <div>
@@ -1088,6 +1112,8 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                     <span>"Live dev server with CSS hot-swap"</span>
                                     (CopyButton {
                                         text: "chamfer-site serve --dev --bind 0.0.0.0:8796".into(),
+                                        label: "Copy".into(),
+                                        copied_label: "Copied".into(),
                                         button_class: Some(s::COPY_BTN.into()),
                                     })
                                 </div>
@@ -1098,6 +1124,8 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                     <span>"Static export (Cloudflare Pages)"</span>
                                     (CopyButton {
                                         text: "chamfer-site export dist".into(),
+                                        label: "Copy".into(),
+                                        copied_label: "Copied".into(),
                                         button_class: Some(s::COPY_BTN.into()),
                                     })
                                 </div>
@@ -1304,6 +1332,24 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                     " and "
                                     <code>"'unsafe-inline'"</code>
                                     "."
+                                </div>
+                            </li>
+                            <li id="src-10" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[10]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://templ.guide/syntax-and-usage/css-style-management/" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Go Templ CSS Style Management Docs"</a>
+                                    " & "
+                                    <a href="https://github.com/a-h/templ/issues/740" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"a-h/templ Issue #740"</a>
+                                    ": Documents built-in "
+                                    <code>"css"</code>
+                                    " template limitations (no pseudo-classes, nesting, or media queries) and the maintainer proposal to deprecate CSS components."
+                                </div>
+                            </li>
+                            <li id="src-11" class=(s::SOURCE_ITEM)>
+                                <span class=(s::SOURCE_NUM)>"[11]"</span>
+                                <div class=(s::SOURCE_BODY)>
+                                    <a href="https://discord.com/blog/why-discord-is-switching-from-go-to-rust" class=(s::SOURCE_LINK) target="_blank" rel="noopener noreferrer">"Discord Engineering — Why Discord is Switching from Go to Rust"</a>
+                                    ": Real-world evidence on Go GC tail-latency spikes versus Rust's deterministic performance and lower memory footprint."
                                 </div>
                             </li>
                         </ol>

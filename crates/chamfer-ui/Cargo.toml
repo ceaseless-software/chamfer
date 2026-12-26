@@ -1,0 +1,15 @@
+[package]
+name = "chamfer-ui"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+readme = "../../README.md"
+description = "Unstyled, WAI-ARIA accessible headless UI primitives for server-rendered Rust (hypertext + Light-DOM Custom Elements)."
+keywords = ["ui", "headless", "accessibility", "ssr", "web-components"]
+categories = ["web-programming", "accessibility"]
+
+[dependencies]
+hypertext = "0.12.1"
+
+[build-dependencies]
+chamfer = { path = "../chamfer" }

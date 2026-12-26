@@ -10,6 +10,13 @@ class ChDialog extends HTMLElement {
 
     let lastOpener = null;
 
+    const setState = (state) => {
+      this.dataset.state = state;
+      dialog.dataset.state = state;
+    };
+
+    setState(dialog.open ? 'open' : 'closed');
+
     document.addEventListener(
       'click',
       (event) => {
@@ -20,6 +27,7 @@ class ChDialog extends HTMLElement {
           lastOpener = opener;
           if (typeof dialog.showModal === 'function' && !dialog.open) {
             dialog.showModal();
+            setState('open');
           }
         }
       },
@@ -29,8 +37,12 @@ class ChDialog extends HTMLElement {
     dialog.addEventListener(
       'click',
       (event) => {
+        if (event.target === dialog) {
+          dialog.close();
+          return;
+        }
         const el = event.target instanceof Element ? event.target : null;
-        if (event.target === dialog || el?.closest('[data-dialog-close]')) {
+        if (el?.closest('[data-dialog-close]')) {
           dialog.close();
         }
       },
@@ -40,7 +52,8 @@ class ChDialog extends HTMLElement {
     dialog.addEventListener(
       'close',
       () => {
-        if (lastOpener instanceof HTMLElement) {
+        setState('closed');
+        if (lastOpener && typeof lastOpener.focus === 'function' && lastOpener.isConnected) {
           lastOpener.focus();
         }
       },

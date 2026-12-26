@@ -23,10 +23,11 @@ impl<R: Renderable> Renderable for Dialog<R> {
     fn render_to(&self, buffer: &mut hypertext::Buffer) {
         let title_id = format!("{}-title", self.id);
         rsx! {
-            <ch-dialog data-dialog-id=(self.id.as_str())>
+            <ch-dialog data-dialog-id=(self.id.as_str()) data-state="closed">
                 <dialog
                     class=(self.dialog_class.as_deref())
                     aria-labelledby=(title_id.as_str())
+                    data-state="closed"
                 >
                     <div class=(self.header_class.as_deref())>
                         <h3 id=(title_id) class=(self.title_class.as_deref())>(self.title.as_str())</h3>

@@ -8,6 +8,7 @@ license = "MIT"
 [dependencies]
 axum = "0.8"
 chamfer = { path = "../crates/chamfer" }
+chamfer-ui = { path = "../crates/chamfer-ui" }
 hypertext = "0.12.1"
 syntect = { version = "5", default-features = false, features = ["default-fancy"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "time"] }
