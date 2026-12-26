@@ -81,6 +81,10 @@
   --term-exit-fg: #fca5a5;
   --site-shadow-sm: 0 1px 2px rgb(19 22 27 / 5%);
   --site-shadow-md: 0 10px 28px -12px rgb(19 22 27 / 12%), 0 2px 6px rgb(19 22 27 / 4%);
+  --switch-track-off: light-dark(#c4ccd6, #2b3540);
+  --switch-thumb-off: light-dark(#ffffff, #dde4ec);
+  --switch-thumb-on: light-dark(#ffffff, #10151a);
+  --switch-thumb-shadow: light-dark(0 1px 3px rgb(19 22 27 / 24%), 0 1px 3px rgb(0 0 0 / 45%));
 
   accent-color: var(--site-accent);
   scrollbar-color: light-dark(#9ba8b8, #4a5562) light-dark(#eaebe7, #111519);

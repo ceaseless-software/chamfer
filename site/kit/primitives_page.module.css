@@ -1283,7 +1283,7 @@
   padding: 2px;
   border: 1px solid var(--site-border-strong);
   border-radius: 999px;
-  background: var(--site-surface-2);
+  background: var(--switch-track-off);
   display: inline-flex;
   align-items: center;
   cursor: pointer;
@@ -1299,12 +1299,13 @@
   width: 18px;
   height: 18px;
   border-radius: 999px;
-  background: var(--site-surface);
-  box-shadow: var(--site-shadow-sm);
+  background: var(--switch-thumb-off);
+  box-shadow: var(--switch-thumb-shadow);
   transform: translateX(0);
-  transition: transform 180ms var(--ease-out);
+  transition: transform 180ms var(--ease-out), background-color 180ms var(--ease-out);
 
   &[data-state="checked"] {
+    background: var(--switch-thumb-on);
     transform: translateX(20px);
   }
 }
