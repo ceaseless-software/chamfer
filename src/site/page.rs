@@ -1,6 +1,12 @@
 use crate::{
     primitives::tabs::{TabItem, Tabs},
-    site::demo_skins::SkinPlayground,
+    site::{
+        demo_skins::SkinPlayground,
+        diagrams::{
+            BuildPipelineDiagram, SilosVsComponentsDiagram, SsrSequenceDiagram,
+            StackQuadrantDiagram,
+        },
+    },
     styles::page as s,
     SITE_CSS_HASH, SITE_JS_HASH,
 };
@@ -200,57 +206,7 @@ error: constant `UNUSED_LEGACY_BOX` is never used"#
                             </p>
                         </div>
 
-                        <div class=(s::DIAGRAM_GRID)>
-                            <figure class=(s::DIAGRAM_CARD)>
-                                <figcaption class=(s::DIAGRAM_TITLE)>"Organized by technology (traditional server templates)"</figcaption>
-                                <p class=(s::DIAGRAM_DESC)>"One UI feature is scattered across three distant global silos. Touching one style risks breaking another page, and nobody dares delete old CSS or JS."</p>
-                                <div class=(s::SILO_LIST)>
-                                    <div class=(s::SILO_BOX)>
-                                        <span class=(s::SILO_PATH)>"templates/page.html"</span>
-                                        <span class=(s::SILO_NOTE)>"String class names like \"modal-box\" with no compiler check."</span>
-                                    </div>
-                                    <div class=(s::SILO_BOX)>
-                                        <span class=(s::SILO_PATH)>"static/css/app.css (6,000+ lines)"</span>
-                                        <span class=(s::SILO_NOTE)>"Global cascade. Specificity fights. Dead selectors stay forever."</span>
-                                    </div>
-                                    <div class=(s::SILO_BOX)>
-                                        <span class=(s::SILO_PATH)>"static/js/app.js (800+ lines)"</span>
-                                        <span class=(s::SILO_NOTE)>"Global click switch statements + manual htmx:afterSwap re-binding."</span>
-                                    </div>
-                                </div>
-                                <p class=(s::DIAGRAM_VERDICT_BAD)>"Result: delete one widget and leftover CSS/JS silently rots behind it."</p>
-                            </figure>
-
-                            <figure class=(s::DIAGRAM_CARD_GOOD)>
-                                <figcaption class=(s::DIAGRAM_TITLE)>"Organized by concern (css-kit component model)"</figcaption>
-                                <p class=(s::DIAGRAM_DESC)>"Each widget owns its markup, scoped CSS, and Light-DOM behavior in one folder—just like a Vue SFC or React CSS Module—compiled directly by Cargo."</p>
-                                <div class=(s::COMPONENT_STACK)>
-                                    <div class=(s::COMPONENT_BOX)>
-                                        <span class=(s::SILO_PATH)>"primitives/dialog/"</span>
-                                        <div class=(s::FILE_ROW)>
-                                            <span class=(s::FILE_CHIP)>"dialog.rs"</span>
-                                            <span class=(s::FILE_CHIP)>"dialog.module.css"</span>
-                                            <span class=(s::FILE_CHIP)>"dialog.client.js"</span>
-                                        </div>
-                                    </div>
-                                    <div class=(s::COMPONENT_BOX)>
-                                        <span class=(s::SILO_PATH)>"primitives/tabs/"</span>
-                                        <div class=(s::FILE_ROW)>
-                                            <span class=(s::FILE_CHIP)>"tabs.rs"</span>
-                                            <span class=(s::FILE_CHIP)>"tabs.module.css"</span>
-                                            <span class=(s::FILE_CHIP)>"tabs.client.js"</span>
-                                        </div>
-                                    </div>
-                                    <div class=(s::ARROW_ROW) aria-hidden="true">"↓  cargo build (Lightning CSS + CSP JS bundler)"</div>
-                                    <div class=(s::OUTPUT_ROW)>
-                                        <span class=(s::OUT_CHIP)>"Typed Rust constants"</span>
-                                        <span class=(s::OUT_CHIP)>"kit.<hash>.css"</span>
-                                        <span class=(s::OUT_CHIP)>"kit.<hash>.js"</span>
-                                    </div>
-                                </div>
-                                <p class=(s::DIAGRAM_VERDICT_GOOD)>"Result: delete one folder and the feature—HTML, CSS, and JS—is cleanly gone."</p>
-                            </figure>
-                        </div>
+                        (SilosVsComponentsDiagram)
                     </section>
 
                     <section id="apps-vs-sites" class=(s::SECTION)>
@@ -261,35 +217,7 @@ error: constant `UNUSED_LEGACY_BOX` is never used"#
                             </p>
                         </div>
 
-                        <div class=(s::PIPELINE_CARD)>
-                            <div class=(s::PIPELINE_TRACK)>
-                                <div class=(s::PIPELINE_LABEL_BAD)>"React / Vue / Next.js SSR"</div>
-                                <div class=(s::PIPELINE_STEPS)>
-                                    <span class=(s::PIPE_STEP)>"1. Server renders HTML + duplicate JSON payload"</span>
-                                    <span class=(s::PIPE_ARROW) aria-hidden="true">"→"</span>
-                                    <span class=(s::PIPE_STEP_BAD)>"2. Download 150–300 KB JS bundle"</span>
-                                    <span class=(s::PIPE_ARROW) aria-hidden="true">"→"</span>
-                                    <span class=(s::PIPE_STEP_BAD)>"3. Parse & execute framework runtime"</span>
-                                    <span class=(s::PIPE_ARROW) aria-hidden="true">"→"</span>
-                                    <span class=(s::PIPE_STEP_BAD)>"4. Hydrate DOM a 2nd time"</span>
-                                    <span class=(s::PIPE_ARROW) aria-hidden="true">"→"</span>
-                                    <span class=(s::PIPE_STEP)>"5. Interactive"</span>
-                                </div>
-                            </div>
-
-                            <div class=(s::PIPELINE_TRACK)>
-                                <div class=(s::PIPELINE_LABEL_GOOD)>"css-kit + hypertext Rust SSR"</div>
-                                <div class=(s::PIPELINE_STEPS)>
-                                    <span class=(s::PIPE_STEP_GOOD)>"1. Rust renders final HTML in µs"</span>
-                                    <span class=(s::PIPE_ARROW) aria-hidden="true">"→"</span>
-                                    <span class=(s::PIPE_STEP_GOOD)>"2. ~2–15 KB hashed CSS + tiny Light-DOM JS"</span>
-                                    <span class=(s::PIPE_ARROW) aria-hidden="true">"→"</span>
-                                    <span class=(s::PIPE_STEP_GOOD)>"3. Zero hydration pass"</span>
-                                    <span class=(s::PIPE_ARROW) aria-hidden="true">"→"</span>
-                                    <span class=(s::PIPE_STEP_GOOD)>"4. Interactive immediately"</span>
-                                </div>
-                            </div>
-                        </div>
+                        (SsrSequenceDiagram)
 
                         <ul class=(s::TAKEAWAYS)>
                             <li><strong>"No double-shipping data:"</strong>" JS frameworks with SSR send the rendered HTML so crawlers can read it, then serialize the same data again as JSON so the client can rebuild the same DOM in memory. css-kit sends the HTML once."</li>
@@ -388,6 +316,7 @@ customElements.define('ck-dialog', CkDialog);"#</code></pre>
                                 "Style guides drift the moment multiple people—or multiple AI coding agents—ship UI quickly. Moving six core rules into the build-time AST compiler turns taste and CSP discipline into hard compile checks."
                             </p>
                         </div>
+                        (BuildPipelineDiagram)
                         <div class=(s::CODE_CARD)>
                             (&governance_tabs)
                         </div>
@@ -450,6 +379,8 @@ customElements.define('ck-dialog', CkDialog);"#</code></pre>
                                 "No single UI architecture wins every project. Here is where each popular alternative genuinely shines—and where css-kit wins instead."
                             </p>
                         </div>
+
+                        (StackQuadrantDiagram)
 
                         <div class=(s::COMPARE_LIST)>
                             <article class=(s::COMPARE_ITEM)>

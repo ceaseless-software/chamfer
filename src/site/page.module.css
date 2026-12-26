@@ -164,197 +164,47 @@
   max-width: 72ch;
 }
 
-/* Architecture side-by-side diagrams */
-.diagramGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-}
-
-.diagramCard,
-.diagramCardGood {
+/* Inline SVG diagram wrapper (diagram-design skill output) */
+.diagramFigure {
   margin: 0;
-  padding: 22px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  background: var(--site-surface);
+  gap: 10px;
+}
+
+.diagramScroll {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
   border: 1px solid var(--site-border);
   border-radius: var(--radius-md);
+  background: var(--site-bg);
   box-shadow: var(--site-shadow-sm);
 }
 
-.diagramCardGood {
-  border-color: var(--site-ok-ring);
+.diagramScroll svg {
+  display: block;
+  width: 100%;
+  min-width: 960px;
+  height: auto;
 }
 
-.diagramTitle {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--site-ink);
-}
-
-.diagramDesc {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--site-ink-2);
+.diagramCaption {
+  font-size: 0.88rem;
   line-height: 1.5;
-}
-
-.siloList,
-.componentStack {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.siloBox,
-.componentBox {
-  padding: 12px 14px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--site-border);
-  background: var(--site-surface-2);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.componentBox {
-  border-color: var(--site-ok-ring);
-  background: var(--site-ok-bg);
-}
-
-.siloPath {
-  font-family: var(--font-mono);
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--site-ink);
-}
-
-.siloNote {
-  font-size: 0.84rem;
-  color: var(--site-ink-2);
-}
-
-.fileRow,
-.outputRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.fileChip,
-.outChip {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  padding: 3px 8px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--site-border);
-  background: var(--site-surface);
-  color: var(--site-ink);
-}
-
-.outChip {
-  background: var(--site-surface-2);
-  font-weight: 500;
-}
-
-.arrowRow {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
   color: var(--site-ink-3);
-  padding: 2px 4px;
+  max-width: 78ch;
 }
 
-.diagramVerdictBad,
-.diagramVerdictGood {
-  margin: auto 0 0;
-  padding: 9px 12px;
-  border-radius: var(--radius-sm);
-  font-size: 0.85rem;
-  font-weight: 500;
-}
+@media print {
+  .diagramScroll {
+    overflow-x: visible;
+  }
 
-.diagramVerdictBad {
-  background: var(--site-err-bg);
-  color: var(--site-err-fg);
-  border: 1px solid var(--site-err-ring);
-}
-
-.diagramVerdictGood {
-  background: var(--site-ok-bg);
-  color: var(--site-ok-fg);
-  border: 1px solid var(--site-ok-ring);
-}
-
-/* Apps vs content sites pipeline diagram */
-.pipelineCard {
-  padding: 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  background: var(--site-surface);
-  border: 1px solid var(--site-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--site-shadow-sm);
-}
-
-.pipelineTrack {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.pipelineLabelBad,
-.pipelineLabelGood {
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-
-.pipelineLabelBad {
-  color: var(--site-err-fg);
-}
-
-.pipelineLabelGood {
-  color: var(--site-ok-fg);
-}
-
-.pipelineSteps {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.pipeStep,
-.pipeStepBad,
-.pipeStepGood {
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  line-height: 1.35;
-  border: 1px solid var(--site-border);
-  background: var(--site-surface-2);
-  color: var(--site-ink);
-}
-
-.pipeStepBad {
-  background: var(--site-err-bg);
-  color: var(--site-err-fg);
-  border-color: var(--site-err-ring);
-}
-
-.pipeStepGood {
-  background: var(--site-ok-bg);
-  color: var(--site-ok-fg);
-  border-color: var(--site-ok-ring);
-}
-
-.pipeArrow {
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  color: var(--site-ink-3);
+  .diagramScroll svg {
+    min-width: 0;
+  }
 }
 
 /* Askama pitfalls 2x2 grid */
@@ -614,21 +464,11 @@
   }
 
   .hero,
-  .diagramGrid,
   .pitfallGrid,
   .compareCodeGrid,
   .compareCols,
   .deployGrid {
     grid-template-columns: 1fr;
-  }
-
-  .pipelineSteps {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .pipeArrow {
-    display: none;
   }
 
   .main {

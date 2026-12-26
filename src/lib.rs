@@ -53,11 +53,17 @@ mod tests {
 
         for phrase in [
             "Apps vs content sites",
-            "Hydrate DOM a 2nd time",
+            "PARSE + HYDRATE",
+            "FINAL HTML + 16 KB",
             "If you use Askama today",
             "LLVM release-compile wall",
             "opt-level = 1",
             "SSR or SEO",
+            "role=\"img\"",
+            "silos-vs-components-title",
+            "ssr-sequence-title",
+            "build-pipeline-title",
+            "stack-quadrant-title",
         ] {
             assert!(html.contains(phrase), "missing thesis phrase {phrase}");
         }
