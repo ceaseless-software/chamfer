@@ -72,7 +72,8 @@
 .ctaPrimary:focus-visible,
 .ctaSecondary:focus-visible,
 .codeTab:focus-visible,
-.copyBtn:focus-visible {
+.copyBtn:focus-visible,
+.termCopyBtn:focus-visible {
   outline: 2px solid var(--site-focus);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
@@ -1077,22 +1078,12 @@
   overflow: hidden;
 }
 
-.codeCardHeadRow,
 .codeCardHeadBad,
 .codeCardHeadGood {
   padding: 9px 14px;
   border-bottom: 1px solid var(--site-border);
   font-size: 0.84rem;
   font-weight: 600;
-}
-
-.codeCardHeadRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  background: var(--site-code-head);
-  color: var(--site-ink-2);
 }
 
 .copyBtn {
@@ -1513,6 +1504,67 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
+}
+
+.deployTerm {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--term-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--site-shadow-sm);
+  overflow: hidden;
+  background: var(--term-bg);
+  color: var(--term-fg);
+}
+
+.deployTermBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  background: var(--term-bar);
+  border-bottom: 1px solid var(--term-border);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--term-muted);
+}
+
+.deployTermPre {
+  margin: 0;
+  padding: 14px 16px;
+  font-family: var(--font-mono);
+  font-size: 0.81rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-variant-ligatures: none;
+}
+
+.termCopyBtn {
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--term-border);
+  background: var(--term-bg);
+  color: var(--term-fg);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.termCopyBtn:hover {
+  background: var(--term-border);
+  border-color: var(--term-muted);
+  color: var(--term-fg);
+}
+
+.termCopyBtn[data-state="copied"] {
+  background: var(--term-bg);
+  border-color: var(--term-prompt);
+  color: var(--term-prompt);
 }
 
 .roadmapGrid {

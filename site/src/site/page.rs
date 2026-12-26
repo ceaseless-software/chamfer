@@ -214,19 +214,6 @@ customElements.define('ch-dialog', ChDialog);"#,
         HighlightTone::Good,
     );
 
-    let deploy_dev_html = highlight_code(
-        "chamfer-site serve --dev --bind 0.0.0.0:8796",
-        "sh",
-        &[],
-        HighlightTone::Neutral,
-    );
-    let deploy_export_html = highlight_code(
-        "chamfer-site export dist\n# index.html, tokens.css, chamfer.<hash>.css/js, fonts/",
-        "sh",
-        &[],
-        HighlightTone::Neutral,
-    );
-
     let recipe_nesting_html = highlight_code(
         r#".card {
   background: var(--surface);
@@ -1037,29 +1024,35 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                             </p>
                         </div>
                         <div class=(s::DEPLOY_GRID)>
-                            <div class=(s::CODE_CARD)>
-                                <div class=(s::CODE_CARD_HEAD_ROW)>
+                            <div class=(s::DEPLOY_TERM)>
+                                <div class=(s::DEPLOY_TERM_BAR)>
                                     <span>"Live dev server with CSS hot-swap"</span>
                                     (CopyButton {
                                         text: "chamfer-site serve --dev --bind 0.0.0.0:8796".into(),
                                         label: "Copy".into(),
                                         copied_label: "Copied".into(),
-                                        button_class: Some(s::COPY_BTN.into()),
+                                        button_class: Some(s::TERM_COPY_BTN.into()),
                                     })
                                 </div>
-                                <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(deploy_dev_html.as_str()))</code></pre>
+                                <pre class=(s::DEPLOY_TERM_PRE)>
+                                    <span class=(s::BENTO_PROMPT)>"$ "</span>"chamfer-site serve --dev --bind 0.0.0.0:8796\n"
+                                    <span class=(s::BENTO_MUTED)>"chamfer-site listening on http://0.0.0.0:8796 (live CSS hot-swap enabled)"</span>
+                                </pre>
                             </div>
-                            <div class=(s::CODE_CARD)>
-                                <div class=(s::CODE_CARD_HEAD_ROW)>
+                            <div class=(s::DEPLOY_TERM)>
+                                <div class=(s::DEPLOY_TERM_BAR)>
                                     <span>"Static export (Cloudflare Pages)"</span>
                                     (CopyButton {
                                         text: "chamfer-site export dist".into(),
                                         label: "Copy".into(),
                                         copied_label: "Copied".into(),
-                                        button_class: Some(s::COPY_BTN.into()),
+                                        button_class: Some(s::TERM_COPY_BTN.into()),
                                     })
                                 </div>
-                                <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(deploy_export_html.as_str()))</code></pre>
+                                <pre class=(s::DEPLOY_TERM_PRE)>
+                                    <span class=(s::BENTO_PROMPT)>"$ "</span>"chamfer-site export dist\n"
+                                    <span class=(s::BENTO_MUTED)>"Exported static site to dist in 0.9 s\n  index.html, tokens.css, chamfer.<hash>.css/js, fonts/"</span>
+                                </pre>
                             </div>
                         </div>
 
