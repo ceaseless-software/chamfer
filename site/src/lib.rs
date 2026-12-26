@@ -43,6 +43,7 @@ mod tests {
         assert!(!lower.contains("daylatch"));
 
         for id in [
+            "id=\"mission\"",
             "id=\"why\"",
             "id=\"spa-vs-ssr\"",
             "id=\"askama\"",

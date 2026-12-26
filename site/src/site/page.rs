@@ -507,7 +507,7 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                             <div class=(s::HERO_COPY)>
                                 <h1 class=(s::H1)>"Zero-Node UI components for Rust servers."</h1>
                                 <p class=(s::LEAD)>
-                                    "React and Vue shine for heavy client apps where SSR and SEO don't matter. For content sites—forums, docs, portals—they pay a steep JS hydration tax. Chamfer brings their component model directly to plain Rust SSR: headless primitives, scoped Lightning CSS, and Light-DOM Custom Elements, with zero Node and zero WASM."
+                                    "Headless Rust components, scoped Lightning CSS, and Light-DOM Custom Elements—compiled by Cargo with zero Node and zero WASM."
                                 </p>
                                 <div class=(s::HERO_ACTIONS)>
                                     <a href="#playground" class=(s::CTA_PRIMARY)>"Try the headless playground"</a>
@@ -538,6 +538,13 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                             </div>
                         </div>
                     </div>
+
+                    <section id="mission" class=(s::MISSION_BAND) aria-label="Mission">
+                        <span class=(s::EYEBROW)>"Mission"</span>
+                        <p class=(s::MISSION_COPY)>
+                            "React and Vue shine for thick client apps where SSR and SEO don't matter. For content sites—forums, docs, portals—they pay a steep JS hydration tax. Chamfer brings the component model directly to plain Rust SSR so every widget ships clean HTML, scoped CSS, and tiny Light-DOM behavior in one binary."
+                        </p>
+                    </section>
 
                     <section id="why" class=(s::SECTION)>
                         <div class=(s::SECTION_HEAD)>

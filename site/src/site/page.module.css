@@ -152,7 +152,24 @@
   font-size: 1.05rem;
   line-height: 1.62;
   color: var(--site-ink-2);
-  max-width: 54ch;
+  max-width: 46ch;
+}
+
+.missionBand {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 28px 0;
+  border-top: 1px solid var(--site-border);
+}
+
+.missionCopy {
+  margin: 0;
+  max-width: 68ch;
+  font-size: clamp(1.06rem, 1.5vw, 1.22rem);
+  line-height: 1.55;
+  color: var(--site-ink);
+  font-weight: 450;
 }
 
 .heroActions {
