@@ -27,17 +27,29 @@ const FONT_MONO: &[u8] = include_bytes!("../static/fonts/mona-sans-mono-vf.woff2
 
 const DEV_RELOAD_SCRIPT: &str = r#"<script>
 (() => {
-  let ver = null;
+  let curBoot = null;
+  let curCss = null;
   setInterval(async () => {
     try {
       const r = await fetch('/dev/version', { cache: 'no-store' });
-      const next = await r.text();
-      if (ver === null) { ver = next; return; }
-      if (next !== ver) {
-        ver = next;
+      if (!r.ok) return;
+      const next = (await r.text()).trim();
+      const [boot, cssVer] = next.split(':');
+      if (!boot || !cssVer) return;
+      if (curBoot === null) {
+        curBoot = boot;
+        curCss = cssVer;
+        return;
+      }
+      if (boot !== curBoot) {
+        location.reload();
+        return;
+      }
+      if (cssVer !== curCss) {
+        curCss = cssVer;
         for (const link of document.querySelectorAll('link[rel="stylesheet"]')) {
           const url = new URL(link.href, location.href);
-          url.searchParams.set('v', next);
+          url.searchParams.set('v', cssVer);
           link.href = url.toString();
         }
       }
@@ -47,6 +59,7 @@ const DEV_RELOAD_SCRIPT: &str = r#"<script>
 </script>"#;
 
 struct DevAssets {
+    boot_id: String,
     tokens_css: String,
     site_css: String,
     kit_css: String,
@@ -171,20 +184,36 @@ fn spawn_dev_watcher(dev_assets: Arc<RwLock<DevAssets>>) {
     });
 }
 
-async fn index(State(state): State<AppState>) -> Html<String> {
+async fn index(State(state): State<AppState>) -> Response {
     let mut html = render_index("/assets");
-    if state.dev.is_some() {
+    let cache = if state.dev.is_some() {
         html = html.replace("</body>", &format!("{DEV_RELOAD_SCRIPT}</body>"));
-    }
-    Html(html)
+        "no-store"
+    } else {
+        "no-cache"
+    };
+    (
+        StatusCode::OK,
+        [(header::CACHE_CONTROL, HeaderValue::from_static(cache))],
+        Html(html),
+    )
+        .into_response()
 }
 
-async fn primitives_view(State(state): State<AppState>) -> Html<String> {
+async fn primitives_view(State(state): State<AppState>) -> Response {
     let mut html = render_primitives("/assets");
-    if state.dev.is_some() {
+    let cache = if state.dev.is_some() {
         html = html.replace("</body>", &format!("{DEV_RELOAD_SCRIPT}</body>"));
-    }
-    Html(html)
+        "no-store"
+    } else {
+        "no-cache"
+    };
+    (
+        StatusCode::OK,
+        [(header::CACHE_CONTROL, HeaderValue::from_static(cache))],
+        Html(html),
+    )
+        .into_response()
 }
 
 async fn dev_version(State(state): State<AppState>) -> Response {
@@ -193,7 +222,11 @@ async fn dev_version(State(state): State<AppState>) -> Response {
             return (
                 StatusCode::OK,
                 [(header::CACHE_CONTROL, HeaderValue::from_static("no-store"))],
-                guard.version.load(Ordering::Relaxed).to_string(),
+                format!(
+                    "{}:{}",
+                    guard.boot_id,
+                    guard.version.load(Ordering::Relaxed)
+                ),
             )
                 .into_response();
         }
@@ -213,7 +246,7 @@ async fn tokens_css(State(state): State<AppState>) -> Response {
             .unwrap_or_else(|_| TOKENS_CSS.to_string());
         (css, "no-store")
     } else {
-        (TOKENS_CSS.to_string(), "public, max-age=300")
+        (TOKENS_CSS.to_string(), "public, no-cache")
     };
     (
         StatusCode::OK,
@@ -281,7 +314,7 @@ async fn theme_init_js(State(state): State<AppState>) -> Response {
     let cache = if state.dev.is_some() {
         "no-store"
     } else {
-        "public, max-age=300"
+        "public, no-cache"
     };
     (
         StatusCode::OK,
@@ -405,7 +438,12 @@ async fn main() {
             let js_route = format!("/assets/chamfer.{js_hash}.js");
 
             let dev = if dev_mode {
+                let nanos = SystemTime::now()
+                    .duration_since(SystemTime::UNIX_EPOCH)
+                    .map(|d| d.as_nanos())
+                    .unwrap_or(0);
                 let assets = Arc::new(RwLock::new(DevAssets {
+                    boot_id: format!("{nanos}-{}", std::process::id()),
                     tokens_css: TOKENS_CSS.to_string(),
                     site_css: SITE_CSS.to_string(),
                     kit_css: KIT_CSS.to_string(),
