@@ -1,6 +1,8 @@
 use crate::{
     primitives::{
         copy_button::CopyButton,
+        page_receipt::PageReceipt,
+        rule_sandbox::RuleSandbox,
         site_theme_toggle::SiteThemeToggle,
         tabs::{TabItem, Tabs},
     },
@@ -16,53 +18,6 @@ use crate::{
     SITE_CSS_HASH,
 };
 use hypertext::{prelude::*, Raw};
-
-fn gov_split(
-    file_label: &str,
-    lang: &str,
-    source: &str,
-    focus_lines: &[usize],
-    tone: HighlightTone,
-    cmd: &str,
-    errors: &[(&str, &str, Option<&str>)],
-) -> String {
-    let highlighted = highlight_code(source, lang, focus_lines, tone);
-    rsx! {
-        <div class=(s::GOV_SPLIT)>
-            <div class=(s::GOV_SOURCE)>
-                <div class=(s::GOV_PANE_BAR)>
-                    <span class=(s::GOV_FILE)>(file_label)</span>
-                    <span class=(s::GOV_TAG)>"SOURCE"</span>
-                </div>
-                <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(highlighted.as_str()))</code></pre>
-            </div>
-            <div class=(s::GOV_TERM)>
-                <div class=(s::GOV_TERM_BAR)>
-                    <span class=(s::GOV_TERM_TITLE)>"terminal"</span>
-                    <span class=(s::GOV_TERM_EXIT)>"exit 1"</span>
-                </div>
-                <pre class=(s::GOV_TERM_PRE)><code>
-                    <span class=(s::GOV_TERM_CMD)>
-                        <span class=(s::GOV_TERM_PROMPT)>"$ "</span>
-                        (cmd)
-                    </span>
-                    <span class=(s::GOV_TERM_MUTED)>"   Compiling app v0.1.0"</span>
-                    @for (prefix, msg, detail) in errors.iter().copied() {
-                        <span class=(s::GOV_TERM_ERR_LINE)>
-                            <span class=(s::GOV_TERM_ERR_PREFIX)>(prefix)</span>
-                            (msg)
-                        </span>
-                        @if let Some(d) = detail {
-                            <span class=(s::GOV_TERM_DETAIL)>(d)</span>
-                        }
-                    }
-                </code></pre>
-            </div>
-        </div>
-    }
-    .render()
-    .into_inner()
-}
 
 pub fn render_site(asset_prefix: &str, js_hash: &str) -> String {
     let prefix = asset_prefix.trim_end_matches('/');
@@ -142,216 +97,81 @@ customElements.define('ch-dialog', ChDialog);"#,
         ..Default::default()
     };
 
-    let governance_tabs = Tabs {
-        id_prefix: "gov".into(),
-        aria_label: "Compile-time governance rules".into(),
-        items: vec![
-            TabItem {
-                id: "tokens".into(),
-                label: "Unknown token".into(),
-                content: gov_split(
-                    "card.module.css",
-                    "css",
-                    ".card {\n  color: var(--brand-purple);\n}",
-                    &[2],
-                    HighlightTone::Bad,
-                    "cargo build",
-                    &[(
-                        "chamfer error: ",
-                        "card.module.css: unknown design token `var(--brand-purple)`",
-                        Some("not defined in tokens.css or this module"),
-                    )],
-                ),
-                is_code: false,
-                is_raw_html: true,
-            },
-            TabItem {
-                id: "colors".into(),
-                label: "Raw colors".into(),
-                content: gov_split(
-                    "btn.module.css",
-                    "css",
-                    ".btn {\n  background: #3b82f6;\n}",
-                    &[2],
-                    HighlightTone::Bad,
-                    "cargo build",
-                    &[(
-                        "chamfer error: ",
-                        "btn.module.css: hardcoded color literal is disallowed",
-                        Some("use a var(--*) token from tokens.css"),
-                    )],
-                ),
-                is_code: false,
-                is_raw_html: true,
-            },
-            TabItem {
-                id: "important".into(),
-                label: "!important".into(),
-                content: gov_split(
-                    "row.module.css",
-                    "css",
-                    ".row {\n  padding: 12px !important;\n}",
-                    &[2],
-                    HighlightTone::Bad,
-                    "cargo build",
-                    &[(
-                        "chamfer error: ",
-                        "row.module.css: `!important` is disallowed on `Padding`",
-                        None,
-                    )],
-                ),
-                is_code: false,
-                is_raw_html: true,
-            },
-            TabItem {
-                id: "borders".into(),
-                label: "Rounded side border".into(),
-                content: gov_split(
-                    "card.module.css",
-                    "css",
-                    ".card {\n  border-radius: 10px;\n  border-top: 2px solid var(--border);\n}",
-                    &[2, 3],
-                    HighlightTone::Bad,
-                    "cargo build",
-                    &[(
-                        "chamfer error: ",
-                        "card.module.css: combines `border-radius` with single-side border (border-top)",
-                        Some("use a uniform border or an inset pseudo-element"),
-                    )],
-                ),
-                is_code: false,
-                is_raw_html: true,
-            },
-            TabItem {
-                id: "js".into(),
-                label: "eval / Shadow DOM".into(),
-                content: gov_split(
-                    "bad.client.js",
-                    "js",
-                    "class BadEl extends HTMLElement {\n  connectedCallback() {\n    eval('1');\n    this.attachShadow({ mode: 'open' });\n  }\n}",
-                    &[3, 4],
-                    HighlightTone::Bad,
-                    "cargo build",
-                    &[
-                        (
-                            "chamfer js error: ",
-                            "bad.client.js: `eval(` is disallowed in client JS",
-                            None,
-                        ),
-                        (
-                            "chamfer js error: ",
-                            "bad.client.js: `attachShadow(` is disallowed — use Light DOM",
-                            None,
-                        ),
-                    ],
-                ),
-                is_code: false,
-                is_raw_html: true,
-            },
-            TabItem {
-                id: "dead".into(),
-                label: "Dead CSS class".into(),
-                content: gov_split(
-                    "legacy.module.css",
-                    "css",
-                    ".unusedLegacyBox {\n  padding: var(--space-sm);\n}",
-                    &[1],
-                    HighlightTone::Bad,
-                    "cargo build",
-                    &[(
-                        "error: ",
-                        "constant `UNUSED_LEGACY_BOX` is never used",
-                        Some("enforced by #[deny(dead_code)] on styles.rs"),
-                    )],
-                ),
-                is_code: false,
-                is_raw_html: true,
-            },
-            TabItem {
-                id: "orphan".into(),
-                label: "Orphan CSS / JS".into(),
-                content: gov_split(
-                    "src/widgets/",
-                    "txt",
-                    "src/widgets/\n├── lonely.module.css\n├── lonely.client.js\n└── lonely.rs  (deleted)",
-                    &[2, 3],
-                    HighlightTone::Bad,
-                    "git rm src/widgets/lonely.rs && cargo build",
-                    &[
-                        (
-                            "chamfer error: ",
-                            "lonely.module.css: orphan CSS module",
-                            Some("expected paired component file lonely.rs"),
-                        ),
-                        (
-                            "chamfer js error: ",
-                            "lonely.client.js: orphan client JS",
-                            Some("expected paired component file lonely.rs"),
-                        ),
-                    ],
-                ),
-                is_code: false,
-                is_raw_html: true,
-            },
-            TabItem {
-                id: "global".into(),
-                label: "Global leak".into(),
-                content: gov_split(
-                    "bad.module.css",
-                    "css",
-                    ":global(.leak) { color: var(--text); }\n.a { composes: b; }",
-                    &[1, 2],
-                    HighlightTone::Bad,
-                    "cargo build",
-                    &[
-                        (
-                            "chamfer error: ",
-                            "bad.module.css: disallowed `:global(.leak)` selector",
-                            None,
-                        ),
-                        (
-                            "chamfer error: ",
-                            "bad.module.css: `composes:` is disallowed",
-                            None,
-                        ),
-                    ],
-                ),
-                is_code: false,
-                is_raw_html: true,
-            },
-            TabItem {
-                id: "budget".into(),
-                label: "Bundle budget".into(),
-                content: gov_split(
-                    "build.rs",
-                    "rs",
-                    "CompileConfig {\n    out_css_path: out_dir.join(\"ui.bundle.css\"),\n    max_css_bytes: Some(64 * 1024),\n    ..Default::default()\n}",
-                    &[3],
-                    HighlightTone::Neutral,
-                    "cargo build",
-                    &[
-                        (
-                            "chamfer error: ",
-                            "CSS bundle size (71204 B) exceeds configured budget (65536 B)",
-                            None,
-                        ),
-                        (
-                            "chamfer js error: ",
-                            "Client JS bundle size (19412 B) exceeds configured budget (16384 B)",
-                            None,
-                        ),
-                    ],
-                ),
-                is_code: false,
-                is_raw_html: true,
-            },
-        ],
-        list_class: Some(s::CODE_TAB_LIST.into()),
-        tab_class: Some(s::CODE_TAB.into()),
-        panel_class: Some(s::CODE_PANEL.into()),
-        code_class: Some(s::CODE_PRE.into()),
-        ..Default::default()
-    };
+    let bento_jinja_html = highlight_code(
+        r#"{% macro btn(label, kind, extra) %}
+  {% include "partials/icon.html" %}
+  <button class="btn {{ kind }} {{ extra }}">
+    {{ label }}
+  </button>
+{% endmacro %}"#,
+        "html",
+        &[1, 2, 3],
+        HighlightTone::Bad,
+    );
+
+    let bento_rust_html = highlight_code(
+        r#"pub struct Button {
+    pub label: String,
+    pub variant: Variant,
+}
+// Checked by rustc: exhaustive variants"#,
+        "rs",
+        &[1, 3],
+        HighlightTone::Good,
+    );
+
+    let bento_global_css_html = highlight_code(
+        r#"/* static/app.css — line 4,812 */
+.modal-wrap .header .btn {
+  color: #1e4d6b !important;
+}"#,
+        "css",
+        &[2, 3],
+        HighlightTone::Bad,
+    );
+
+    let bento_global_js_html = highlight_code(
+        r#"// static/app.js — line 792
+document.body.addEventListener(
+  'htmx:afterSwap', rebindAll
+);"#,
+        "js",
+        &[2, 3],
+        HighlightTone::Bad,
+    );
+
+    let bento_typo_html = highlight_code(
+        r#"<button class="btn-primry legacy-card-v2">
+  Save changes
+</button>"#,
+        "html",
+        &[1],
+        HighlightTone::Bad,
+    );
+
+    let docker_rust_html = highlight_code(
+        r#"FROM rust:1.85-slim AS build
+COPY . .
+RUN cargo build --release --locked
+FROM debian:bookworm-slim
+COPY --from=build /app/target/release/server /server
+CMD ["/server"]"#,
+        "dockerfile",
+        &[3, 5],
+        HighlightTone::Good,
+    );
+
+    let docker_node_html = highlight_code(
+        r#"FROM node:22-slim AS web
+COPY package*.json ./
+RUN npm ci && npm run build   # 400+ MB node_modules
+FROM rust:1.85-slim AS api
+RUN cargo build --release
+# Ship two runtimes, two lockfiles, two containers"#,
+        "dockerfile",
+        &[3, 6],
+        HighlightTone::Bad,
+    );
 
     let before_modal_html = highlight_code(
         r#"<!-- templates/modals.html -->
@@ -493,11 +313,11 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                             <span class=(s::VERSION_BADGE)>"v0.1 · Rust"</span>
                         </div>
                         <nav class=(s::NAV_LINKS) aria-label="Primary">
+                            <a href="#playground">"Playground"</a>
                             <a href="#why">"Why"</a>
                             <a href="#spa-vs-ssr">"SPA vs SSR"</a>
                             <a href="#askama">"Askama"</a>
-                            <a href="#playground">"Playground"</a>
-                            <a href="#cookbook">"Cookbook"</a>
+                            <a href="#governance">"Governance"</a>
                             <a href="#compare">"Compare"</a>
                             <a href="#deploy">"Deploy"</a>
                             <a href="#faq">"FAQ"</a>
@@ -516,7 +336,16 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                 </p>
                                 <div class=(s::HERO_ACTIONS)>
                                     <a href="#playground" class=(s::CTA_PRIMARY)>"Try the headless playground"</a>
-                                    <a href="#why" class=(s::CTA_SECONDARY)>"See how the architecture differs"</a>
+                                    <a href="#governance" class=(s::CTA_SECONDARY)>"Try breaking a rule"</a>
+                                </div>
+                                <div class=(s::INSTALL_ROW)>
+                                    <code class=(s::INSTALL_CMD)>"cargo add chamfer chamfer-ui"</code>
+                                    (CopyButton {
+                                        text: "cargo add chamfer chamfer-ui".into(),
+                                        label: "Copy".into(),
+                                        copied_label: "Copied".into(),
+                                        button_class: Some(s::COPY_BTN.into()),
+                                    })
                                 </div>
                             </div>
                             <div class=(s::CODE_CARD)>
@@ -542,6 +371,8 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                 <span class=(s::STAT_LABEL)>"Static HTML/CSS/JS export time"</span>
                             </div>
                         </div>
+
+                        (PageReceipt)
                     </div>
 
                     <section id="mission" class=(s::MISSION_BAND) aria-label="Mission">
@@ -561,9 +392,23 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                         </div>
                     </section>
 
+                    <section id="playground" class=(s::SECTION)>
+                        <div class=(s::SECTION_HEAD)>
+                            <span class=(s::EYEBROW)>"01 · Headless Primitives"</span>
+                            <h2 class=(s::H2)>"Headless behavior, bring-your-own theme"</h2>
+                            <p class=(s::SECTION_LEAD)>
+                                "Every theme below renders the exact same HTML and Custom Elements—zero DOM swaps, zero JS re-renders. Click through Unstyled (raw browser HTML), Soft Rim · Nordic Mist (sans, top tabs), Editorial Serif (warm paper, left tab rail), Terminal Mono (flipped header, bottom tmux bar), and Brutalist Zine (offset shadows, right tab rail). Arrow keys follow whichever orientation is active."
+                            </p>
+                        </div>
+                        (&playground)
+                        <p class=(s::BODY_SM)>
+                            <a href="/primitives" class=(s::CITE_PHRASE)>"Open the interactive 14-primitive chamfer-ui harness →"</a>
+                        </p>
+                    </section>
+
                     <section id="why" class=(s::SECTION)>
                         <div class=(s::SECTION_HEAD)>
-                            <span class=(s::EYEBROW)>"01 · Architecture"</span>
+                            <span class=(s::EYEBROW)>"02 · Why Components"</span>
                             <h2 class=(s::H2)>"Why components won—and why Rust web hasn't caught up"</h2>
                             <p class=(s::SECTION_LEAD)>
                                 "The breakthrough of React and Vue was not virtual DOMs. It was changing how we separate concerns: "
@@ -713,11 +558,19 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                 <div class=(s::TREE_FOOT_GOOD)>"Delete dialog/ and its HTML, CSS, and JS vanish cleanly."</div>
                             </div>
                         </div>
+
+                        <div class=(s::HOOK_CALLOUT)>
+                            <span class=(s::HOOK_BADGE)>"LOCALITY OF BEHAVIOR"</span>
+                            <div class=(s::HOOK_COPY)>
+                                <strong>"Delete one folder, delete the feature—ideal for AI coding agents."</strong>
+                                <p>"When HTML, scoped CSS, and Light-DOM JS live in one directory, a single feature fits in a tiny context window. Agents cannot hallucinate client state machines or leave orphaned stylesheet rules behind—Cargo rejects drift at compile time."</p>
+                            </div>
+                        </div>
                     </section>
 
                     <section id="spa-vs-ssr" class=(s::SECTION)>
                         <div class=(s::SECTION_HEAD)>
-                            <span class=(s::EYEBROW)>"02 · SPA vs SSR"</span>
+                            <span class=(s::EYEBROW)>"03 · SPA vs SSR"</span>
                             <h2 class=(s::H2)>"SPA vs SSR vs content sites: why you don't always want React or Vue"</h2>
                             <p class=(s::SECTION_LEAD)>
                                 "Not every web project needs a client-side application framework. Compare the three real options before defaulting to React or Vue:"
@@ -753,29 +606,93 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
 
                     <section id="askama" class=(s::SECTION)>
                         <div class=(s::SECTION_HEAD)>
-                            <span class=(s::EYEBROW)>"03 · Askama Reality Check"</span>
+                            <span class=(s::EYEBROW)>"04 · Askama Reality Check"</span>
                             <h2 class=(s::H2)>"If you use Askama today, here is what you're stuck doing"</h2>
                             <p class=(s::SECTION_LEAD)>
                                 "Askama is the most popular Rust templating crate, and it looks appealing at first because it compiles Jinja templates into Rust. Once a site grows past a handful of pages, four structural limits show up fast."
                             </p>
                         </div>
 
-                        <div class=(s::PITFALL_GRID)>
-                            <article class=(s::PITFALL_CARD)>
-                                <h3 class=(s::PITFALL_TITLE)>"1. Jinja macros instead of real Rust components"</h3>
-                                <p class=(s::PITFALL_BODY)>"Composition relies on string-based {% macro %} blocks and {% include %} files instead of typed Rust structs, generics, and traits. Refactoring props or nesting children feels brittle compared to hypertext or React."</p>
+                        <div class=(s::ASKAMA_BENTO)>
+                            <article class=(s::BENTO_WIDE)>
+                                <div class=(s::BENTO_HEAD)>
+                                    <span class=(s::BENTO_NUM)>"01"</span>
+                                    <h3 class=(s::BENTO_TITLE)>"Jinja macros instead of real Rust components"</h3>
+                                </div>
+                                <p class=(s::BENTO_BODY)>"Composition relies on string-based {% macro %} blocks and {% include %} files instead of typed Rust structs, generics, and traits. Refactoring props feels brittle compared to hypertext or React."</p>
+                                <div class=(s::BENTO_PAIR)>
+                                    <div class=(s::BENTO_CODE)>
+                                        <div class=(s::BENTO_CODE_BAR_BAD)>"macros/btn.html · Askama"</div>
+                                        <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(bento_jinja_html.as_str()))</code></pre>
+                                    </div>
+                                    <div class=(s::BENTO_CODE)>
+                                        <div class=(s::BENTO_CODE_BAR_GOOD)>"button.rs · Chamfer"</div>
+                                        <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(bento_rust_html.as_str()))</code></pre>
+                                    </div>
+                                </div>
                             </article>
-                            <article class=(s::PITFALL_CARD)>
-                                <h3 class=(s::PITFALL_TITLE)>"2. Zero CSS or JS ownership"</h3>
-                                <p class=(s::PITFALL_BODY)>"Askama only emits HTML. Styling falls back to one global stylesheet with cascade leaks and !important overrides, while interactivity spills into global click listeners and manual htmx:afterSwap re-binding."</p>
+
+                            <article class=(s::BENTO_NARROW)>
+                                <div class=(s::BENTO_HEAD)>
+                                    <span class=(s::BENTO_NUM)>"02"</span>
+                                    <h3 class=(s::BENTO_TITLE)>"Zero CSS or JS ownership"</h3>
+                                </div>
+                                <p class=(s::BENTO_BODY)>"Askama only emits HTML. Styling falls into one giant global stylesheet, while JS leaks into global listeners."</p>
+                                <div class=(s::BENTO_STACK)>
+                                    <div class=(s::BENTO_CODE)>
+                                        <div class=(s::BENTO_CODE_BAR_BAD)>"static/app.css · global cascade"</div>
+                                        <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(bento_global_css_html.as_str()))</code></pre>
+                                    </div>
+                                    <div class=(s::BENTO_CODE)>
+                                        <div class=(s::BENTO_CODE_BAR_BAD)>"static/app.js · global rebind"</div>
+                                        <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(bento_global_js_html.as_str()))</code></pre>
+                                    </div>
+                                </div>
                             </article>
-                            <article class=(s::PITFALL_CARD)>
-                                <h3 class=(s::PITFALL_TITLE)>"3. Stringly-typed classes and silent rot"</h3>
-                                <p class=(s::PITFALL_BODY)>"Class names are plain strings inside HTML templates. Rename or delete a widget and neither rustc nor Askama tells you about orphaned CSS selectors, mistyped classes, or unknown design tokens."</p>
+
+                            <article class=(s::BENTO_NARROW)>
+                                <div class=(s::BENTO_HEAD)>
+                                    <span class=(s::BENTO_NUM)>"03"</span>
+                                    <h3 class=(s::BENTO_TITLE)>"Stringly-typed classes and silent rot"</h3>
+                                </div>
+                                <p class=(s::BENTO_BODY)>"Class names are raw strings. Rename a widget and neither rustc nor Askama flags orphaned selectors or typos."</p>
+                                <div class=(s::BENTO_CODE)>
+                                    <div class=(s::BENTO_CODE_BAR_BAD)>"templates/card.html · typo passes build"</div>
+                                    <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(bento_typo_html.as_str()))</code></pre>
+                                </div>
+                                <div class=(s::BENTO_ROT_METER)>
+                                    <span class=(s::BENTO_ROT_BADGE)>"0 compiler errors"</span>
+                                    <span class=(s::BENTO_ROT_TEXT)>"1,900+ unused CSS lines ship silently"</span>
+                                </div>
                             </article>
-                            <article class=(s::PITFALL_CARD)>
-                                <h3 class=(s::PITFALL_TITLE)>"4. The LLVM release-compile wall"</h3>
-                                <p class=(s::PITFALL_BODY)>"Compiling 50–70 Askama templates generates giant monomorphized render code that can "<a href="#src-4" class=(s::CITE_PHRASE)>"stall opt-level = 3 or lto = \"thin\" builds for 10–20+ minutes"</a>"—often forcing teams to downgrade release crates to opt-level = 1."</p>
+
+                            <article class=(s::BENTO_WIDE)>
+                                <div class=(s::BENTO_HEAD)>
+                                    <span class=(s::BENTO_NUM)>"04"</span>
+                                    <h3 class=(s::BENTO_TITLE)>"The LLVM release-compile wall"</h3>
+                                </div>
+                                <p class=(s::BENTO_BODY)>"Compiling 50–70 Askama templates generates giant monomorphized render code that can "<a href="#src-4" class=(s::CITE_PHRASE)>"stall opt-level = 3 or lto = \"thin\" builds for 10–20+ minutes"</a>"—forcing teams to downgrade release crates to opt-level = 1."</p>
+                                <div class=(s::BENTO_TERM)>
+                                    <div class=(s::BENTO_TERM_BAR)>
+                                        <span>"terminal · release profile"</span>
+                                        <span class=(s::BENTO_TERM_TAG)>"stalled"</span>
+                                    </div>
+                                    <pre class=(s::BENTO_TERM_PRE)><code><span class=(s::BENTO_PROMPT)>"$ "</span>"cargo build --release
+"<span class=(s::BENTO_MUTED)>"   Compiling app v0.1.0 (57 Askama templates)
+"</span><span class=(s::BENTO_WARN)>"   LLVM opt-level=3 optimizing monomorphized render()... 14m 22s"</span></code></pre>
+                                </div>
+                                <div class=(s::BENTO_BARS) aria-label="Build time comparison">
+                                    <div class=(s::BAR_ROW)>
+                                        <span class=(s::BAR_LABEL)>"Askama release build"</span>
+                                        <div class=(s::BAR_TRACK)><div class=(s::BAR_FILL_BAD)></div></div>
+                                        <span class=(s::BAR_VAL)>"10–20+ min"</span>
+                                    </div>
+                                    <div class=(s::BAR_ROW)>
+                                        <span class=(s::BAR_LABEL)>"Chamfer CSS edit"</span>
+                                        <div class=(s::BAR_TRACK)><div class=(s::BAR_FILL_GOOD)></div></div>
+                                        <span class=(s::BAR_VAL_OK)>"399 ms"</span>
+                                    </div>
+                                </div>
                             </article>
                         </div>
 
@@ -802,20 +719,6 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                             " Inline Rust macros do remove standalone .html files, but in real companies tightly coupled 3-file template/CSS/JS repos are rarely safe for non-engineers to hand-edit anyway. AI removes the syntax barrier, and Cargo catches far more footguns than raw HTML edits ever did. "
                             <a href="#faq-designers" class=(s::INLINE_LINK)>"Read the full answer in the FAQ →"</a>
                         </div>
-                    </section>
-
-                    <section id="playground" class=(s::SECTION)>
-                        <div class=(s::SECTION_HEAD)>
-                            <span class=(s::EYEBROW)>"04 · Headless Primitives"</span>
-                            <h2 class=(s::H2)>"Headless behavior, bring-your-own theme"</h2>
-                            <p class=(s::SECTION_LEAD)>
-                                "Every theme below renders the exact same HTML and Custom Elements—zero DOM swaps, zero JS re-renders. Click through Unstyled (raw browser HTML), Soft Rim · Nordic Mist (sans, top tabs), Editorial Serif (warm paper, left tab rail), Terminal Mono (flipped header, bottom tmux bar), and Brutalist Zine (offset shadows, right tab rail). Arrow keys follow whichever orientation is active."
-                            </p>
-                        </div>
-                        (&playground)
-                        <p class=(s::BODY_SM)>
-                            <a href="/primitives" class=(s::CITE_PHRASE)>"Open the interactive 14-primitive chamfer-ui harness →"</a>
-                        </p>
                     </section>
 
                     <section id="capabilities" class=(s::SECTION)>
@@ -899,16 +802,14 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
 
                     <section id="governance" class=(s::SECTION)>
                         <div class=(s::SECTION_HEAD)>
-                            <span class=(s::EYEBROW)>"07 · Compile Governance"</span>
+                            <span class=(s::EYEBROW)>"07 · Compile-Time Governance"</span>
                             <h2 class=(s::H2)>"Design rules enforced by Cargo, not willpower"</h2>
                             <p class=(s::SECTION_LEAD)>
                                 "Style guides drift the moment multiple people—or multiple AI coding agents—ship UI quickly. Moving nine core rules into the build-time AST compiler turns taste, budgets, and CSP discipline into hard compile checks."
                             </p>
                         </div>
                         (BuildPipelineDiagram)
-                        <div class=(s::CODE_CARD)>
-                            (&governance_tabs)
-                        </div>
+                        (RuleSandbox)
                     </section>
 
                     <section id="benchmarks" class=(s::SECTION)>
@@ -1116,6 +1017,15 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                 </tbody>
                             </table>
                         </div>
+
+                        <div class=(s::NOT_BOX)>
+                            <h3 class=(s::NOT_TITLE)>"When NOT to use Chamfer"</h3>
+                            <ul class=(s::BULLETS)>
+                                <li>"Offline-first canvas, spreadsheet, or Figma-class editors where all state lives in the browser."</li>
+                                <li>"Heavy client-side CRDT multiplayer apps that require constant sub-50ms local graph updates."</li>
+                                <li>"Teams already standardized on an existing React/Vue design system with dozens of bespoke JS widgets."</li>
+                            </ul>
+                        </div>
                     </section>
 
                     <section id="deploy" class=(s::SECTION)>
@@ -1150,6 +1060,25 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                                     })
                                 </div>
                                 <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(deploy_export_html.as_str()))</code></pre>
+                            </div>
+                        </div>
+
+                        <div class=(s::HOOK_CALLOUT)>
+                            <span class=(s::HOOK_BADGE)>"ZERO NODE_MODULES"</span>
+                            <div class=(s::HOOK_COPY)>
+                                <strong>"Zero node_modules in your repo, CI, or Docker image."</strong>
+                                <p>"Compare a single-binary Rust Dockerfile against shipping Node, npm, and a separate frontend build stage just to render scoped CSS."</p>
+                            </div>
+                        </div>
+
+                        <div class=(s::DEPLOY_GRID)>
+                            <div class=(s::CODE_CARD)>
+                                <div class=(s::CODE_CARD_HEAD_GOOD)>"Dockerfile · Chamfer (1 runtime, 1 lockfile)"</div>
+                                <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(docker_rust_html.as_str()))</code></pre>
+                            </div>
+                            <div class=(s::CODE_CARD)>
+                                <div class=(s::CODE_CARD_HEAD_BAD)>"Dockerfile · Rust API + Node/Vite frontend"</div>
+                                <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(docker_node_html.as_str()))</code></pre>
                             </div>
                         </div>
                     </section>

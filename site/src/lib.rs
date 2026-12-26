@@ -132,6 +132,14 @@ mod tests {
             "meta name=\"color-scheme\" content=\"light dark\"",
             "theme-init.js",
             "<ch-site-theme-toggle",
+            "<ch-page-receipt",
+            "<ch-rule-sandbox",
+            "cargo add chamfer chamfer-ui",
+            "When NOT to use Chamfer",
+            "Delete one folder, delete the feature",
+            "Zero node_modules in your repo, CI, or Docker image",
+            "{% macro btn(label, kind, extra) %}",
+            "0 compiler errors",
         ] {
             assert!(html.contains(phrase), "missing thesis phrase {phrase}");
         }

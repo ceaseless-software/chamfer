@@ -1,3 +1,5 @@
+pub mod page_receipt;
+pub mod rule_sandbox;
 pub mod site_theme_toggle;
 pub mod theme_sandbox;
 
