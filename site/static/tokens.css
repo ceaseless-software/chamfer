@@ -61,6 +61,15 @@
   --hl-fn: #184e77;
   --hl-var: #7a4218;
   --hl-err: #8c2323;
+  --term-bg: #13161b;
+  --term-bar: #1b2027;
+  --term-border: rgb(226 234 242 / 12%);
+  --term-fg: #e6ebf1;
+  --term-muted: #8b96a5;
+  --term-prompt: #6ee7b7;
+  --term-err: #f87171;
+  --term-exit-bg: rgb(248 113 113 / 14%);
+  --term-exit-fg: #fca5a5;
   --site-shadow-sm: 0 1px 2px rgb(19 22 27 / 5%);
   --site-shadow-md: 0 10px 28px -12px rgb(19 22 27 / 12%), 0 2px 6px rgb(19 22 27 / 4%);
 
@@ -211,7 +220,7 @@
   --demo-radius-ctrl: 0px;
 }
 
-@layer base, kit_site;
+@layer base, chamfer_site;
 
 @layer base {
   *, *::before, *::after {

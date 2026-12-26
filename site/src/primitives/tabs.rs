@@ -73,6 +73,8 @@ impl Renderable for Tabs {
                                 } @else {
                                     <pre class=(self.code_class.as_deref())><code>(item.content.as_str())</code></pre>
                                 }
+                            } @else if item.is_raw_html {
+                                (Raw::dangerously_create(item.content.as_str()))
                             } @else {
                                 <p>(item.content.as_str())</p>
                             }
@@ -92,6 +94,8 @@ impl Renderable for Tabs {
                                 } @else {
                                     <pre class=(self.code_class.as_deref())><code>(item.content.as_str())</code></pre>
                                 }
+                            } @else if item.is_raw_html {
+                                (Raw::dangerously_create(item.content.as_str()))
                             } @else {
                                 <p>(item.content.as_str())</p>
                             }

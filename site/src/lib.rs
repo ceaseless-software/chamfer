@@ -140,5 +140,8 @@ mod tests {
             !html.contains("skin.module.css"),
             "leftover skin.module.css in HTML"
         );
+        assert!(html.contains(">$ </span>"), "missing terminal prompt");
+        assert!(html.contains("cargo build"), "missing cargo build command");
+        assert!(html.contains("exit 1"), "missing exit 1 badge");
     }
 }

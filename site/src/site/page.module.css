@@ -866,6 +866,133 @@
   white-space: pre;
 }
 
+.govSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+}
+
+.govSource {
+  background: var(--site-code-bg);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.govPaneBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 14px;
+  background: var(--site-code-head);
+  border-bottom: 1px solid var(--site-border);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+.govFile {
+  color: var(--site-ink);
+  font-weight: 600;
+}
+
+.govTag {
+  color: var(--site-ink-3);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.govTerm {
+  background: var(--term-bg);
+  color: var(--term-fg);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-left: 1px solid var(--site-border);
+}
+
+.govTermBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 14px;
+  background: var(--term-bar);
+  border-bottom: 1px solid var(--term-border);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+.govTermTitle {
+  color: var(--term-muted);
+}
+
+.govTermExit {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--term-exit-bg);
+  color: var(--term-exit-fg);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.govTermPre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--term-fg);
+  font-variant-ligatures: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.govTermCmd {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--term-fg);
+  font-weight: 600;
+}
+
+.govTermPrompt {
+  color: var(--term-prompt);
+  user-select: none;
+}
+
+.govTermMuted {
+  display: block;
+  color: var(--term-muted);
+}
+
+.govTermErrLine {
+  display: block;
+  margin-top: 4px;
+}
+
+.govTermErrPrefix {
+  color: var(--term-err);
+  font-weight: 600;
+}
+
+.govTermDetail {
+  display: block;
+  padding-left: 14px;
+  color: var(--term-muted);
+}
+
+@media (width <= 820px) {
+  .govSplit {
+    grid-template-columns: 1fr;
+  }
+
+  .govTerm {
+    border-left: 0;
+    border-top: 1px solid var(--site-border);
+  }
+}
+
 .takeaways {
   margin: 0;
   padding-left: 20px;
