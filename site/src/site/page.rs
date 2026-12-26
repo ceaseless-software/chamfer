@@ -1,6 +1,7 @@
 use crate::{
     primitives::{
         copy_button::CopyButton,
+        site_theme_toggle::SiteThemeToggle,
         tabs::{TabItem, Tabs},
     },
     site::{
@@ -66,6 +67,7 @@ fn gov_split(
 pub fn render_site(asset_prefix: &str, js_hash: &str) -> String {
     let prefix = asset_prefix.trim_end_matches('/');
     let tokens_href = format!("{prefix}/tokens.css");
+    let theme_init_href = format!("{prefix}/theme-init.js");
     let css_href = format!("{prefix}/chamfer.{SITE_CSS_HASH}.css");
     let js_href = format!("{prefix}/chamfer.{js_hash}.js");
 
@@ -474,6 +476,8 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
             <head>
                 <meta charset="utf-8" />
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
+                <meta name="color-scheme" content="light dark" />
+                <script src=(theme_init_href) blocking="render"></script>
                 <title>"Chamfer — Zero-Node UI components for Rust servers"</title>
                 <meta name="description" content="Organize Rust server UI around components instead of global file silos: Lightning CSS Modules, Light-DOM Custom Elements, and headless primitives." />
                 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2313161b'/%3E%3Crect x='4' y='4' width='8' height='8' rx='1' fill='none' stroke='%23f8f8f6' stroke-width='1.5'/%3E%3C/svg%3E" />
@@ -497,6 +501,7 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                             <a href="#compare">"Compare"</a>
                             <a href="#deploy">"Deploy"</a>
                             <a href="#faq">"FAQ"</a>
+                            (SiteThemeToggle)
                         </nav>
                     </div>
                 </header>

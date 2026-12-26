@@ -1,18 +1,34 @@
 use crate::styles::page as s;
 use hypertext::{prelude::*, Raw};
 
+fn theme_svg(svg: &str) -> String {
+    svg.replace(
+        r##"fill="#ffffff" font-size="##,
+        r#"fill="var(--site-warm-fg)" font-size="#,
+    )
+    .replace("#f8f8f6", "var(--site-bg)")
+    .replace("#ffffff", "var(--site-surface)")
+    .replace("#13161b", "var(--site-ink)")
+    .replace("#414954", "var(--site-ink-2)")
+    .replace("#5b6472", "var(--site-ink-3)")
+    .replace("#1e4d6b", "var(--site-accent)")
+    .replace("#b8431e", "var(--site-warm)")
+}
+
 fn render_responsive_diagram(
     desktop_svg: &'static str,
     mobile_svg: &'static str,
     caption: &'static str,
 ) -> impl Renderable {
+    let desktop = theme_svg(desktop_svg);
+    let mobile = theme_svg(mobile_svg);
     rsx! {
         <figure class=(s::DIAGRAM_FIGURE)>
             <div class=(s::DIAGRAM_DESKTOP)>
-                (Raw::dangerously_create(desktop_svg))
+                (Raw::dangerously_create(desktop.as_str()))
             </div>
             <div class=(s::DIAGRAM_MOBILE)>
-                (Raw::dangerously_create(mobile_svg))
+                (Raw::dangerously_create(mobile.as_str()))
             </div>
             <figcaption class=(s::DIAGRAM_CAPTION)>(caption)</figcaption>
         </figure>

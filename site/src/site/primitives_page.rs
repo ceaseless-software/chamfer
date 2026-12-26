@@ -1,4 +1,6 @@
-use crate::{styles::primitives_page as p, SITE_CSS_HASH};
+use crate::{
+    primitives::site_theme_toggle::SiteThemeToggle, styles::primitives_page as p, SITE_CSS_HASH,
+};
 use chamfer_ui::{
     Accordion, AccordionItem, AccordionMode, AlertDialog, Collapsible, CopyButton, Dialog,
     DropdownMenu, Field, MenuEntry, Popover, PopoverAlign, PopoverSide, RadioGroup, RadioOption,
@@ -10,6 +12,7 @@ use hypertext::prelude::*;
 pub fn render_primitives_page(asset_prefix: &str, js_hash: &str) -> String {
     let prefix = asset_prefix.trim_end_matches('/');
     let tokens_href = format!("{prefix}/tokens.css");
+    let theme_init_href = format!("{prefix}/theme-init.js");
     let css_href = format!("{prefix}/chamfer.{SITE_CSS_HASH}.css");
     let js_href = format!("{prefix}/chamfer.{js_hash}.js");
 
@@ -277,6 +280,8 @@ pub fn render_primitives_page(asset_prefix: &str, js_hash: &str) -> String {
             <head>
                 <meta charset="utf-8" />
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
+                <meta name="color-scheme" content="light dark" />
+                <script src=(theme_init_href) blocking="render"></script>
                 <title>"chamfer-ui — Headless Primitives Harness"</title>
                 <link rel="stylesheet" href=(tokens_href) />
                 <link rel="stylesheet" href=(css_href) />
@@ -285,7 +290,10 @@ pub fn render_primitives_page(asset_prefix: &str, js_hash: &str) -> String {
             <body class=(p::PAGE)>
                 <main class=(p::MAIN)>
                     <header class=(p::HEADER)>
-                        <a href="/" class=(p::BACK_LINK)>"← Back to Chamfer showcase"</a>
+                        <div class=(p::HEADER_TOP)>
+                            <a href="/" class=(p::BACK_LINK)>"← Back to Chamfer showcase"</a>
+                            (SiteThemeToggle)
+                        </div>
                         <h1 class=(p::H1)>"chamfer-ui — 14 headless primitives"</h1>
                         <p class=(p::LEAD)>"Unstyled WAI-ARIA APG components in Rust (hypertext) + Light-DOM Custom Elements. Zero CSS inside the crate; styled here only via tokens and data-* attributes."</p>
                     </header>

@@ -20,6 +20,13 @@
   gap: 10px;
 }
 
+.headerTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .backLink {
   align-self: flex-start;
   font-family: var(--font-mono);

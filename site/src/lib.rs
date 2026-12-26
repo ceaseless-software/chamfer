@@ -11,6 +11,7 @@ pub mod tokens {
 }
 
 pub const TOKENS_CSS: &str = include_str!("../static/tokens.css");
+pub const THEME_INIT_JS: &str = include_str!("../static/theme-init.js");
 pub const SITE_CSS: &str = include_str!(concat!(env!("OUT_DIR"), "/site.bundle.css"));
 pub const SITE_CSS_HASH: &str = include_str!(concat!(env!("OUT_DIR"), "/site.bundle.hash"));
 pub const SITE_JS: &str = include_str!(concat!(env!("OUT_DIR"), "/site.bundle.js"));
@@ -48,6 +49,9 @@ mod tests {
         assert!(SITE_CSS.starts_with("@layer chamfer_site {"));
         assert!(!SITE_CSS.contains("!important"));
         assert!(SITE_CSS.contains("@container"));
+        assert!(TOKENS_CSS.contains("color-scheme: light dark"));
+        assert!(TOKENS_CSS.contains("light-dark("));
+        assert!(!THEME_INIT_JS.contains("eval("));
         assert_eq!(SITE_CSS_HASH.len(), 12);
         let js = combined_js();
         assert!(js.starts_with("\"use strict\";\n"));
@@ -125,6 +129,9 @@ mod tests {
             "aria-labelledby=\"compare-table-caption\"",
             "scope=\"row\"",
             "scope=\"col\"",
+            "meta name=\"color-scheme\" content=\"light dark\"",
+            "theme-init.js",
+            "<ch-site-theme-toggle",
         ] {
             assert!(html.contains(phrase), "missing thesis phrase {phrase}");
         }

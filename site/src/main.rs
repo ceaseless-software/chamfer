@@ -8,7 +8,7 @@ use axum::{
 use chamfer::{compile_styles, CompileConfig};
 use chamfer_site::{
     combined_js, combined_js_hash, render_index, render_primitives, SITE_CSS, SITE_CSS_HASH,
-    TOKENS_CSS,
+    THEME_INIT_JS, TOKENS_CSS,
 };
 use std::{
     fs,
@@ -227,6 +227,26 @@ async fn kit_css(State(state): State<AppState>) -> Response {
         .into_response()
 }
 
+async fn theme_init_js(State(state): State<AppState>) -> Response {
+    let cache = if state.dev.is_some() {
+        "no-store"
+    } else {
+        "public, max-age=300"
+    };
+    (
+        StatusCode::OK,
+        [
+            (
+                header::CONTENT_TYPE,
+                HeaderValue::from_static("application/javascript; charset=utf-8"),
+            ),
+            (header::CACHE_CONTROL, HeaderValue::from_static(cache)),
+        ],
+        THEME_INIT_JS,
+    )
+        .into_response()
+}
+
 async fn kit_js() -> Response {
     (
         StatusCode::OK,
@@ -279,6 +299,8 @@ fn export_static(out_dir: &FsPath) -> Result<(), String> {
 
     fs::write(out_dir.join("index.html"), html.as_bytes()).map_err(|e| e.to_string())?;
     fs::write(out_dir.join("tokens.css"), TOKENS_CSS.as_bytes()).map_err(|e| e.to_string())?;
+    fs::write(out_dir.join("theme-init.js"), THEME_INIT_JS.as_bytes())
+        .map_err(|e| e.to_string())?;
     fs::write(out_dir.join(&css_name), SITE_CSS.as_bytes()).map_err(|e| e.to_string())?;
     fs::write(out_dir.join(&js_name), js.as_bytes()).map_err(|e| e.to_string())?;
     fs::write(fonts_dir.join("mona-sans-vf.woff2"), FONT_REGULAR).map_err(|e| e.to_string())?;
@@ -342,6 +364,7 @@ async fn main() {
                 .route("/healthz", get(healthz))
                 .route("/dev/version", get(dev_version))
                 .route("/assets/tokens.css", get(tokens_css))
+                .route("/assets/theme-init.js", get(theme_init_js))
                 .route(&css_route, get(kit_css))
                 .route(&js_route, get(kit_js))
                 .route("/assets/fonts/{name}", get(font_file))

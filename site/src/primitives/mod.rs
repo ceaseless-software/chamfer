@@ -1,3 +1,4 @@
+pub mod site_theme_toggle;
 pub mod theme_sandbox;
 
 pub use chamfer_ui::{

@@ -26,43 +26,45 @@
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
 
-  --site-bg: #f8f8f6;
-  --site-nav-bg: rgb(248 248 246 / 90%);
-  --site-surface: #ffffff;
-  --site-surface-2: #f1f2ef;
-  --site-code-bg: #f3f4f1;
-  --site-code-head: #eaebe7;
-  --site-border: rgb(19 22 27 / 11%);
-  --site-border-strong: rgb(19 22 27 / 20%);
-  --site-ink: #13161b;
-  --site-ink-2: #414954;
-  --site-ink-3: #5b6472;
-  --site-accent: #1e4d6b;
-  --site-accent-soft: #e7eff4;
-  --site-cta-bg: #13161b;
-  --site-cta-fg: #f8f8f6;
-  --site-cta-hover: #252b34;
-  --site-ok-bg: #e7f3ec;
-  --site-ok-fg: #1b5937;
-  --site-ok-ring: rgb(27 89 55 / 22%);
-  --site-err-bg: #faeaea;
-  --site-err-fg: #8c2323;
-  --site-err-ring: rgb(140 35 35 / 22%);
-  --site-focus: #1e4d6b;
-  --site-focus-line-bg: rgb(30 77 107 / 9%);
-  --site-focus-line-bar: #1e4d6b;
-  --hl-comment: #626c7a;
-  --hl-keyword: #1e4d6b;
-  --hl-string: #1b5937;
-  --hl-number: #9c3818;
-  --hl-type: #5a3478;
-  --hl-fn: #184e77;
-  --hl-var: #7a4218;
-  --hl-err: #8c2323;
-  --term-bg: #13161b;
-  --term-bar: #1b2027;
+  --site-bg: light-dark(#f8f8f6, #111519);
+  --site-nav-bg: light-dark(rgb(248 248 246 / 90%), rgb(17 21 25 / 86%));
+  --site-surface: light-dark(#ffffff, #1a2026);
+  --site-surface-2: light-dark(#f1f2ef, #222a32);
+  --site-code-bg: light-dark(#f3f4f1, #14191e);
+  --site-code-head: light-dark(#eaebe7, #1d242c);
+  --site-border: light-dark(rgb(19 22 27 / 11%), rgb(226 234 242 / 12%));
+  --site-border-strong: light-dark(rgb(19 22 27 / 20%), rgb(226 234 242 / 22%));
+  --site-ink: light-dark(#13161b, #ecf0f4);
+  --site-ink-2: light-dark(#414954, #b4bec9);
+  --site-ink-3: light-dark(#5b6472, #98a4b2);
+  --site-accent: light-dark(#1e4d6b, #8ca5b8);
+  --site-accent-soft: light-dark(#e7eff4, #22303c);
+  --site-warm: light-dark(#b8431e, #e07a52);
+  --site-warm-fg: light-dark(#ffffff, #10151a);
+  --site-cta-bg: light-dark(#13161b, #e0e6ec);
+  --site-cta-fg: light-dark(#f8f8f6, #10151a);
+  --site-cta-hover: light-dark(#252b34, #eef3f7);
+  --site-ok-bg: light-dark(#e7f3ec, #1c2d25);
+  --site-ok-fg: light-dark(#1b5937, #a7d4bb);
+  --site-ok-ring: light-dark(rgb(27 89 55 / 22%), rgb(167 212 187 / 24%));
+  --site-err-bg: light-dark(#faeaea, #2e1d20);
+  --site-err-fg: light-dark(#8c2323, #f0b2b8);
+  --site-err-ring: light-dark(rgb(140 35 35 / 22%), rgb(240 178 184 / 26%));
+  --site-focus: light-dark(#1e4d6b, #a4bacb);
+  --site-focus-line-bg: light-dark(rgb(30 77 107 / 9%), rgb(140 165 184 / 14%));
+  --site-focus-line-bar: light-dark(#1e4d6b, #8ca5b8);
+  --hl-comment: light-dark(#626c7a, #8492a3);
+  --hl-keyword: light-dark(#1e4d6b, #8cb4d4);
+  --hl-string: light-dark(#1b5937, #8fd1ae);
+  --hl-number: light-dark(#9c3818, #e89b72);
+  --hl-type: light-dark(#5a3478, #c4a6e3);
+  --hl-fn: light-dark(#184e77, #7ec2e6);
+  --hl-var: light-dark(#7a4218, #e0b37a);
+  --hl-err: light-dark(#8c2323, #f87171);
+  --term-bg: light-dark(#13161b, #0c1014);
+  --term-bar: light-dark(#1b2027, #14191f);
   --term-border: rgb(226 234 242 / 12%);
   --term-fg: #e6ebf1;
   --term-muted: #8b96a5;
@@ -72,6 +74,11 @@
   --term-exit-fg: #fca5a5;
   --site-shadow-sm: 0 1px 2px rgb(19 22 27 / 5%);
   --site-shadow-md: 0 10px 28px -12px rgb(19 22 27 / 12%), 0 2px 6px rgb(19 22 27 / 4%);
+
+  accent-color: var(--site-accent);
+  scrollbar-color: light-dark(#9ba8b8, #4a5562) light-dark(#eaebe7, #111519);
+  --show-to-dark: inline-flex;
+  --show-to-light: none;
 
   --font-sans: "Mona Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
   --font-serif: "Iowan Old Style", "Libre Baskerville", "Palatino Linotype", Georgia, "Noto Serif", Cambria, serif;
@@ -111,6 +118,31 @@
   --demo-swatch-serif: #f5efe3;
   --demo-swatch-mono: #07120e;
   --demo-swatch-brutalist: #ffe047;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+  --show-to-dark: none;
+  --show-to-light: inline-flex;
+  --site-shadow-sm: inset 0 1px 0 rgb(232 242 250 / 7%), 0 3px 10px -2px rgb(0 0 0 / 44%);
+  --site-shadow-md: inset 0 1px 0 rgb(232 242 250 / 8%), 0 14px 34px -10px rgb(0 0 0 / 62%);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+  --show-to-dark: inline-flex;
+  --show-to-light: none;
+  --site-shadow-sm: 0 1px 2px rgb(19 22 27 / 5%);
+  --site-shadow-md: 0 10px 28px -12px rgb(19 22 27 / 12%), 0 2px 6px rgb(19 22 27 / 4%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+    --show-to-dark: none;
+    --show-to-light: inline-flex;
+    --site-shadow-sm: inset 0 1px 0 rgb(232 242 250 / 7%), 0 3px 10px -2px rgb(0 0 0 / 44%);
+    --site-shadow-md: inset 0 1px 0 rgb(232 242 250 / 8%), 0 14px 34px -10px rgb(0 0 0 / 62%);
+  }
 }
 
 /* Preview skin 1: Soft Rim · Nordic Mist (Dark) */
