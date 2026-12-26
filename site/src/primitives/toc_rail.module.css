@@ -1,0 +1,61 @@
+.rail {
+  display: block;
+  position: sticky;
+  top: 84px;
+  align-self: start;
+}
+
+.nav {
+  display: block;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.link {
+  position: relative;
+  display: block;
+  padding: 6px 12px 6px 16px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--site-ink-3);
+  text-decoration: none;
+  transition: color 0.14s ease;
+}
+
+.link::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 5px;
+  bottom: 5px;
+  width: 2px;
+  background: transparent;
+  transition: background-color 0.14s ease;
+}
+
+.link:hover {
+  color: var(--site-ink);
+}
+
+.link[aria-current="true"] {
+  color: var(--site-ink);
+  font-weight: 600;
+}
+
+.link[aria-current="true"]::before {
+  background: var(--site-ink);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--site-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}

@@ -8,8 +8,8 @@ use axum::{
 use chamfer::{compile_styles, CompileConfig};
 use chamfer_site::{
     combined_js, combined_js_hash, guide_slugs, primitives_slugs, render_guide_route,
-    render_guides, render_index, render_primitives, render_primitives_route, KIT_CSS, KIT_CSS_HASH,
-    SITE_CSS, SITE_CSS_HASH, THEME_INIT_JS, TOKENS_CSS,
+    render_guides, render_index, render_llms_txt, render_primitives, render_primitives_route,
+    KIT_CSS, KIT_CSS_HASH, SITE_CSS, SITE_CSS_HASH, THEME_INIT_JS, TOKENS_CSS,
 };
 use std::{
     fs,
@@ -438,6 +438,7 @@ fn export_static(out_dir: &FsPath) -> Result<(), String> {
     fs::create_dir_all(out_dir.join("primitives"))
         .map_err(|e| format!("create primitives: {e}"))?;
     fs::write(out_dir.join("index.html"), html.as_bytes()).map_err(|e| e.to_string())?;
+    fs::write(out_dir.join("llms.txt"), render_llms_txt().as_bytes()).map_err(|e| e.to_string())?;
     fs::write(out_dir.join("primitives/index.html"), prim_html.as_bytes())
         .map_err(|e| e.to_string())?;
     fs::write(out_dir.join("tokens.css"), TOKENS_CSS.as_bytes()).map_err(|e| e.to_string())?;
@@ -490,6 +491,18 @@ fn export_static(out_dir: &FsPath) -> Result<(), String> {
         js.len(),
     );
     Ok(())
+}
+
+async fn llms_txt() -> Response {
+    (
+        StatusCode::OK,
+        [(
+            header::CONTENT_TYPE,
+            HeaderValue::from_static("text/plain; charset=utf-8"),
+        )],
+        render_llms_txt(),
+    )
+        .into_response()
 }
 
 #[tokio::main]
@@ -548,6 +561,7 @@ async fn main() {
                 .route("/guides/{slug}", get(guides_detail))
                 .route("/guides/{slug}/", get(guides_detail))
                 .route("/healthz", get(healthz))
+                .route("/llms.txt", get(llms_txt))
                 .route("/dev/version", get(dev_version))
                 .route("/assets/tokens.css", get(tokens_css))
                 .route("/assets/theme-init.js", get(theme_init_js))

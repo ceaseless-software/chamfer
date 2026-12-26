@@ -5,6 +5,7 @@ use crate::{
         rule_sandbox::RuleSandbox,
         site_theme_toggle::SiteThemeToggle,
         tabs::{TabItem, Tabs},
+        toc_rail::{TocItem, TocRail},
     },
     site::{
         brand::{CHAMFER_FAVICON_HREF, CHAMFER_LOGO_SVG},
@@ -20,6 +21,65 @@ use crate::{
     SITE_CSS_HASH,
 };
 use hypertext::{prelude::*, Raw};
+
+const TOC_ITEMS: &[TocItem] = &[
+    TocItem {
+        id: "mission",
+        label: "Mission",
+    },
+    TocItem {
+        id: "playground",
+        label: "Playground",
+    },
+    TocItem {
+        id: "why",
+        label: "Why components",
+    },
+    TocItem {
+        id: "spa-vs-ssr",
+        label: "SPA vs SSR",
+    },
+    TocItem {
+        id: "askama",
+        label: "Askama",
+    },
+    TocItem {
+        id: "capabilities",
+        label: "Built in",
+    },
+    TocItem {
+        id: "cookbook",
+        label: "Cookbook",
+    },
+    TocItem {
+        id: "governance",
+        label: "Governance",
+    },
+    TocItem {
+        id: "benchmarks",
+        label: "Benchmarks",
+    },
+    TocItem {
+        id: "deploy",
+        label: "Deploy",
+    },
+    TocItem {
+        id: "compare",
+        label: "Compare",
+    },
+    TocItem {
+        id: "faq",
+        label: "FAQ",
+    },
+    TocItem {
+        id: "sources",
+        label: "Sources",
+    },
+    TocItem {
+        id: "start",
+        label: "Get started",
+    },
+];
 
 pub fn render_site(asset_prefix: &str, js_hash: &str) -> String {
     let prefix = asset_prefix.trim_end_matches('/');
@@ -277,6 +337,35 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
         HighlightTone::Neutral,
     );
 
+    let wire_source_html = highlight_code(
+        r#"// dialog.rs — compiled by Cargo
+rsx! {
+  <ch-dialog id="edit">
+    <dialog class=(s::PANEL)>
+      <h2>"Edit profile"</h2>
+    </dialog>
+  </ch-dialog>
+}"#,
+        "rs",
+        &[3, 4],
+        HighlightTone::Neutral,
+    );
+
+    let wire_output_html = highlight_code(
+        r#"<!DOCTYPE html>
+<link rel="stylesheet" href="/assets/app.87d495.css">
+<script src="/assets/app.80b912.js" defer></script>
+<!-- 0 B JSON hydration blob -->
+<ch-dialog id="edit">
+  <dialog class="dialog_7f2a_panel">
+    <h2>Edit profile</h2>
+  </dialog>
+</ch-dialog>"#,
+        "html",
+        &[4, 5, 6],
+        HighlightTone::Neutral,
+    );
+
     let playground = SkinPlayground;
 
     rsx! {
@@ -305,15 +394,9 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                             <span class=(s::VERSION_BADGE)>"v0.1 · Rust"</span>
                         </div>
                         <nav class=(s::NAV_LINKS) aria-label="Primary">
-                            <a href="#playground">"Playground"</a>
-                            <a href="#why">"Why"</a>
-                            <a href="#askama">"Askama"</a>
-                            <a href="#governance">"Governance"</a>
-                            <a href="#deploy">"Deploy"</a>
-                            <a href="#compare">"Compare"</a>
                             <a href="/guides/authoring">"Guides"</a>
                             <a href="/primitives">"Chamfer UI"</a>
-                            <a href="#faq">"FAQ"</a>
+                            <a href="#start" class=(s::NAV_CTA)>"Get started"</a>
                             (SiteThemeToggle)
                         </nav>
                     </div>
@@ -368,22 +451,18 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                         (PageReceipt)
                     </div>
 
-                    <section id="mission" class=(s::MISSION_BAND) aria-label="Mission">
-                        <div class=(s::MISSION_META)>
-                            <span class=(s::EYEBROW)>"Mission"</span>
-                            <p class=(s::MISSION_KICKER)>
-                                "Component craft from React & Vue. Single-binary speed from Rust."
-                            </p>
-                        </div>
-                        <div class=(s::MISSION_BODY)>
-                            <p class=(s::MISSION_QUOTE)>
-                                "Get the component architecture that made React and Vue win—without the JS hydration tax, Node toolchain, or global template sprawl."
-                            </p>
-                            <p class=(s::MISSION_SUB)>
-                                "Existing Rust web stacks force a false choice: scattered Askama/Tera templates with global CSS, or heavy WASM frameworks. Chamfer gets Rust closer to true component ergonomics than anything else—colocated HTML, scoped Lightning CSS, and Light-DOM behavior compiled into one binary."
-                            </p>
-                        </div>
-                    </section>
+                    <div class=(s::CONTENT_SHELL)>
+                        <aside class=(s::RAIL_COL)>
+                            (TocRail { items: TOC_ITEMS })
+                        </aside>
+                        <div class=(s::SECTIONS_COL)>
+                            <section id="mission" class=(s::MISSION_SECTION) aria-label="Mission">
+                                <span class=(s::EYEBROW_WARM)>"Mission"</span>
+                                <p class=(s::MISSION_LEAD)>
+                                    <strong class=(s::MISSION_STRONG)>"Get the component architecture that made React and Vue win—without the JS hydration tax, Node toolchain, or global template sprawl."</strong>
+                                    " Existing Rust web stacks force a false choice between scattered Askama templates with global CSS or heavy WASM frameworks. Chamfer puts typed HTML, scoped Lightning CSS, and Light-DOM behavior into one Cargo binary."
+                                </p>
+                            </section>
 
                     <section id="playground" class=(s::SECTION)>
                         <div class=(s::SECTION_HEAD)>
@@ -594,6 +673,19 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
 
                         (SsrSequenceDiagram)
 
+                        <div class=(s::WIRE_PROOF_GRID)>
+                            <div class=(s::CODE_CARD)>
+                                <div class=(s::CODE_CARD_HEAD)>"dialog.rs + dialog.module.css · what you write"</div>
+                                <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(wire_source_html.as_str()))</code></pre>
+                                <p class=(s::COOKBOOK_NOTE)>"Typed hypertext markup bound to a compile-time hashed CSS module constant."</p>
+                            </div>
+                            <div class=(s::CODE_CARD)>
+                                <div class=(s::CODE_CARD_HEAD)>"view-source:/profile · what hits the browser (0 B JSON blob)"</div>
+                                <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(wire_output_html.as_str()))</code></pre>
+                                <p class=(s::COOKBOOK_NOTE)>"No <script type=\"application/json\"> hydration payload, no Flight stream, no double render."</p>
+                            </div>
+                        </div>
+
                         <ul class=(s::TAKEAWAYS)>
                             <li><strong>"No double-shipping data:"</strong>" JS frameworks with SSR send the rendered HTML so crawlers can read it, then serialize the same data again as JSON so the client can rebuild the same DOM in memory. Chamfer sends the HTML once."</li>
                             <li><strong>"SEO and speed without tricks:"</strong>" Every URL returns complete, semantic HTML directly from Rust—ideal for search engines, slow mobile connections, and instant back/forward or Speculation Rules navigation."</li>
@@ -729,34 +821,40 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
 
                         <div class=(s::FEATURE_GRID)>
                             <article class=(s::FEATURE_CARD)>
-                                <span class=(s::FEATURE_NUM)>"01"</span>
+                                <span class=(s::FEATURE_NUM)>"CSS Pipeline"</span>
                                 <h3 class=(s::FEATURE_TITLE)>"Browser targets & modern CSS"</h3>
                                 <p class=(s::FEATURE_BODY)>"Write native & nesting, OKLCH colors, and range media queries (width <= 720px). Lightning CSS "<a href="#src-5" class=(s::CITE_PHRASE)>"lowers and vendor-prefixes for your configured Targets"</a>"—zero PostCSS."</p>
+                                <a href="#cookbook" class=(s::FEATURE_LINK)>"See recipes ›"</a>
                             </article>
                             <article class=(s::FEATURE_CARD)>
-                                <span class=(s::FEATURE_NUM)>"02"</span>
+                                <span class=(s::FEATURE_NUM)>"Guardrails"</span>
                                 <h3 class=(s::FEATURE_TITLE)>"KB budgets & typed tokens.rs"</h3>
                                 <p class=(s::FEATURE_BODY)>"Set max_css_bytes and max_js_bytes to fail cargo build on silent bloat, and emit typed Rust constants for every token defined in tokens.css."</p>
+                                <a href="#governance" class=(s::FEATURE_LINK)>"Try the rules ›"</a>
                             </article>
                             <article class=(s::FEATURE_CARD)>
-                                <span class=(s::FEATURE_NUM)>"03"</span>
+                                <span class=(s::FEATURE_NUM)>"Scoping"</span>
                                 <h3 class=(s::FEATURE_TITLE)>"Scoped @keyframes & orphan guards"</h3>
                                 <p class=(s::FEATURE_BODY)>"Two modules can both define @keyframes fadeIn without colliding. Deleting modal.rs fails the build on leftover .module.css or .client.js; duplicate stems are rejected."</p>
+                                <a href="/guides/authoring" class=(s::FEATURE_LINK)>"Authoring guide ›"</a>
                             </article>
                             <article class=(s::FEATURE_CARD)>
-                                <span class=(s::FEATURE_NUM)>"04"</span>
+                                <span class=(s::FEATURE_NUM)>"Iteration"</span>
                                 <h3 class=(s::FEATURE_TITLE)>"Zero-recompile CSS & --dev hot-swap"</h3>
                                 <p class=(s::FEATURE_BODY)>"Value-only edits leave styles.rs untouched on disk (~399 ms cargo check). Pass --dev to serve to hot-swap CSS in place without recompiling Rust."</p>
+                                <a href="#deploy" class=(s::FEATURE_LINK)>"Deploy commands ›"</a>
                             </article>
                             <article class=(s::FEATURE_CARD)>
-                                <span class=(s::FEATURE_NUM)>"05"</span>
+                                <span class=(s::FEATURE_NUM)>"AI Workflow"</span>
                                 <h3 class=(s::FEATURE_TITLE)>"Built for AI coding agents"</h3>
                                 <p class=(s::FEATURE_BODY)>"Style drift disappears when Cargo rejects unknown tokens, raw hex, !important, dead CSS classes, and eval() in under 400 ms before code review."</p>
+                                <a href="/guides/testing" class=(s::FEATURE_LINK)>"Testing guide ›"</a>
                             </article>
                             <article class=(s::FEATURE_CARD)>
-                                <span class=(s::FEATURE_NUM)>"06"</span>
+                                <span class=(s::FEATURE_NUM)>"Deploy"</span>
                                 <h3 class=(s::FEATURE_TITLE)>"One binary, two deploy targets"</h3>
                                 <p class=(s::FEATURE_BODY)>"Serve live Axum SSR with compression on a VPS or export a zero-JS-framework static folder for Cloudflare Pages in 0 ms from the same crate."</p>
+                                <a href="/primitives" class=(s::FEATURE_LINK)>"33 primitives ›"</a>
                             </article>
                         </div>
                     </section>
@@ -1706,12 +1804,70 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                             </li>
                         </ol>
                     </section>
+
+                    <section id="start" class=(s::START_SECTION)>
+                        <h2 class=(s::START_TITLE)>"Start building with Chamfer."</h2>
+                        <p class=(s::START_LEAD)>"Read the component authoring guide, explore all 33 accessible headless primitives, or add Chamfer to an existing Axum workspace."</p>
+                        <div class=(s::INSTALL_ROW)>
+                            <code class=(s::INSTALL_CMD)>"cargo add chamfer chamfer-ui"</code>
+                            (CopyButton {
+                                text: "cargo add chamfer chamfer-ui".into(),
+                                label: "Copy".into(),
+                                copied_label: "Copied".into(),
+                                button_class: Some(s::COPY_BTN.into()),
+                            })
+                        </div>
+                        <div class=(s::HERO_ACTIONS)>
+                            <a href="/guides/authoring" class=(s::CTA_PRIMARY)>"Read the guides →"</a>
+                            <a href="/primitives" class=(s::CTA_SECONDARY)>"Browse 33 primitives"</a>
+                        </div>
+                    </section>
+                        </div>
+                    </div>
                 </main>
 
                 <footer class=(s::FOOTER)>
                     <div class=(s::FOOTER_INNER)>
-                        <span>"Chamfer — built and dogfooded in Rust with Lightning CSS and hypertext."</span>
-                        <span>"Self-hosted Mona Sans (SIL OFL)."</span>
+                        <div class=(s::FOOTER_GRID)>
+                            <div class=(s::FOOTER_BRAND)>
+                                <a href="#top" class=(s::WORDMARK)>
+                                    (Raw::dangerously_create(CHAMFER_LOGO_SVG))
+                                    <span>"Chamfer"</span>
+                                </a>
+                                <p class=(s::FOOTER_BRAND_TEXT)>"Zero-Node UI components for Rust servers. Scoped Lightning CSS, Light-DOM Custom Elements, and typed hypertext markup."</p>
+                            </div>
+                            <div class=(s::FOOTER_COL)>
+                                <h3 class=(s::FOOTER_COL_TITLE)>"Learn"</h3>
+                                <ul class=(s::FOOTER_COL_LINKS)>
+                                    <li><a href="/guides/authoring">"Authoring guide"</a></li>
+                                    <li><a href="/guides/testing">"Component testing"</a></li>
+                                    <li><a href="/primitives">"33 Primitives"</a></li>
+                                    <li><a href="/llms.txt">"llms.txt"</a></li>
+                                </ul>
+                            </div>
+                            <div class=(s::FOOTER_COL)>
+                                <h3 class=(s::FOOTER_COL_TITLE)>"On this page"</h3>
+                                <ul class=(s::FOOTER_COL_LINKS)>
+                                    <li><a href="#playground">"Headless playground"</a></li>
+                                    <li><a href="#askama">"Askama reality check"</a></li>
+                                    <li><a href="#governance">"Compiler governance"</a></li>
+                                    <li><a href="#compare">"Stack matrix"</a></li>
+                                </ul>
+                            </div>
+                            <div class=(s::FOOTER_COL)>
+                                <h3 class=(s::FOOTER_COL_TITLE)>"Built with"</h3>
+                                <ul class=(s::FOOTER_COL_LINKS)>
+                                    <li><a href="#src-5">"Lightning CSS"</a></li>
+                                    <li><a href="#spa-vs-ssr">"hypertext + Axum"</a></li>
+                                    <li><a href="#faq-light-dom">"Light-DOM Custom Elements"</a></li>
+                                    <li><span>"Self-hosted Mona Sans"</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class=(s::FOOTER_META)>
+                            <span>"Chamfer — built and dogfooded in Rust with Lightning CSS and hypertext."</span>
+                            <span>"Zero Node · Zero WASM · Self-hosted Mona Sans (SIL OFL)."</span>
+                        </div>
                     </div>
                 </footer>
             </body>

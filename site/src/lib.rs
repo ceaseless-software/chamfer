@@ -72,6 +72,25 @@ pub fn guide_slugs() -> Vec<&'static str> {
     kit::primitives_docs::guide_slugs()
 }
 
+pub fn render_llms_txt() -> String {
+    let mut out = String::new();
+    out.push_str("# Chamfer\n\n");
+    out.push_str("> Zero-Node UI components for Rust servers: colocated hypertext markup, scoped Lightning CSS Modules, and CSP-safe Light-DOM Custom Elements compiled inside Cargo.\n\n");
+    out.push_str("## Core APIs\n\n");
+    out.push_str("- `chamfer::compile_styles(&CompileConfig)`: compiles `*.module.css` with Lightning CSS, enforces semantic tokens, bans raw hex/rgb, `!important`, single-side borders on `border-radius`, dead classes (`#[deny(dead_code)]`), orphan files, and optional KB budgets (`max_css_bytes`). Emits `styles.rs` and optional typed `tokens.rs`.\n");
+    out.push_str("- `chamfer::compile_client_js(&ClientJsConfig)`: bundles colocated `*.client.js` Light-DOM Custom Elements into one content-hashed IIFE with zero `eval(`, `new Function(`, `attachShadow(`, or `innerHTML`.\n");
+    out.push_str("- `chamfer-ui`: 33 headless accessible SSR + Light-DOM primitives inspired by Radix UI, Base UI, Reka UI, and shadcn/ui.\n\n");
+    out.push_str("## Guides\n\n");
+    out.push_str("- [Authoring Guide](/guides/authoring): Build a colocated Chamfer component (`*.rs`, `*.module.css`, `*.client.js`).\n");
+    out.push_str("- [Component Testing Guide](/guides/testing): Test Rust SSR markup and Playwright interactions using WAI-ARIA locators.\n");
+    out.push_str("- [Showcase Home](/): Architecture, Askama reality check, governance sandbox, benchmarks, deploy, and framework matrix.\n\n");
+    out.push_str("## Chamfer UI Primitives (33)\n\n");
+    for slug in primitives_slugs() {
+        out.push_str(&format!("- `{slug}`: /primitives/{slug}\n"));
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -118,6 +137,7 @@ mod tests {
             "id=\"deploy\"",
             "id=\"faq\"",
             "id=\"sources\"",
+            "id=\"start\"",
         ] {
             assert!(html.contains(id), "missing section {id}");
         }
@@ -295,6 +315,11 @@ mod tests {
             "13714",
             ".razor.css",
             "stylance-rs",
+            "<ch-toc-rail",
+            "view-source:/profile",
+            "0 B JSON hydration blob",
+            "Start building with Chamfer.",
+            "/llms.txt",
             "/guides/authoring",
             "/guides/testing",
             "/primitives",
@@ -427,6 +452,22 @@ mod tests {
 
         assert!(render_guide_route("dialog", "/assets").is_none());
         assert_eq!(guide_slugs(), vec!["authoring", "testing"]);
+    }
+
+    #[test]
+    fn llms_txt_lists_guides_and_all_primitives() {
+        let txt = render_llms_txt();
+        assert!(txt.contains("# Chamfer"));
+        assert!(txt.contains("/guides/authoring"));
+        assert!(txt.contains("/guides/testing"));
+        assert!(txt.contains("/primitives/dialog"));
+        assert!(txt.contains("/primitives/button"));
+        for slug in primitives_slugs() {
+            assert!(
+                txt.contains(&format!("/primitives/{slug}")),
+                "missing primitive {slug} in llms.txt"
+            );
+        }
     }
 
     #[test]
