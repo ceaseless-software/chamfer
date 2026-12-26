@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chamfer Compile Pipeline</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Mona Sans', system-ui, sans-serif;
+      background: #f8f8f6;
+      color: #13161b;
+      padding: 2rem;
+    }
+    .frame { max-width: 1000px; margin: 0 auto; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: 'Mona Sans Mono', ui-monospace, monospace;
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #414954;
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: 'Iowan Old Style', 'Libre Baskerville', Georgia, serif;
+      font-size: 1.75rem;
+      font-weight: 400;
+      margin-bottom: 1.25rem;
+    }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · Diagram Design</p>
+    <h1>Chamfer Compile Pipeline</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 476" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="build-pipeline-title build-pipeline-desc">
+        <title id="build-pipeline-title">Chamfer Compile Pipeline</title>
+        <desc id="build-pipeline-desc">Architecture diagram showing tokens.css, CSS modules, and Light-DOM client scripts flowing through chamfer build.rs to produce typed Rust constants and hashed assets, or failing at compile time on rule violations.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#414954"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b8431e"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1e4d6b"/></marker>
+        </defs>
+
+        <!-- Background -->
+        <rect width="100%" height="100%" fill="#f8f8f6"/>
+
+        <!-- Zones -->
+        <rect x="24" y="24" width="240" height="320" rx="8" fill="rgba(19,22,27,0.02)" stroke="rgba(19,22,27,0.12)" stroke-width="0.8"/>
+        <rect x="40" y="28" width="136" height="12" rx="2" fill="#f8f8f6"/>
+        <text x="108" y="37" fill="#5b6472" font-size="7" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">COMPONENT SOURCE</text>
+
+        <rect x="688" y="24" width="248" height="320" rx="8" fill="rgba(19,22,27,0.02)" stroke="rgba(19,22,27,0.12)" stroke-width="0.8"/>
+        <rect x="704" y="28" width="128" height="12" rx="2" fill="#f8f8f6"/>
+        <text x="768" y="37" fill="#5b6472" font-size="7" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">BUILD ARTIFACTS</text>
+
+        <!-- Arrows (drawn before boxes) -->
+        <!-- Inputs -> chamfer build.rs (fanned ports y=168, 192, 216) -->
+        <path d="M 244,92 H 296 Q 304,92 304,100 V 160 Q 304,168 312,168 H 364" fill="none" stroke="#414954" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="244" y1="192" x2="364" y2="192" stroke="#414954" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 244,292 H 296 Q 304,292 304,284 V 224 Q 304,216 312,216 H 364" fill="none" stroke="#414954" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- chamfer build.rs -> Outputs (fanned ports y=168, 192, 216) -->
+        <path d="M 580,168 H 636 Q 644,168 644,160 V 100 Q 644,92 652,92 H 708" fill="none" stroke="#414954" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="580" y1="192" x2="708" y2="192" stroke="#b8431e" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <path d="M 580,216 H 636 Q 644,216 644,224 V 284 Q 644,292 652,292 H 708" fill="none" stroke="#414954" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- chamfer build.rs -> Compile Error -->
+        <line x1="472" y1="240" x2="472" y2="316" stroke="#b8431e" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+        <rect x="484" y="272" width="60" height="12" rx="2" fill="#f8f8f6"/>
+        <text x="514" y="281" fill="#b8431e" font-size="8" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">REJECTS</text>
+
+        <!-- Left input nodes -->
+        <rect x="44" y="60" width="200" height="64" rx="6" fill="#f8f8f6"/>
+        <rect x="44" y="60" width="200" height="64" rx="6" fill="rgba(19,22,27,0.04)" stroke="#414954" stroke-width="1"/>
+        <rect x="52" y="66" width="44" height="12" rx="2" fill="transparent" stroke="rgba(65,73,84,0.45)" stroke-width="0.8"/>
+        <text x="74" y="75" fill="#414954" font-size="7" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">TOKENS</text>
+        <text x="144" y="96" fill="#13161b" font-size="12" font-weight="600" font-family="'Mona Sans', system-ui, sans-serif" text-anchor="middle">tokens.css</text>
+        <text x="144" y="112" fill="#414954" font-size="9" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">design tokens</text>
+
+        <rect x="44" y="160" width="200" height="64" rx="6" fill="#f8f8f6"/>
+        <rect x="44" y="160" width="200" height="64" rx="6" fill="#ffffff" stroke="#13161b" stroke-width="1"/>
+        <rect x="52" y="166" width="32" height="12" rx="2" fill="transparent" stroke="rgba(19,22,27,0.35)" stroke-width="0.8"/>
+        <text x="68" y="175" fill="#414954" font-size="7" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CSS</text>
+        <text x="144" y="196" fill="#13161b" font-size="12" font-weight="600" font-family="'Mona Sans', system-ui, sans-serif" text-anchor="middle">*.module.css</text>
+        <text x="144" y="212" fill="#414954" font-size="9" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">local CSS classes</text>
+
+        <rect x="44" y="260" width="200" height="64" rx="6" fill="#f8f8f6"/>
+        <rect x="44" y="260" width="200" height="64" rx="6" fill="#ffffff" stroke="#13161b" stroke-width="1"/>
+        <rect x="52" y="266" width="24" height="12" rx="2" fill="transparent" stroke="rgba(19,22,27,0.35)" stroke-width="0.8"/>
+        <text x="64" y="275" fill="#414954" font-size="7" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">JS</text>
+        <text x="144" y="296" fill="#13161b" font-size="12" font-weight="600" font-family="'Mona Sans', system-ui, sans-serif" text-anchor="middle">*.client.js</text>
+        <text x="144" y="312" fill="#414954" font-size="9" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">Light-DOM CE</text>
+
+        <!-- Center focal node: chamfer build.rs -->
+        <rect x="364" y="144" width="216" height="96" rx="6" fill="#f8f8f6"/>
+        <rect x="364" y="144" width="216" height="96" rx="6" fill="rgba(184,67,30,0.08)" stroke="#b8431e" stroke-width="1.2"/>
+        <rect x="372" y="150" width="44" height="12" rx="2" fill="transparent" stroke="rgba(184,67,30,0.5)" stroke-width="0.8"/>
+        <text x="394" y="159" fill="#b8431e" font-size="7" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CARGO</text>
+        <text x="472" y="192" fill="#13161b" font-size="12" font-weight="600" font-family="'Mona Sans', system-ui, sans-serif" text-anchor="middle">chamfer build.rs</text>
+        <text x="472" y="212" fill="#414954" font-size="9" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">Lightning CSS + JS AST</text>
+
+        <!-- Center security gate node: Compile Error -->
+        <rect x="364" y="316" width="216" height="64" rx="6" fill="#f8f8f6"/>
+        <rect x="364" y="316" width="216" height="64" rx="6" fill="rgba(184,67,30,0.05)" stroke="rgba(184,67,30,0.65)" stroke-width="1" stroke-dasharray="4,4"/>
+        <rect x="372" y="322" width="36" height="12" rx="2" fill="transparent" stroke="rgba(184,67,30,0.5)" stroke-width="0.8"/>
+        <text x="390" y="331" fill="#b8431e" font-size="7" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">GATE</text>
+        <text x="472" y="352" fill="#13161b" font-size="12" font-weight="600" font-family="'Mona Sans', system-ui, sans-serif" text-anchor="middle">Compile Error</text>
+        <text x="472" y="368" fill="#414954" font-size="9" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">hex / !important / eval()</text>
+
+        <!-- Right output nodes -->
+        <rect x="708" y="60" width="208" height="64" rx="6" fill="#f8f8f6"/>
+        <rect x="708" y="60" width="208" height="64" rx="6" fill="rgba(19,22,27,0.04)" stroke="#414954" stroke-width="1"/>
+        <rect x="716" y="66" width="36" height="12" rx="2" fill="transparent" stroke="rgba(65,73,84,0.45)" stroke-width="0.8"/>
+        <text x="734" y="75" fill="#414954" font-size="7" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">RUST</text>
+        <text x="812" y="96" fill="#13161b" font-size="12" font-weight="600" font-family="'Mona Sans', system-ui, sans-serif" text-anchor="middle">styles.rs</text>
+        <text x="812" y="112" fill="#414954" font-size="9" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">#[deny(dead_code)]</text>
+
+        <rect x="708" y="160" width="208" height="64" rx="6" fill="#f8f8f6"/>
+        <rect x="708" y="160" width="208" height="64" rx="6" fill="#ffffff" stroke="#13161b" stroke-width="1"/>
+        <rect x="716" y="166" width="32" height="12" rx="2" fill="transparent" stroke="rgba(19,22,27,0.35)" stroke-width="0.8"/>
+        <text x="732" y="175" fill="#414954" font-size="7" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CSS</text>
+        <text x="812" y="196" fill="#13161b" font-size="12" font-weight="600" font-family="'Mona Sans', system-ui, sans-serif" text-anchor="middle">chamfer.&lt;hash&gt;.css</text>
+        <text x="812" y="212" fill="#414954" font-size="9" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">@layer scoped</text>
+
+        <rect x="708" y="260" width="208" height="64" rx="6" fill="#f8f8f6"/>
+        <rect x="708" y="260" width="208" height="64" rx="6" fill="#ffffff" stroke="#13161b" stroke-width="1"/>
+        <rect x="716" y="266" width="24" height="12" rx="2" fill="transparent" stroke="rgba(19,22,27,0.35)" stroke-width="0.8"/>
+        <text x="728" y="275" fill="#414954" font-size="7" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">JS</text>
+        <text x="812" y="296" fill="#13161b" font-size="12" font-weight="600" font-family="'Mona Sans', system-ui, sans-serif" text-anchor="middle">chamfer.&lt;hash&gt;.js</text>
+        <text x="812" y="312" fill="#414954" font-size="9" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">strict CSP IIFE</text>
+
+        <!-- Legend strip -->
+        <line x1="24" y1="416" x2="936" y2="416" stroke="rgba(19,22,27,0.12)" stroke-width="0.8"/>
+        <text x="24" y="444" fill="#414954" font-size="8" font-family="'Mona Sans Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+
+        <rect x="108" y="436" width="16" height="12" rx="2" fill="rgba(184,67,30,0.08)" stroke="#b8431e" stroke-width="1"/>
+        <text x="132" y="445" fill="#414954" font-size="9" font-family="'Mona Sans', system-ui, sans-serif">Build-time AST compiler</text>
+
+        <rect x="308" y="436" width="16" height="12" rx="2" fill="rgba(184,67,30,0.05)" stroke="rgba(184,67,30,0.65)" stroke-width="1" stroke-dasharray="4,4"/>
+        <text x="332" y="445" fill="#414954" font-size="9" font-family="'Mona Sans', system-ui, sans-serif">Compile-time rejection gate</text>
+
+        <rect x="524" y="436" width="16" height="12" rx="2" fill="rgba(19,22,27,0.04)" stroke="#414954" stroke-width="1"/>
+        <text x="548" y="445" fill="#414954" font-size="9" font-family="'Mona Sans', system-ui, sans-serif">Generated / token store</text>
+
+        <rect x="720" y="436" width="16" height="12" rx="2" fill="#ffffff" stroke="#13161b" stroke-width="1"/>
+        <text x="744" y="445" fill="#414954" font-size="9" font-family="'Mona Sans', system-ui, sans-serif">Source / asset bundle</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

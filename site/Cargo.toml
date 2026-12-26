@@ -1,0 +1,17 @@
+[package]
+name = "chamfer-site"
+version = "0.1.0"
+edition = "2021"
+description = "Standalone showcase and dual-mode (Axum + static export) site for Chamfer and headless Rust UI primitives."
+license = "MIT"
+
+[dependencies]
+axum = "0.8"
+chamfer = { path = "../crates/chamfer" }
+hypertext = "0.12.1"
+syntect = { version = "5", default-features = false, features = ["default-fancy"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "time"] }
+tower-http = { version = "0.6", features = ["compression-zstd", "compression-gzip"] }
+
+[build-dependencies]
+chamfer = { path = "../crates/chamfer" }

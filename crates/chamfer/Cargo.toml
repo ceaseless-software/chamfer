@@ -1,0 +1,12 @@
+[package]
+name = "chamfer"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Compile-time CSS Modules, Light-DOM client JS bundling, typed CSS token constants, and AST governance for server-rendered Rust."
+keywords = ["css", "css-modules", "ssr", "lightningcss", "web"]
+categories = ["web-programming", "development-tools::build-utils"]
+readme = "../../README.md"
+
+[dependencies]
+lightningcss = { version = "1.0.0-alpha.72", features = ["visitor"] }
