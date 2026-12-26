@@ -540,10 +540,20 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                     </div>
 
                     <section id="mission" class=(s::MISSION_BAND) aria-label="Mission">
-                        <span class=(s::EYEBROW)>"Mission"</span>
-                        <p class=(s::MISSION_COPY)>
-                            "React and Vue shine for thick client apps where SSR and SEO don't matter. For content sites—forums, docs, portals—they pay a steep JS hydration tax. Chamfer brings the component model directly to plain Rust SSR so every widget ships clean HTML, scoped CSS, and tiny Light-DOM behavior in one binary."
-                        </p>
+                        <div class=(s::MISSION_META)>
+                            <span class=(s::EYEBROW)>"Mission"</span>
+                            <p class=(s::MISSION_KICKER)>
+                                "Thick apps belong in JS. Content sites belong on the server."
+                            </p>
+                        </div>
+                        <div class=(s::MISSION_BODY)>
+                            <p class=(s::MISSION_QUOTE)>
+                                "React and Vue shine for thick client apps where SSR and SEO don't matter. For content sites—forums, docs, portals—they pay a steep JS hydration tax."
+                            </p>
+                            <p class=(s::MISSION_SUB)>
+                                "Chamfer brings the component model directly to plain Rust SSR so every widget ships clean HTML, scoped CSS, and tiny Light-DOM behavior in one binary."
+                            </p>
+                        </div>
                     </section>
 
                     <section id="why" class=(s::SECTION)>
