@@ -64,6 +64,9 @@ mod tests {
             "ssr-sequence-title",
             "build-pipeline-title",
             "stack-quadrant-title",
+            "EXPLORER · TRADITIONAL RUST TEMPLATES",
+            "EXPLORER · CSS-KIT COMPONENT WORKSPACE",
+            "zero package.json / node_modules",
         ] {
             assert!(html.contains(phrase), "missing thesis phrase {phrase}");
         }

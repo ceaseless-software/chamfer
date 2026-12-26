@@ -207,6 +207,116 @@
   }
 }
 
+/* VS Code–style ASCII folder-tree comparison */
+.treeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.treePanel {
+  background: var(--site-code-bg);
+  border: 1px solid var(--site-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--site-shadow-sm);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.treeHeadBad,
+.treeHeadGood {
+  padding: 9px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--site-border);
+}
+
+.treeHeadBad {
+  background: var(--site-err-bg);
+  color: var(--site-err-fg);
+}
+
+.treeHeadGood {
+  background: var(--site-ok-bg);
+  color: var(--site-ok-fg);
+}
+
+.treeBody {
+  padding: 12px 0;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.79rem;
+  line-height: 1.65;
+  font-variant-ligatures: none;
+  flex: 1;
+}
+
+.treeLine,
+.treeLineBad,
+.treeLineGood {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 1px 14px;
+  white-space: pre;
+}
+
+.treeLineBad {
+  background: var(--site-err-bg);
+}
+
+.treeLineGood {
+  background: var(--site-ok-bg);
+}
+
+.treePath {
+  color: var(--site-ink);
+}
+
+.treeBranch {
+  color: var(--site-ink-3);
+}
+
+.treeDir {
+  font-weight: 700;
+  color: var(--site-ink);
+}
+
+.treeNote {
+  color: var(--site-ink-3);
+  font-size: 0.74rem;
+}
+
+.treeLineBad .treeNote {
+  color: var(--site-err-fg);
+}
+
+.treeLineGood .treeNote {
+  color: var(--site-ok-fg);
+}
+
+.treeFootBad,
+.treeFootGood {
+  padding: 9px 14px;
+  border-top: 1px solid var(--site-border);
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+.treeFootBad {
+  background: var(--site-err-bg);
+  color: var(--site-err-fg);
+}
+
+.treeFootGood {
+  background: var(--site-ok-bg);
+  color: var(--site-ok-fg);
+}
+
 /* Askama pitfalls 2x2 grid */
 .pitfallGrid {
   display: grid;
@@ -464,6 +574,7 @@
   }
 
   .hero,
+  .treeGrid,
   .pitfallGrid,
   .compareCodeGrid,
   .compareCols,

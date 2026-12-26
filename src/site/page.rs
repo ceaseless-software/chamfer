@@ -207,6 +207,146 @@ error: constant `UNUSED_LEGACY_BOX` is never used"#
                         </div>
 
                         (SilosVsComponentsDiagram)
+
+                        <div class=(s::TREE_GRID)>
+                            <div class=(s::TREE_PANEL)>
+                                <div class=(s::TREE_HEAD_BAD)>"EXPLORER · TRADITIONAL RUST TEMPLATES"</div>
+                                <div class=(s::TREE_BODY)>
+                                    <div class=(s::TREE_LINE)>
+                                        <span class=(s::TREE_PATH)><strong class=(s::TREE_DIR)>"my-rust-app/"</strong></span>
+                                        <span class=(s::TREE_NOTE)>""</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"├── "</span><strong class=(s::TREE_DIR)>"templates/"</strong></span>
+                                        <span class=(s::TREE_NOTE)>""</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   ├── "</span>"layout.html"</span>
+                                        <span class=(s::TREE_NOTE)>""</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   ├── "</span><strong class=(s::TREE_DIR)>"partials/"</strong></span>
+                                        <span class=(s::TREE_NOTE)>""</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE_BAD)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │   └── "</span>"edit_modal.html"</span>
+                                        <span class=(s::TREE_NOTE)>"← HTML strings"</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   └── "</span><strong class=(s::TREE_DIR)>"pages/"</strong></span>
+                                        <span class=(s::TREE_NOTE)>""</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│       └── "</span>"thread.html"</span>
+                                        <span class=(s::TREE_NOTE)>""</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"├── "</span><strong class=(s::TREE_DIR)>"static/"</strong></span>
+                                        <span class=(s::TREE_NOTE)>""</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   ├── "</span><strong class=(s::TREE_DIR)>"css/"</strong></span>
+                                        <span class=(s::TREE_NOTE)>""</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE_BAD)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │   └── "</span>"app.css"</span>
+                                        <span class=(s::TREE_NOTE)>"← 6,000+ lines global"</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   └── "</span><strong class=(s::TREE_DIR)>"js/"</strong></span>
+                                        <span class=(s::TREE_NOTE)>""</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE_BAD)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│       └── "</span>"app.js"</span>
+                                        <span class=(s::TREE_NOTE)>"← global click + afterSwap"</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"└── "</span><strong class=(s::TREE_DIR)>"src/"</strong></span>
+                                        <span class=(s::TREE_NOTE)>""</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"    └── "</span><strong class=(s::TREE_DIR)>"web/"</strong></span>
+                                        <span class=(s::TREE_NOTE)>""</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"        └── "</span>"handlers.rs"</span>
+                                        <span class=(s::TREE_NOTE)>""</span>
+                                    </div>
+                                </div>
+                                <div class=(s::TREE_FOOT_BAD)>"3 distant folders touched to edit or delete one modal."</div>
+                            </div>
+
+                            <div class=(s::TREE_PANEL)>
+                                <div class=(s::TREE_HEAD_GOOD)>"EXPLORER · CSS-KIT COMPONENT WORKSPACE"</div>
+                                <div class=(s::TREE_BODY)>
+                                    <div class=(s::TREE_LINE)>
+                                        <span class=(s::TREE_PATH)><strong class=(s::TREE_DIR)>"my-rust-app/"</strong></span>
+                                        <span class=(s::TREE_NOTE)>""</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"├── "</span>"build.rs"</span>
+                                        <span class=(s::TREE_NOTE)>"← runs css-kit at cargo build"</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"├── "</span><strong class=(s::TREE_DIR)>"static/"</strong></span>
+                                        <span class=(s::TREE_NOTE)>""</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   └── "</span>"tokens.css"</span>
+                                        <span class=(s::TREE_NOTE)>"← single source of tokens"</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"├── "</span><strong class=(s::TREE_DIR)>"src/"</strong></span>
+                                        <span class=(s::TREE_NOTE)>""</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   ├── "</span><strong class=(s::TREE_DIR)>"components/"</strong></span>
+                                        <span class=(s::TREE_NOTE)>""</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE_GOOD)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │   ├── "</span><strong class=(s::TREE_DIR)>"dialog/"</strong></span>
+                                        <span class=(s::TREE_NOTE)>"← 1 folder owns the widget"</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE_GOOD)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │   │   ├── "</span>"dialog.rs"</span>
+                                        <span class=(s::TREE_NOTE)>"← typed hypertext markup"</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE_GOOD)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │   │   ├── "</span>"dialog.module.css"</span>
+                                        <span class=(s::TREE_NOTE)>"← hashed + token-checked"</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE_GOOD)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │   │   └── "</span>"dialog.client.js"</span>
+                                        <span class=(s::TREE_NOTE)>"← Light-DOM Custom Element"</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │   └── "</span><strong class=(s::TREE_DIR)>"tabs/"</strong></span>
+                                        <span class=(s::TREE_NOTE)>""</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │       ├── "</span>"tabs.rs"</span>
+                                        <span class=(s::TREE_NOTE)>""</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │       ├── "</span>"tabs.module.css"</span>
+                                        <span class=(s::TREE_NOTE)>""</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   │       └── "</span>"tabs.client.js"</span>
+                                        <span class=(s::TREE_NOTE)>""</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"│   └── "</span><strong class=(s::TREE_DIR)>"web/"</strong>" handlers.rs"</span>
+                                        <span class=(s::TREE_NOTE)>""</span>
+                                    </div>
+                                    <div class=(s::TREE_LINE)>
+                                        <span class=(s::TREE_PATH)><span class=(s::TREE_BRANCH)>"└── "</span>"Cargo.toml"</span>
+                                        <span class=(s::TREE_NOTE)>"← zero package.json / node_modules"</span>
+                                    </div>
+                                </div>
+                                <div class=(s::TREE_FOOT_GOOD)>"Delete dialog/ and its HTML, CSS, and JS vanish cleanly."</div>
+                            </div>
+                        </div>
                     </section>
 
                     <section id="apps-vs-sites" class=(s::SECTION)>
