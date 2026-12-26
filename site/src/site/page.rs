@@ -107,7 +107,7 @@ customElements.define('ch-dialog', ChDialog);"#,
 {% endmacro %}"#,
         "html",
         &[1, 2, 3],
-        HighlightTone::Bad,
+        HighlightTone::Neutral,
     );
 
     let bento_rust_html = highlight_code(
@@ -118,7 +118,7 @@ customElements.define('ch-dialog', ChDialog);"#,
 // Checked by rustc: exhaustive variants"#,
         "rs",
         &[1, 3],
-        HighlightTone::Good,
+        HighlightTone::Neutral,
     );
 
     let bento_global_css_html = highlight_code(
@@ -128,7 +128,7 @@ customElements.define('ch-dialog', ChDialog);"#,
 }"#,
         "css",
         &[2, 3],
-        HighlightTone::Bad,
+        HighlightTone::Neutral,
     );
 
     let bento_global_js_html = highlight_code(
@@ -138,7 +138,7 @@ document.body.addEventListener(
 );"#,
         "js",
         &[2, 3],
-        HighlightTone::Bad,
+        HighlightTone::Neutral,
     );
 
     let bento_typo_html = highlight_code(
@@ -147,7 +147,7 @@ document.body.addEventListener(
 </button>"#,
         "html",
         &[1],
-        HighlightTone::Bad,
+        HighlightTone::Neutral,
     );
 
     let docker_rust_html = highlight_code(
@@ -159,7 +159,7 @@ COPY --from=build /app/target/release/server /server
 CMD ["/server"]"#,
         "dockerfile",
         &[3, 5],
-        HighlightTone::Good,
+        HighlightTone::Neutral,
     );
 
     let docker_node_html = highlight_code(
@@ -171,7 +171,7 @@ RUN cargo build --release
 # Ship two runtimes, two lockfiles, two containers"#,
         "dockerfile",
         &[3, 6],
-        HighlightTone::Bad,
+        HighlightTone::Neutral,
     );
 
     let before_modal_html = highlight_code(
@@ -192,7 +192,7 @@ document.addEventListener('click', (e) => {
 document.body.addEventListener('htmx:afterSwap', rebind);"#,
         "js",
         &[2, 7, 15],
-        HighlightTone::Bad,
+        HighlightTone::Neutral,
     );
 
     let after_modal_html = highlight_code(
@@ -212,7 +212,7 @@ class ChDialog extends HTMLElement {
 customElements.define('ch-dialog', ChDialog);"#,
         "js",
         &[3, 7, 11],
-        HighlightTone::Good,
+        HighlightTone::Neutral,
     );
 
     let recipe_nesting_html = highlight_code(
