@@ -48,6 +48,8 @@
   --site-accent-soft: light-dark(#e7eff4, #22303c);
   --site-warm: light-dark(#b8431e, #e07a52);
   --site-warm-fg: light-dark(#ffffff, #10151a);
+  --site-warm-soft: light-dark(rgb(217 107 56 / 11%), rgb(224 122 82 / 14%));
+  --site-warm-bar: light-dark(#d96b38, #e07a52);
   --site-cta-bg: light-dark(#13161b, #e0e6ec);
   --site-cta-fg: light-dark(#f8f8f6, #10151a);
   --site-cta-hover: light-dark(#252b34, #eef3f7);

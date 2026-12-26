@@ -642,8 +642,8 @@
 
 .treeLineBad,
 .treeLineGood {
-  background: var(--site-focus-line-bg);
-  box-shadow: inset 3px 0 0 var(--site-focus-line-bar);
+  background: var(--site-warm-soft);
+  box-shadow: inset 3px 0 0 var(--site-warm-bar);
 }
 
 .treePath {
@@ -688,12 +688,12 @@
 }
 
 .treeLineGood .treeNote {
-  color: var(--site-accent);
+  color: var(--site-warm);
 }
 
 .treeLineGood .treeDir,
 .treeLineGood .treeIconFolder {
-  color: var(--site-accent);
+  color: var(--site-warm);
 }
 
 .treeFootBad,
@@ -710,7 +710,7 @@
 }
 
 .treeFootGood {
-  background: var(--site-accent-soft);
+  background: var(--site-warm-soft);
   color: var(--site-ink);
 }
 
