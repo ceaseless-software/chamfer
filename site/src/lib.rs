@@ -286,6 +286,11 @@ mod tests {
             "kit-radio-group",
             "kit-field",
             "kit-copy-button",
+            "kit-checkbox",
+            "kit-sheet",
+            "kit-combobox",
+            "kit-command",
+            "kit-slider",
             "kit-toast-region",
         ] {
             assert!(html.contains(slug), "missing doc card {slug}");

@@ -200,10 +200,84 @@ try {
   const testMjs = await page.locator('#testing').innerText();
   assert(authJs.includes('class ChRating') && testMjs.includes('site/e2e/primitives.mjs'), 'Authoring & testing guide tabs switch cleanly');
 
+  // 10. Checkbox tri-state (indeterminate -> checked -> unchecked)
+  await page.locator('#kit-checkbox').scrollIntoViewIfNeeded();
+  const cbInit = await page.evaluate(() => ({
+    ind: document.getElementById('prim-checkbox').indeterminate,
+    state: document.querySelector('#kit-checkbox ch-checkbox').dataset.state,
+  }));
+  await page.locator('#kit-checkbox label').click();
+  const cbOne = await page.evaluate(() => ({
+    ind: document.getElementById('prim-checkbox').indeterminate,
+    checked: document.getElementById('prim-checkbox').checked,
+    state: document.querySelector('#kit-checkbox ch-checkbox').dataset.state,
+  }));
+  await page.locator('#kit-checkbox label').click();
+  const cbTwo = await page.evaluate(() => document.querySelector('#kit-checkbox ch-checkbox').dataset.state);
+  assert(cbInit.ind && cbInit.state === 'indeterminate' && !cbOne.ind && cbOne.checked && cbOne.state === 'checked' && cbTwo === 'unchecked',
+    `Checkbox tri-state cycles cleanly (${JSON.stringify({ cbInit, cbOne, cbTwo })})`);
+
+  // 11. Sheet opens, locks scroll, closes on Escape
+  await page.locator('[data-open-dialog="prim-sheet"]').click();
+  await page.waitForTimeout(240);
+  const shOpen = await page.evaluate(() => ({
+    open: document.querySelector('[data-dialog-id="prim-sheet"] dialog').open,
+    locked: document.documentElement.hasAttribute('data-ch-scroll-locked'),
+  }));
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(260);
+  const shClosed = await page.evaluate(() => ({
+    open: document.querySelector('[data-dialog-id="prim-sheet"] dialog').open,
+    locked: document.documentElement.hasAttribute('data-ch-scroll-locked'),
+  }));
+  assert(shOpen.open && shOpen.locked && !shClosed.open && !shClosed.locked, 'Sheet opens, locks scroll, and closes on Escape');
+
+  // 12. Combobox filters, shows empty state, selects via Enter
+  const cbxIn = page.locator('#prim-combobox');
+  await cbxIn.scrollIntoViewIfNeeded();
+  await cbxIn.click();
+  await cbxIn.fill('zzzz');
+  await page.waitForTimeout(100);
+  const cbxEmpty = await page.locator('#kit-combobox [data-combobox-empty]').evaluate((el) => !el.hidden);
+  await cbxIn.fill('hyp');
+  await page.waitForTimeout(100);
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(120);
+  const cbxVal = await page.locator('#kit-combobox [data-combobox-value]').inputValue();
+  assert(cbxEmpty && cbxVal === 'hypertext', `Combobox empty state & Enter pick (empty=${cbxEmpty}, val=${cbValSafe(cbxVal)})`);
+
+  // 13. Command palette (Ctrl+K) filters & closes on Escape
+  await page.keyboard.press('Control+k');
+  await page.waitForTimeout(200);
+  const cmdOpen = await page.locator('[data-command-id="prim-cmd"] dialog').evaluate((d) => d.open);
+  await page.locator('[data-command-input]').fill('slider');
+  await page.waitForTimeout(100);
+  const visCount = await page.locator('[data-command-item]:not([hidden])').count();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(450);
+  const cmdClosed = await page.locator('[data-command-id="prim-cmd"] dialog').evaluate((d) => !d.open);
+  assert(cmdOpen && visCount === 1 && cmdClosed, `Command palette Ctrl+K filter & Esc (vis=${visCount})`);
+
+  // 14. Slider keyboard ArrowRight updates value, aria-valuenow & --slider-pct
+  const slThumb = page.locator('#prim-slider');
+  await slThumb.scrollIntoViewIfNeeded();
+  await slThumb.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(80);
+  const slState = await page.evaluate(() => ({
+    now: document.getElementById('prim-slider').getAttribute('aria-valuenow'),
+    inp: document.querySelector('#kit-slider [data-slider-input]').value,
+    pct: document.querySelector('#kit-slider ch-slider').style.getPropertyValue('--slider-pct'),
+  }));
+  assert(slState.now === '45' && slState.inp === '45' && slState.pct === '45.00%',
+    `Slider ArrowRight increments value (${JSON.stringify(slState)})`);
+
   await ctx.close();
 } finally {
   await browser.close();
 }
+
+function cbValSafe(v) { return String(v); }
 
 const failed = checks.filter((c) => !c.ok).length;
 console.log(`\nConsole/page errors: ${errors.length}`);

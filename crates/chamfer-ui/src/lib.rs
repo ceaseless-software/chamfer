@@ -1,14 +1,20 @@
 pub mod a_core;
 pub mod accordion;
 pub mod alert_dialog;
+pub mod checkbox;
 pub mod collapsible;
+pub mod combobox;
+pub mod command;
 pub mod copy_button;
 pub mod dialog;
 pub mod dropdown_menu;
 pub mod field;
+pub mod form;
 pub mod popover;
 pub mod radio_group;
 pub mod select;
+pub mod sheet;
+pub mod slider;
 pub mod switch;
 pub mod tabs;
 pub mod toast;
@@ -19,14 +25,20 @@ pub use a_core::{
 };
 pub use accordion::{Accordion, AccordionItem, AccordionMode};
 pub use alert_dialog::AlertDialog;
+pub use checkbox::Checkbox;
 pub use collapsible::Collapsible;
+pub use combobox::Combobox;
+pub use command::{Command, CommandItem};
 pub use copy_button::CopyButton;
 pub use dialog::Dialog;
 pub use dropdown_menu::{DropdownMenu, MenuEntry};
 pub use field::Field;
+pub use form::{Form, FormEnctype, FormMethod};
 pub use popover::{Popover, PopoverAlign, PopoverSide};
 pub use radio_group::{RadioGroup, RadioOption, RadioOrientation};
 pub use select::{Select, SelectOption};
+pub use sheet::{Sheet, SheetSide};
+pub use slider::Slider;
 pub use switch::Switch;
 pub use tabs::{TabItem, TabOrientation, Tabs};
 pub use toast::{ToastItem, ToastRegion};
@@ -53,13 +65,17 @@ mod tests {
         for tag in [
             "ch-accordion",
             "ch-alert-dialog",
+            "ch-checkbox",
             "ch-collapsible",
+            "ch-combobox",
+            "ch-command",
             "ch-copy",
             "ch-dialog",
             "ch-menu",
             "ch-popover",
             "ch-radio-group",
             "ch-select",
+            "ch-slider",
             "ch-switch",
             "ch-tabs",
             "ch-toast-region",
@@ -353,5 +369,125 @@ mod tests {
         assert!(composed.contains("aria-labelledby=\"comp1-title\""));
         assert!(composed.contains("aria-describedby=\"comp1-desc\""));
         assert!(composed.contains("data-modal=\"true\""));
+
+        let cb = Checkbox {
+            id: "cb1".into(),
+            name: "agree".into(),
+            value: "1".into(),
+            label: "Select all".into(),
+            description: Some("Includes archived.".into()),
+            checked: false,
+            indeterminate: true,
+            disabled: false,
+            required: false,
+            invalid: false,
+            root_class: None,
+            control_class: None,
+            indicator_class: None,
+            label_class: None,
+            description_class: None,
+        }
+        .render()
+        .into_inner();
+        assert!(cb.contains("data-indeterminate"));
+        assert!(cb.contains("data-state=\"indeterminate\""));
+
+        let sh = Sheet {
+            id: "sh1".into(),
+            title: "Filters".into(),
+            description: None,
+            close_label: "Close".into(),
+            side: SheetSide::Right,
+            dialog_class: None,
+            header_class: None,
+            title_class: None,
+            description_class: None,
+            close_class: None,
+            body_class: None,
+            children: "panel",
+        }
+        .render()
+        .into_inner();
+        assert!(sh.contains("data-sheet"));
+        assert!(sh.contains("data-side=\"right\""));
+
+        let cbx = Combobox {
+            id: "cbx1".into(),
+            name: "crate".into(),
+            placeholder: "Search...".into(),
+            empty_text: "No match".into(),
+            value: Some("axum".into()),
+            options: vec![SelectOption {
+                value: "axum".into(),
+                label: "Axum".into(),
+                disabled: false,
+            }],
+            root_class: None,
+            input_class: None,
+            list_class: None,
+            option_class: None,
+            empty_class: None,
+        }
+        .render()
+        .into_inner();
+        assert!(cbx.contains("role=\"combobox\""));
+        assert!(cbx.contains("popover=\"manual\""));
+
+        let cmd = Command {
+            id: "cmd1".into(),
+            placeholder: "Jump...".into(),
+            empty_text: "None".into(),
+            shortcut_key: Some("k".into()),
+            items: vec![CommandItem {
+                id: "ci1".into(),
+                label: "Slider".into(),
+                href: Some("#kit-slider".into()),
+                group: Some("Primitives".into()),
+                shortcut: Some("S".into()),
+                disabled: false,
+            }],
+            dialog_class: None,
+            input_class: None,
+            list_class: None,
+            group_class: None,
+            item_class: None,
+            shortcut_class: None,
+            empty_class: None,
+        }
+        .render()
+        .into_inner();
+        assert!(cmd.contains("data-shortcut=\"k\""));
+        assert!(cmd.contains("data-command-item"));
+
+        let sl = Slider {
+            id: "sl1".into(),
+            name: "vol".into(),
+            label: "Volume".into(),
+            min: 0.0,
+            max: 100.0,
+            step: 5.0,
+            value: 50.0,
+            disabled: false,
+            root_class: None,
+            track_class: None,
+            range_class: None,
+            thumb_class: None,
+        }
+        .render()
+        .into_inner();
+        assert!(sl.contains("role=\"slider\""));
+        assert!(sl.contains("--slider-pct: 50.00%"));
+
+        let fm = Form {
+            action: Some("/save".into()),
+            method: FormMethod::Post,
+            enctype: FormEnctype::Multipart,
+            class: None,
+            children: "fields",
+        }
+        .render()
+        .into_inner();
+        assert!(fm.contains("enctype=\"multipart/form-data\""));
+        assert!(fm.contains("method=\"post\""));
     }
 }

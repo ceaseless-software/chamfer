@@ -4,10 +4,10 @@ use crate::{
     KIT_CSS_HASH,
 };
 use chamfer_ui::{
-    Accordion, AccordionItem, AccordionMode, AlertDialog, Collapsible, CopyButton, Dialog,
-    DropdownMenu, Field, MenuEntry, Popover, PopoverAlign, PopoverSide, RadioGroup, RadioOption,
-    RadioOrientation, Select, SelectOption, Switch, TabItem, TabOrientation, Tabs, ToastRegion,
-    Tooltip,
+    Accordion, AccordionItem, AccordionMode, AlertDialog, Checkbox, Collapsible, Combobox, Command,
+    CommandItem, CopyButton, Dialog, DropdownMenu, Field, MenuEntry, Popover, PopoverAlign,
+    PopoverSide, RadioGroup, RadioOption, RadioOrientation, Select, SelectOption, Sheet, SheetSide,
+    Slider, Switch, TabItem, TabOrientation, Tabs, ToastRegion, Tooltip,
 };
 use hypertext::{define_elements, prelude::*, Raw};
 
@@ -385,6 +385,103 @@ fn render_preview(slug: &'static str) -> String {
             };
             copy.render().into_inner()
         }
+        "checkbox" => {
+            let cb = Checkbox {
+                id: "prim-checkbox".into(),
+                name: "select_all".into(),
+                value: "all".into(),
+                label: "Select all items".into(),
+                description: Some("Tri-state: click to cycle indeterminate → checked → unchecked.".into()),
+                checked: false,
+                indeterminate: true,
+                disabled: false,
+                required: false,
+                invalid: false,
+                root_class: Some(p::CHECKBOX_ROOT.into()),
+                control_class: Some(p::SR_ONLY.into()),
+                indicator_class: Some(p::CHECKBOX_BOX.into()),
+                label_class: Some(p::CHECKBOX_LABEL.into()),
+                description_class: Some(p::FIELD_HINT.into()),
+            };
+            cb.render().into_inner()
+        }
+        "sheet" => {
+            let sheet = Sheet {
+                id: "prim-sheet".into(),
+                title: "Filter results".into(),
+                description: Some("Slides in from the edge using native <dialog> and ch-dialog.".into()),
+                close_label: "Close sheet".into(),
+                side: SheetSide::Right,
+                dialog_class: Some(p::SHEET_DIALOG.into()),
+                header_class: Some(p::DIALOG_HEAD.into()),
+                title_class: Some(p::DIALOG_TITLE.into()),
+                description_class: Some(p::FIELD_HINT.into()),
+                close_class: Some(p::DIALOG_CLOSE.into()),
+                body_class: Some(p::DIALOG_BODY.into()),
+                children: rsx! {
+                    <p class=(p::DIALOG_COPY)>"Reuses scroll lock, Escape layering, and focus restore with zero extra JS."</p>
+                    <div class=(p::DIALOG_ACTIONS)>
+                        <button type="button" class=(p::BTN_PRIMARY) data-dialog-close>"Apply filters"</button>
+                    </div>
+                },
+            };
+            rsx! {
+                <button type="button" class=(p::BTN) data-open-dialog="prim-sheet">"Open sheet"</button>
+                (&sheet)
+            }
+            .render()
+            .into_inner()
+        }
+        "combobox" => {
+            let cbx = Combobox {
+                id: "prim-combobox".into(),
+                name: "crate".into(),
+                placeholder: "Search crates...".into(),
+                empty_text: "No matching crate.".into(),
+                value: None,
+                options: vec![
+                    SelectOption { value: "axum".into(), label: "Axum".into(), disabled: false },
+                    SelectOption { value: "hypertext".into(), label: "Hypertext".into(), disabled: false },
+                    SelectOption { value: "lightningcss".into(), label: "Lightning CSS".into(), disabled: false },
+                    SelectOption { value: "tokio".into(), label: "Tokio".into(), disabled: false },
+                ],
+                root_class: Some(p::FLOAT_ROOT.into()),
+                input_class: Some(p::FIELD_INPUT.into()),
+                list_class: Some(p::SELECT_LIST.into()),
+                option_class: Some(p::SELECT_OPTION.into()),
+                empty_class: Some(p::FIELD_HINT.into()),
+            };
+            cbx.render().into_inner()
+        }
+        "command" => rsx! {
+            <button type="button" class=(p::BTN) data-open-command="prim-cmd">"Open command palette (⌘K)"</button>
+        }
+        .render()
+        .into_inner(),
+        "slider" => {
+            let sl = Slider {
+                id: "prim-slider".into(),
+                name: "density".into(),
+                label: "UI density".into(),
+                min: 0.0,
+                max: 100.0,
+                step: 5.0,
+                value: 40.0,
+                disabled: false,
+                root_class: Some(p::SLIDER_ROOT.into()),
+                track_class: Some(p::SLIDER_TRACK.into()),
+                range_class: Some(p::SLIDER_RANGE.into()),
+                thumb_class: Some(p::SLIDER_THUMB.into()),
+            };
+            rsx! {
+                <div class=(p::SLIDER_WRAP)>
+                    (&sl)
+                    <span class=(p::KEY_HINT)>"Arrow keys · drag track · step 5"</span>
+                </div>
+            }
+            .render()
+            .into_inner()
+        }
         _ => rsx! {
             <div class=(p::ROW_FLEX)>
                 <button
@@ -433,6 +530,48 @@ pub fn render_primitives_page(asset_prefix: &str, js_hash: &str) -> String {
         items: vec![],
     };
 
+    let mut cmd_items: Vec<CommandItem> = DOCS
+        .iter()
+        .map(|doc| CommandItem {
+            id: format!("cmd-{}", doc.slug),
+            label: doc.title.into(),
+            href: Some(format!("#kit-{}", doc.slug)),
+            group: Some("Primitives".into()),
+            shortcut: None,
+            disabled: false,
+        })
+        .collect();
+    cmd_items.push(CommandItem {
+        id: "cmd-authoring".into(),
+        label: "Build your own component".into(),
+        href: Some("#authoring".into()),
+        group: Some("Guides".into()),
+        shortcut: None,
+        disabled: false,
+    });
+    cmd_items.push(CommandItem {
+        id: "cmd-testing".into(),
+        label: "Component testing".into(),
+        href: Some("#testing".into()),
+        group: Some("Guides".into()),
+        shortcut: None,
+        disabled: false,
+    });
+    let command_palette = Command {
+        id: "prim-cmd".into(),
+        placeholder: "Jump to primitive or guide...".into(),
+        empty_text: "No matching item.".into(),
+        shortcut_key: Some("k".into()),
+        items: cmd_items,
+        dialog_class: Some(p::CMD_DIALOG.into()),
+        input_class: Some(p::CMD_INPUT.into()),
+        list_class: Some(p::CMD_LIST.into()),
+        group_class: Some(p::MENU_LABEL.into()),
+        item_class: Some(p::MENU_ITEM.into()),
+        shortcut_class: Some(p::KEY_HINT.into()),
+        empty_class: Some(p::FIELD_HINT.into()),
+    };
+
     rsx! {
         <!DOCTYPE html>
         <html lang="en">
@@ -451,9 +590,12 @@ pub fn render_primitives_page(asset_prefix: &str, js_hash: &str) -> String {
                     <header class=(p::HEADER)>
                         <div class=(p::HEADER_TOP)>
                             <a href="/" class=(p::BACK_LINK)>"← Back to Chamfer showcase"</a>
-                            (render_theme_toggle())
+                            <div class=(p::ROW_FLEX)>
+                                <button type="button" class=(p::JUMP_LINK) data-open-command="prim-cmd">"Quick jump (⌘K)"</button>
+                                (render_theme_toggle())
+                            </div>
                         </div>
-                        <h1 class=(p::H1)>"chamfer-ui — 14 headless primitives"</h1>
+                        <h1 class=(p::H1)>"chamfer-ui — 19 headless primitives"</h1>
                         <p class=(p::LEAD)>
                             "Unstyled WAI-ARIA APG components in Rust (hypertext) + Light-DOM Custom Elements. Styled here exclusively through tokens.css and data-* attributes—complete with smooth CSS enter/exit motion, live interactive demos, Rust usage snippets, and props reference."
                         </p>
@@ -547,6 +689,7 @@ pub fn render_primitives_page(asset_prefix: &str, js_hash: &str) -> String {
                     </div>
                 </main>
                 (&toast_region)
+                (&command_palette)
             </body>
         </html>
     }
