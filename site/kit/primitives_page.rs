@@ -1,7 +1,8 @@
 use crate::{
     kit::primitives_docs::{
-        all_slugs, find_doc, is_valid_slug, render_authoring_tabs, render_doc_tabs,
-        render_testing_tabs, slug_title, CATEGORIES, DEFAULT_SLUG, DOCS, GUIDE_SLUGS,
+        find_doc, guide_slugs, guide_title, is_valid_guide_slug, is_valid_slug, primitive_slugs,
+        render_authoring_tabs, render_doc_tabs, render_testing_tabs, slug_title, CATEGORIES,
+        DEFAULT_GUIDE_SLUG, DEFAULT_SLUG, DOCS, GUIDE_SLUGS,
     },
     kit_styles::primitives_page as p,
     KIT_CSS_HASH,
@@ -550,18 +551,44 @@ fn render_nav_tree(active_slug: &str) -> String {
                     </ul>
                 </div>
             }
+        </nav>
+    }
+    .render()
+    .into_inner()
+}
+
+fn render_guides_nav_tree(active_slug: &str) -> String {
+    rsx! {
+        <div class=(p::INSTALL_BAR)>
+            <code class=(p::INSTALL_CODE)>"cargo add chamfer"</code>
+            (CopyButton {
+                text: "cargo add chamfer".into(),
+                label: "Copy".into(),
+                copied_label: "Copied".into(),
+                button_class: Some(p::COPY_BTN.into()),
+            })
+        </div>
+        <nav aria-label="Chamfer Guides">
             <div class=(p::NAV_GROUP)>
-                <div class=(p::NAV_GROUP_LABEL)>"Guides"</div>
+                <div class=(p::NAV_GROUP_LABEL)>"Chamfer"</div>
                 <ul class=(p::NAV_LIST)>
                     @for (slug, label) in GUIDE_SLUGS {
                         <li>
                             <a
-                                href=(format!("/primitives/{slug}"))
+                                href=(format!("/guides/{slug}"))
                                 class=(p::NAV_LINK)
                                 aria-current=(if *slug == active_slug { Some("page") } else { None })
                             >(*label)</a>
                         </li>
                     }
+                </ul>
+            </div>
+            <div class=(p::NAV_GROUP)>
+                <div class=(p::NAV_GROUP_LABEL)>"Companion library"</div>
+                <ul class=(p::NAV_LIST)>
+                    <li>
+                        <a href="/primitives" class=(p::NAV_LINK)>"Chamfer UI (19 primitives)"</a>
+                    </li>
                 </ul>
             </div>
         </nav>
@@ -571,7 +598,7 @@ fn render_nav_tree(active_slug: &str) -> String {
 }
 
 fn render_pager(active_slug: &str) -> String {
-    let slugs = all_slugs();
+    let slugs = primitive_slugs();
     let Some(idx) = slugs.iter().position(|s| *s == active_slug) else {
         return String::new();
     };
@@ -600,31 +627,37 @@ fn render_pager(active_slug: &str) -> String {
     .into_inner()
 }
 
-fn render_active_article(slug: &str) -> String {
-    if let Some(doc) = find_doc(slug) {
-        let preview = render_preview(doc.slug);
-        return rsx! {
-            <article id=(format!("kit-{}", doc.slug)) class=(p::DOC_ARTICLE)>
-                <div class=(p::DOC_HEAD)>
-                    <div class=(p::DOC_TITLE_ROW)>
-                        <h1 class=(p::H1)>(doc.title)</h1>
-                        <span class=(p::TAG_BADGE)>(doc.tag)</span>
-                    </div>
-                    <span class=(p::KEY_HINT)>(doc.keyboard)</span>
-                </div>
-                <p class=(p::DOC_SUMMARY)>(doc.summary)</p>
-                <div class=(p::STAGE)>
-                    (Raw::dangerously_create(preview.as_str()))
-                </div>
-                <div class=(p::DOC_CODE)>
-                    (render_doc_tabs(doc))
-                </div>
-            </article>
-        }
-        .render()
-        .into_inner();
-    }
+fn render_guides_pager(active_slug: &str) -> String {
+    let slugs = guide_slugs();
+    let Some(idx) = slugs.iter().position(|s| *s == active_slug) else {
+        return String::new();
+    };
+    let prev = idx.checked_sub(1).and_then(|i| slugs.get(i).copied());
+    let next = slugs.get(idx + 1).copied();
 
+    rsx! {
+        <nav class=(p::PAGER) aria-label="Pagination">
+            @if let Some(prev_slug) = prev {
+                <a href=(format!("/guides/{prev_slug}")) class=(p::PAGER_LINK)>
+                    <span class=(p::PAGER_DIR)>"← Previous"</span>
+                    <span class=(p::PAGER_TITLE)>(guide_title(prev_slug).unwrap_or(prev_slug))</span>
+                </a>
+            } @else {
+                <span></span>
+            }
+            @if let Some(next_slug) = next {
+                <a href=(format!("/guides/{next_slug}")) class=(format!("{} {}", p::PAGER_LINK, p::PAGER_NEXT))>
+                    <span class=(p::PAGER_DIR)>"Next →"</span>
+                    <span class=(p::PAGER_TITLE)>(guide_title(next_slug).unwrap_or(next_slug))</span>
+                </a>
+            }
+        </nav>
+    }
+    .render()
+    .into_inner()
+}
+
+fn render_guide_article(slug: &str) -> String {
     match slug {
         "authoring" => rsx! {
             <article id="authoring" class=(p::DOC_ARTICLE)>
@@ -636,14 +669,14 @@ fn render_active_article(slug: &str) -> String {
                     <span class=(p::KEY_HINT)>"3-file triad"</span>
                 </div>
                 <p class=(p::DOC_SUMMARY)>
-                    "How to write reusable Chamfer components—for your own app or as a publishable crate—without React, Shadow DOM, or global listeners."
+                    "How to author reusable components with Chamfer—for your own app or as a publishable crate—without React, Shadow DOM, or global listeners. Just like Tailwind is separate from Tailwind UI, this workflow applies whether or not you use chamfer-ui."
                 </p>
                 <div class=(p::RULE_CARD)>
                     <ol class=(p::RULE_LIST)>
                         <li><strong>"Owned props & 3-file triad:"</strong>" Keep "<code>"<name>.rs"</code>", optional "<code>"<name>.module.css"</code>", and optional "<code>"<name>.client.js"</code>" in one folder with owned "<code>"String"</code>"/"<code>"Vec"</code>" props."</li>
                         <li><strong>"Headless state contract:"</strong>" Expose "<code>"Option<String>"</code>" class slots and signal state only via ARIA, "<code>"data-state"</code>", and CSS vars—never inline styles or raw hex."</li>
                         <li><strong>"Swap-safe Light-DOM lifecycle:"</strong>" Abort any prior "<code>"AbortController"</code>" at the top of "<code>"connectedCallback()"</code>", pass "<code>"{ signal }"</code>", abort on disconnect, and guard "<code>"customElements.get()"</code>"."</li>
-                        <li><strong>"Top-layer & shared core hooks:"</strong>" Use "<code>"popover=\"manual\""</code>" + "<code>"window.__ch.float"</code>" for overlays, "<code>"window.__ch.layers"</code>" for Escape stacking, and "<code>"window.__ch.scrollLock"</code>" for modals."</li>
+                        <li><strong>"Compile-time CSS & JS governance:"</strong>" Cargo enforces design tokens, scoped "<code>"@keyframes"</code>", KB budgets, and CSP-clean Light-DOM JS before review—and optional "<code>"chamfer-ui"</code>" primitives are there when you don't want to write ARIA widgets from scratch."</li>
                         <li><strong>"Publishable UI crate:"</strong>" Run "<code>"chamfer::compile_client_js"</code>" in "<code>"build.rs"</code>", export "<code>"pub const CLIENT_JS"</code>", and concat it in the host app."</li>
                     </ol>
                 </div>
@@ -664,12 +697,12 @@ fn render_active_article(slug: &str) -> String {
                     <span class=(p::KEY_HINT)>"2-layer Vitest flow"</span>
                 </div>
                 <p class=(p::DOC_SUMMARY)>
-                    "Pair 0 ms Rust unit tests for SSR markup and ARIA invariants with real-browser Playwright assertions against this harness."
+                    "Pair 0 ms Rust unit tests for SSR markup and ARIA invariants with real-browser Playwright assertions against any route rendering your Chamfer component."
                 </p>
                 <div class=(p::RULE_CARD)>
                     <ol class=(p::RULE_LIST)>
-                        <li><strong>"Layer 1 — cargo test (0 ms):"</strong>" Render structs directly via "<code>".render().into_inner()"</code>" to verify ARIA wiring, "<code>"data-state"</code>", and CSP-clean JS bundles."</li>
-                        <li><strong>"Layer 2 — Playwright (real browser):"</strong>" Drive every interactive contract against "<code>"/primitives"</code>" with "<code>"node site/e2e/primitives.mjs"</code>": scroll lock, Escape stacks, top-layer positioning, keyboard modality, and swipe gestures."</li>
+                        <li><strong>"Layer 1 — cargo test (0 ms):"</strong>" Render structs directly via "<code>".render().into_inner()"</code>" to verify ARIA wiring, initial state, and CSP-clean JS bundles."</li>
+                        <li><strong>"Layer 2 — Playwright (real browser):"</strong>" Drive interactive behavior against a live route serving your component—verifying keyboard handling, focus flow, and computed styles."</li>
                         <li><strong>"Query by ARIA role, not data-* hooks:"</strong>" Use "<code>"getByRole"</code>", "<code>"getByLabel"</code>", "<code>"getByPlaceholder"</code>", and "<code>"getByText"</code>" so tests prove accessibility wiring works and never break on internal attribute or class refactors."</li>
                         <li><strong>"No JSDOM emulation:"</strong>" Real Chromium tests native "<code>"<dialog>"</code>", "<code>"popover=\"manual\""</code>", "<code>":starting-style"</code>", and "<code>"getComputedStyle()"</code>" accurately."</li>
                     </ol>
@@ -682,6 +715,130 @@ fn render_active_article(slug: &str) -> String {
         .render()
         .into_inner(),
     }
+}
+
+fn render_active_article(slug: &str) -> String {
+    let doc = find_doc(slug).expect("validated primitive slug must exist");
+    let preview = render_preview(doc.slug);
+    rsx! {
+        <article id=(format!("kit-{}", doc.slug)) class=(p::DOC_ARTICLE)>
+            <div class=(p::DOC_HEAD)>
+                <div class=(p::DOC_TITLE_ROW)>
+                    <h1 class=(p::H1)>(doc.title)</h1>
+                    <span class=(p::TAG_BADGE)>(doc.tag)</span>
+                </div>
+                <span class=(p::KEY_HINT)>(doc.keyboard)</span>
+            </div>
+            <p class=(p::DOC_SUMMARY)>(doc.summary)</p>
+            <div class=(p::STAGE)>
+                (Raw::dangerously_create(preview.as_str()))
+            </div>
+            <div class=(p::DOC_CODE)>
+                (render_doc_tabs(doc))
+            </div>
+        </article>
+    }
+    .render()
+    .into_inner()
+}
+
+pub fn render_guides_page(asset_prefix: &str, js_hash: &str) -> String {
+    render_guide_route(DEFAULT_GUIDE_SLUG, asset_prefix, js_hash)
+        .expect("default guide slug must exist")
+}
+
+pub fn render_guide_route(slug: &str, asset_prefix: &str, js_hash: &str) -> Option<String> {
+    if !is_valid_guide_slug(slug) {
+        return None;
+    }
+
+    let prefix = asset_prefix.trim_end_matches('/');
+    let tokens_href = format!("{prefix}/tokens.css");
+    let theme_init_href = format!("{prefix}/theme-init.js");
+    let css_href = format!("{prefix}/kit.{KIT_CSS_HASH}.css");
+    let js_href = format!("{prefix}/chamfer.{js_hash}.js");
+    let page_title = format!("{} — Chamfer Guides", guide_title(slug).unwrap_or("Guides"));
+
+    let nav_html = render_guides_nav_tree(slug);
+    let nav_sheet_html = format!(
+        r#"<a href="/" class="{}">← Back to Chamfer showcase</a>{}"#,
+        p::BACK_LINK,
+        nav_html
+    );
+    let nav_sheet = Sheet {
+        id: "guide-nav-sheet".into(),
+        title: "Chamfer Guides".into(),
+        description: Some("Component authoring & testing".into()),
+        close_label: "Close guides menu".into(),
+        side: SheetSide::Left,
+        dialog_class: Some(p::SHEET_DIALOG.into()),
+        header_class: Some(p::DIALOG_HEAD.into()),
+        title_class: Some(p::DIALOG_TITLE.into()),
+        description_class: Some(p::FIELD_HINT.into()),
+        close_class: Some(p::DIALOG_CLOSE.into()),
+        body_class: Some(p::DIALOG_BODY.into()),
+        children: Raw::dangerously_create(nav_sheet_html.as_str()),
+    };
+
+    let article_html = render_guide_article(slug);
+    let pager_html = render_guides_pager(slug);
+
+    Some(
+        rsx! {
+            <!DOCTYPE html>
+            <html lang="en">
+                <head>
+                    <meta charset="utf-8" />
+                    <meta name="viewport" content="width=device-width, initial-scale=1" />
+                    <meta name="color-scheme" content="light dark" />
+                    <script src=(theme_init_href) blocking="render"></script>
+                    <title>(page_title)</title>
+                    <link rel="stylesheet" href=(tokens_href) />
+                    <link rel="stylesheet" href=(css_href) />
+                    <script src=(js_href) defer></script>
+                </head>
+                <body class=(p::PAGE)>
+                    <header class=(p::TOP_BAR)>
+                        <div class=(p::TOP_BAR_INNER)>
+                            <div class=(p::TOP_LEFT)>
+                                <button
+                                    type="button"
+                                    class=(p::MENU_BTN)
+                                    data-open-dialog="guide-nav-sheet"
+                                    aria-label="Open guides menu"
+                                >
+                                    (Raw::dangerously_create(MENU_ICON))
+                                    <span>"Guides"</span>
+                                </button>
+                                <a href="/" class=(p::BACK_LINK)>"← Chamfer"</a>
+                                <span class=(p::KEY_HINT)>"/"</span>
+                                <span class=(p::TOP_TITLE)>"guides"</span>
+                                <span class=(p::TAG_BADGE)>"chamfer"</span>
+                            </div>
+                            <div class=(p::ROW_FLEX)>
+                                <a href="/primitives" class=(p::BACK_LINK)>"Chamfer UI →"</a>
+                                (render_theme_toggle())
+                            </div>
+                        </div>
+                    </header>
+
+                    <div class=(p::DOCS_SHELL)>
+                        <aside class=(p::SIDEBAR)>
+                            (Raw::dangerously_create(nav_html.as_str()))
+                        </aside>
+                        <main class=(p::MAIN_PANE)>
+                            (Raw::dangerously_create(article_html.as_str()))
+                            (Raw::dangerously_create(pager_html.as_str()))
+                        </main>
+                    </div>
+
+                    (&nav_sheet)
+                </body>
+            </html>
+        }
+        .render()
+        .into_inner(),
+    )
 }
 
 pub fn render_primitives_page(asset_prefix: &str, js_hash: &str) -> String {
@@ -708,7 +865,7 @@ pub fn render_primitives_route(slug: &str, asset_prefix: &str, js_hash: &str) ->
         items: vec![],
     };
 
-    let mut cmd_items: Vec<CommandItem> = DOCS
+    let cmd_items: Vec<CommandItem> = DOCS
         .iter()
         .map(|doc| CommandItem {
             id: format!("cmd-{}", doc.slug),
@@ -719,20 +876,10 @@ pub fn render_primitives_route(slug: &str, asset_prefix: &str, js_hash: &str) ->
             disabled: false,
         })
         .collect();
-    for (g_slug, g_title) in GUIDE_SLUGS {
-        cmd_items.push(CommandItem {
-            id: format!("cmd-{g_slug}"),
-            label: (*g_title).into(),
-            href: Some(format!("/primitives/{g_slug}")),
-            group: Some("Guides".into()),
-            shortcut: None,
-            disabled: false,
-        });
-    }
     let command_palette = Command {
         id: "prim-cmd".into(),
-        placeholder: "Jump to primitive or guide...".into(),
-        empty_text: "No matching item.".into(),
+        placeholder: "Jump to primitive...".into(),
+        empty_text: "No matching primitive.".into(),
         shortcut_key: Some("k".into()),
         items: cmd_items,
         dialog_class: Some(p::CMD_DIALOG.into()),
@@ -746,14 +893,15 @@ pub fn render_primitives_route(slug: &str, asset_prefix: &str, js_hash: &str) ->
 
     let nav_html = render_nav_tree(slug);
     let nav_sheet_html = format!(
-        r#"<a href="/" class="{}">← Back to Chamfer showcase</a>{}"#,
+        r#"<a href="/" class="{}">← Back to Chamfer showcase</a><a href="/guides/authoring" class="{}">Chamfer Guides →</a>{}"#,
+        p::BACK_LINK,
         p::BACK_LINK,
         nav_html
     );
     let nav_sheet = Sheet {
         id: "prim-nav-sheet".into(),
         title: "chamfer-ui".into(),
-        description: Some("19 headless primitives & guides".into()),
+        description: Some("19 headless primitives".into()),
         close_label: "Close components menu".into(),
         side: SheetSide::Left,
         dialog_class: Some(p::SHEET_DIALOG.into()),
@@ -801,6 +949,7 @@ pub fn render_primitives_route(slug: &str, asset_prefix: &str, js_hash: &str) ->
                                 <span class=(p::TAG_BADGE)>"19 primitives"</span>
                             </div>
                             <div class=(p::ROW_FLEX)>
+                                <a href="/guides/authoring" class=(p::BACK_LINK)>"Guides"</a>
                                 <button type="button" class=(p::BTN) data-open-command="prim-cmd">"Quick jump (⌘K)"</button>
                                 (render_theme_toggle())
                             </div>

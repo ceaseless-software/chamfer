@@ -303,11 +303,12 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                         <nav class=(s::NAV_LINKS) aria-label="Primary">
                             <a href="#playground">"Playground"</a>
                             <a href="#why">"Why"</a>
-                            <a href="#spa-vs-ssr">"SPA vs SSR"</a>
                             <a href="#askama">"Askama"</a>
                             <a href="#governance">"Governance"</a>
                             <a href="#deploy">"Deploy"</a>
                             <a href="#compare">"Compare"</a>
+                            <a href="/guides/authoring">"Guides"</a>
+                            <a href="/primitives">"Chamfer UI"</a>
                             <a href="#faq">"FAQ"</a>
                             (SiteThemeToggle)
                         </nav>
@@ -791,8 +792,9 @@ let accent = tokens::BRAND_ACCENT; // "--brand-accent"
                             </div>
                         </div>
                         <p class=(s::BODY_SM)>
-                            "Want to build and test your own reusable component? "
-                            <a href="/primitives/authoring" class=(s::CITE_PHRASE)>"Read the 5-rule authoring & testing guide →"</a>
+                            <a href="/guides/authoring" class=(s::CITE_PHRASE)>"Build your own Chamfer component →"</a>
+                            " · "
+                            <a href="/guides/testing" class=(s::CITE_PHRASE)>"Component testing (Rust + Playwright) →"</a>
                         </p>
                     </section>
 

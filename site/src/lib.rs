@@ -55,7 +55,21 @@ pub fn render_primitives_route(slug: &str, asset_prefix: &str) -> Option<String>
 }
 
 pub fn primitives_slugs() -> Vec<&'static str> {
-    kit::primitives_docs::all_slugs()
+    kit::primitives_docs::primitive_slugs()
+}
+
+pub fn render_guides(asset_prefix: &str) -> String {
+    let js_hash = combined_js_hash();
+    kit::primitives_page::render_guides_page(asset_prefix, &js_hash)
+}
+
+pub fn render_guide_route(slug: &str, asset_prefix: &str) -> Option<String> {
+    let js_hash = combined_js_hash();
+    kit::primitives_page::render_guide_route(slug, asset_prefix, &js_hash)
+}
+
+pub fn guide_slugs() -> Vec<&'static str> {
+    kit::primitives_docs::guide_slugs()
 }
 
 #[cfg(test)]
@@ -249,7 +263,9 @@ mod tests {
             "https://livewire.laravel.com/docs/morphing",
             "https://livewire.laravel.com/docs/nesting",
             "https://livewire.laravel.com/docs/wire-model#live-updating",
-            "/primitives/authoring",
+            "/guides/authoring",
+            "/guides/testing",
+            "/primitives",
             "data-icon=\"folder\"",
             "data-icon=\"html\"",
             "data-icon=\"css\"",
@@ -299,7 +315,10 @@ mod tests {
         assert!(html.contains("prim-nav-sheet"));
         assert!(html.contains("hl-k"));
 
+        assert_eq!(primitives_slugs().len(), 19);
         assert!(render_primitives_route("nonexistent", "/assets").is_none());
+        assert!(render_primitives_route("authoring", "/assets").is_none());
+        assert!(render_primitives_route("testing", "/assets").is_none());
 
         for doc in kit::primitives_docs::DOCS {
             let route = render_primitives_route(doc.slug, "/assets")
@@ -334,19 +353,31 @@ mod tests {
             }
         }
 
-        let authoring = render_primitives_route("authoring", "/assets").expect("authoring route");
-        assert!(authoring.contains("id=\"authoring\""));
-        assert!(authoring.contains("Build your own component"));
-        assert!(authoring.contains("rating.rs"));
-        assert!(authoring.contains("rating.client.js"));
-
-        let testing = render_primitives_route("testing", "/assets").expect("testing route");
-        assert!(testing.contains("id=\"testing\""));
-        assert!(testing.contains("Component testing"));
-        assert!(testing.contains("site/e2e/primitives.mjs"));
-
         let toast = render_primitives_route("toast-region", "/assets").expect("toast route");
         assert!(toast.contains("data-toast-trigger"));
+    }
+
+    #[test]
+    fn guides_routes_render_chamfer_authoring_and_testing() {
+        let html = render_guides("/assets");
+        assert!(html.contains("cargo add chamfer"));
+        assert!(!html.contains("cargo add chamfer chamfer-ui"));
+        assert!(html.contains("id=\"authoring\""));
+        assert!(html.contains("aria-current=\"page\""));
+        assert!(html.contains("rating.rs"));
+        assert!(html.contains("rating.client.js"));
+        assert!(html.contains("Chamfer UI (19 primitives)"));
+
+        let testing = render_guide_route("testing", "/assets").expect("testing guide");
+        assert!(testing.contains("id=\"testing\""));
+        assert!(testing.contains("Component testing"));
+        assert!(testing.contains("getByRole"));
+        assert!(testing.contains("4 stars"));
+        assert!(!testing.contains("prim-dialog"));
+        assert!(!testing.contains("data-dialog-id=\"prim-dialog\""));
+
+        assert!(render_guide_route("dialog", "/assets").is_none());
+        assert_eq!(guide_slugs(), vec!["authoring", "testing"]);
     }
 
     #[test]

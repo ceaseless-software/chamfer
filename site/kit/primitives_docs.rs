@@ -7,6 +7,7 @@ use chamfer_ui::{CopyButton, TabItem, TabOrientation, Tabs};
 use hypertext::{prelude::*, Raw};
 
 pub const DEFAULT_SLUG: &str = "dialog";
+pub const DEFAULT_GUIDE_SLUG: &str = "authoring";
 
 pub const CATEGORIES: &[&str] = &[
     "Overlays",
@@ -17,7 +18,7 @@ pub const CATEGORIES: &[&str] = &[
 ];
 
 pub const GUIDE_SLUGS: &[(&str, &str)] = &[
-    ("authoring", "Build your own"),
+    ("authoring", "Build your own component"),
     ("testing", "Component testing"),
 ];
 
@@ -37,11 +38,12 @@ pub struct PrimitiveDoc {
     pub data_attrs: &'static [&'static str],
 }
 
-pub fn all_slugs() -> Vec<&'static str> {
-    DOCS.iter()
-        .map(|d| d.slug)
-        .chain(GUIDE_SLUGS.iter().map(|(s, _)| *s))
-        .collect()
+pub fn primitive_slugs() -> Vec<&'static str> {
+    DOCS.iter().map(|d| d.slug).collect()
+}
+
+pub fn guide_slugs() -> Vec<&'static str> {
+    GUIDE_SLUGS.iter().map(|(s, _)| *s).collect()
 }
 
 pub fn find_doc(slug: &str) -> Option<&'static PrimitiveDoc> {
@@ -49,18 +51,22 @@ pub fn find_doc(slug: &str) -> Option<&'static PrimitiveDoc> {
 }
 
 pub fn is_valid_slug(slug: &str) -> bool {
-    find_doc(slug).is_some() || GUIDE_SLUGS.iter().any(|(s, _)| *s == slug)
+    find_doc(slug).is_some()
 }
 
-pub fn slug_title(slug: &str) -> &str {
-    if let Some(doc) = find_doc(slug) {
-        return doc.title;
-    }
+pub fn is_valid_guide_slug(slug: &str) -> bool {
+    GUIDE_SLUGS.iter().any(|(s, _)| *s == slug)
+}
+
+pub fn guide_title(slug: &str) -> Option<&'static str> {
     GUIDE_SLUGS
         .iter()
         .find(|(s, _)| *s == slug)
         .map(|(_, t)| *t)
-        .unwrap_or(slug)
+}
+
+pub fn slug_title(slug: &str) -> &str {
+    find_doc(slug).map(|d| d.title).unwrap_or(slug)
 }
 
 fn render_code_panel(file_label: &str, code: &str, ext: &str) -> String {
@@ -105,6 +111,12 @@ impl Renderable for Rating {
                 @for n in 1..=5u8 {
                     <button
                         type="button"
+                        aria-label=(format!("{n} stars"))
+                        aria-pressed=(if n <= self.value {
+                            "true"
+                        } else {
+                            "false"
+                        })
                         data-star=(n.to_string())
                         data-state=(if n <= self.value {
                             "active"
@@ -158,6 +170,7 @@ impl Renderable for Rating {
         for (const b of btns) {
           const on = Number(b.dataset.star || '0') <= val;
           b.dataset.state = on ? 'active' : 'inactive';
+          b.setAttribute('aria-pressed', String(on));
         }
       }, { signal: ac.signal });
     }
@@ -207,38 +220,30 @@ if (!customElements.get('ch-rating')) {
 
 pub fn render_testing_tabs() -> impl Renderable {
     let rs = r#"#[test]
-fn dialog_renders_aria_and_closed_state() {
-    let html = Dialog {
-        id: "d1".into(),
-        title: "Settings".into(),
-        close_label: "Close".into(),
-        dialog_class: None,
-        header_class: None,
-        title_class: None,
-        close_class: None,
-        body_class: None,
-        children: "body",
+fn rating_renders_accessible_buttons_and_initial_state() {
+    let html = Rating {
+        name: "score".into(),
+        value: 3,
+        root_class: None,
+        star_class: None,
     }
     .render()
     .into_inner();
-    assert!(html.contains("aria-labelledby=\"d1-title\""));
-    assert!(html.contains("data-state=\"closed\""));
+    assert!(html.contains("aria-label=\"3 stars\""));
+    assert!(html.contains("aria-pressed=\"true\""));
+    assert!(html.contains("name=\"score\" value=\"3\""));
 }"#;
 
-    let mjs = r#"// Run against live /primitives preview:
-// BASE_URL=http://127.0.0.1:8796 node site/e2e/primitives.mjs
-await page.getByRole('button', { name: 'Open dialog' }).click();
-const outer = page.getByRole('dialog', {
-  name: 'Dialog primitive',
-});
-await page.getByRole('button', { name: 'Open nested dialog' })
-  .click();
-const inner = page.getByRole('dialog', {
-  name: 'Nested dialog',
-});
-await page.keyboard.press('Escape');
-// Only inner closes; parent stays open & scroll-locked
-const ok = (await outer.isVisible()) && !(await inner.isVisible());"#;
+    let mjs = r#"// Run against any route rendering your Chamfer component:
+const star4 = page.getByRole('button', { name: '4 stars' });
+await star4.click();
+const pressed = await star4.getAttribute('aria-pressed');
+const value = await page.locator('input[name="score"]')
+  .inputValue();
+// Zero data-* selectors: proves accessibility wiring works
+if (pressed !== 'true' || value !== '4') {
+  throw new Error('Rating did not update');
+}"#;
 
     Tabs {
         id_prefix: "testing-tabs".into(),

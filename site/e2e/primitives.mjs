@@ -17,7 +17,7 @@ async function loadPlaywright() {
 const { chromium } = await loadPlaywright();
 const BASE = (process.env.BASE_URL || 'http://127.0.0.1:8796').replace(/\/$/, '');
 
-const ALL_COUNT = 21;
+const ALL_COUNT = 19;
 
 const errors = [];
 const checks = [];
@@ -332,21 +332,30 @@ try {
   await page.getByRole('button', { name: 'Copied!' }).waitFor({ state: 'visible' });
   assert(await page.getByRole('button', { name: 'Copied!' }).isVisible(), 'CopyButton updates label to Copied!');
 
-  // 20. Authoring & Testing guides
-  await page.goto(`${BASE}/primitives/authoring`, { waitUntil: 'networkidle' });
+  // 20. Chamfer Guides (/guides/authoring & /guides/testing)
+  await page.goto(`${BASE}/guides/authoring`, { waitUntil: 'networkidle' });
+  const guideNav = page.getByRole('navigation', { name: 'Chamfer Guides' });
+  const authActive = await guideNav.locator('a[aria-current="page"]').getAttribute('href');
   const authOv = await checkPreOverflow(page, 'authoring');
   if (authOv) overflows.push(authOv);
   await page.getByRole('tab', { name: 'rating.client.js' }).click();
   const authJs = await page.getByRole('article').innerText();
 
-  await page.goto(`${BASE}/primitives/testing`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/guides/testing`, { waitUntil: 'networkidle' });
+  const testActive = await guideNav.locator('a[aria-current="page"]').getAttribute('href');
   const testOv = await checkPreOverflow(page, 'testing');
   if (testOv) overflows.push(testOv);
   await page.getByRole('tab', { name: 'Playwright (.mjs)' }).click();
   const testMjs = await page.getByRole('article').innerText();
   assert(
-    authJs.includes('class ChRating') && testMjs.includes('getByRole') && !testMjs.includes('data-open-dialog'),
-    'Authoring & testing guide tabs switch cleanly (testing uses getByRole)'
+    authActive === '/guides/authoring'
+      && testActive === '/guides/testing'
+      && authJs.includes('class ChRating')
+      && testMjs.includes('getByRole')
+      && testMjs.includes('4 stars')
+      && !testMjs.includes('data-open-dialog')
+      && !testMjs.includes('data-dialog-id'),
+    'Chamfer /guides/authoring & /guides/testing separate from chamfer-ui and use getByRole'
   );
 
   assert(overflows.length === 0, `Zero .codePre horizontal overflow across all pages (${JSON.stringify(overflows)})`);
