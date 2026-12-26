@@ -917,7 +917,7 @@ customElements.define('ck-dialog', CkDialog);"#,
                             <h2 class=(s::H2)>"Frequently asked questions"</h2>
                         </div>
                         <div class=(s::FAQ_LIST)>
-                            <details id="faq-htmx" class=(s::FAQ_ITEM) open>
+                            <details id="faq-htmx" class=(s::FAQ_ITEM)>
                                 <summary class=(s::FAQ_SUMMARY)>
                                     <span>"Why do you pair this with HTMX + Idiomorph instead of Datastar? Does css-kit require HTMX?"</span>
                                     <span class=(s::FAQ_CHEVRON) aria-hidden="true">"+"</span>
@@ -927,7 +927,7 @@ customElements.define('ck-dialog', CkDialog);"#,
                                 </p>
                             </details>
 
-                            <details id="faq-designers" class=(s::FAQ_ITEM) open>
+                            <details id="faq-designers" class=(s::FAQ_ITEM)>
                                 <summary class=(s::FAQ_SUMMARY)>
                                     <span>"If markup lives in Rust (hypertext), won't non-Rust designers be locked out of editing HTML?"</span>
                                     <span class=(s::FAQ_CHEVRON) aria-hidden="true">"+"</span>
