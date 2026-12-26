@@ -1,0 +1,205 @@
+@font-face {
+  font-family: "Mona Sans";
+  font-style: normal;
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  src: url("fonts/mona-sans-vf.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Mona Sans";
+  font-style: italic;
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  src: url("fonts/mona-sans-vf-italic.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Mona Sans Mono";
+  font-style: normal;
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  src: url("fonts/mona-sans-mono-vf.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: light;
+
+  --site-bg: #f8f8f6;
+  --site-surface: #ffffff;
+  --site-surface-2: #f1f2ef;
+  --site-code-bg: #f3f4f1;
+  --site-code-head: #eaebe7;
+  --site-border: rgb(19 22 27 / 11%);
+  --site-border-strong: rgb(19 22 27 / 20%);
+  --site-ink: #13161b;
+  --site-ink-2: #414954;
+  --site-ink-3: #5b6472;
+  --site-accent: #1e4d6b;
+  --site-accent-soft: #e7eff4;
+  --site-cta-bg: #13161b;
+  --site-cta-fg: #f8f8f6;
+  --site-cta-hover: #252b34;
+  --site-ok-bg: #e7f3ec;
+  --site-ok-fg: #1b5937;
+  --site-ok-ring: rgb(27 89 55 / 22%);
+  --site-err-bg: #faeaea;
+  --site-err-fg: #8c2323;
+  --site-err-ring: rgb(140 35 35 / 22%);
+  --site-focus: #1e4d6b;
+  --site-shadow-sm: 0 1px 2px rgb(19 22 27 / 5%);
+  --site-shadow-md: 0 10px 28px -12px rgb(19 22 27 / 12%), 0 2px 6px rgb(19 22 27 / 4%);
+
+  --font-sans: "Mona Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --font-mono: "Mona Sans Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --container: 1120px;
+
+  /* Default demo tokens (overridden per data-theme skin on sandbox stage) */
+  --demo-bg: #111519;
+  --demo-surface: #1a2026;
+  --demo-surface-2: #222a32;
+  --demo-hover: #27303a;
+  --demo-border: rgb(226 234 242 / 12%);
+  --demo-border-soft: rgb(226 234 242 / 8%);
+  --demo-text: #ecf0f4;
+  --demo-text-2: #b4bec9;
+  --demo-muted: #98a4b2;
+  --demo-accent: #8ca5b8;
+  --demo-cta-bg: #e0e6ec;
+  --demo-cta-fg: #10151a;
+  --demo-cta-hover: #eef3f7;
+  --demo-ok-bg: #1c2d25;
+  --demo-ok-fg: #a7d4bb;
+  --demo-ok-ring: rgb(167 212 187 / 24%);
+  --demo-dot: #7f9bb2;
+  --demo-backdrop: rgb(5 8 12 / 64%);
+  --demo-shadow: inset 0 1px 0 rgb(232 242 250 / 8%), 0 12px 30px -10px rgb(0 0 0 / 56%);
+  --demo-shadow-float: 0 18px 42px -12px rgb(0 0 0 / 68%);
+  --demo-radius-card: 12px;
+  --demo-radius-ctrl: 7px;
+  --demo-swatch-mist-dark: #1a2026;
+  --demo-swatch-mist-light: #e5ecf2;
+  --demo-swatch-paper: #f3ede1;
+  --demo-swatch-unstyled: #ffffff;
+}
+
+/* Preview skin 1: Soft Rim · Nordic Mist (Dark) */
+[data-theme="nordic-mist-dark"] {
+  --demo-bg: #111519;
+  --demo-surface: #1a2026;
+  --demo-surface-2: #222a32;
+  --demo-hover: #27303a;
+  --demo-border: rgb(226 234 242 / 12%);
+  --demo-border-soft: rgb(226 234 242 / 8%);
+  --demo-text: #ecf0f4;
+  --demo-text-2: #b4bec9;
+  --demo-muted: #98a4b2;
+  --demo-accent: #8ca5b8;
+  --demo-cta-bg: #e0e6ec;
+  --demo-cta-fg: #10151a;
+  --demo-cta-hover: #eef3f7;
+  --demo-ok-bg: #1c2d25;
+  --demo-ok-fg: #a7d4bb;
+  --demo-ok-ring: rgb(167 212 187 / 24%);
+  --demo-dot: #7f9bb2;
+  --demo-backdrop: rgb(5 8 12 / 64%);
+  --demo-shadow: inset 0 1px 0 rgb(232 242 250 / 8%), 0 12px 30px -10px rgb(0 0 0 / 56%);
+  --demo-shadow-float: 0 18px 42px -12px rgb(0 0 0 / 68%);
+  --demo-radius-card: 12px;
+  --demo-radius-ctrl: 7px;
+}
+
+/* Preview skin 2: Nordic Mist (Light) */
+[data-theme="nordic-mist-light"] {
+  --demo-bg: #e5ecf2;
+  --demo-surface: #ffffff;
+  --demo-surface-2: #e8eff6;
+  --demo-hover: #edf2f7;
+  --demo-border: rgb(24 42 60 / 12%);
+  --demo-border-soft: rgb(24 42 60 / 8%);
+  --demo-text: #16222e;
+  --demo-text-2: #415568;
+  --demo-muted: #566b7e;
+  --demo-accent: #3b5873;
+  --demo-cta-bg: #26394b;
+  --demo-cta-fg: #f4f8fb;
+  --demo-cta-hover: #324a61;
+  --demo-ok-bg: #e6f4ec;
+  --demo-ok-fg: #1f5c3a;
+  --demo-ok-ring: rgb(31 92 58 / 22%);
+  --demo-dot: #476580;
+  --demo-backdrop: rgb(16 24 34 / 42%);
+  --demo-shadow: 0 0 0 1px rgb(24 42 60 / 9%), 0 10px 24px rgb(24 42 60 / 7%);
+  --demo-shadow-float: 0 18px 42px -12px rgb(24 42 60 / 24%);
+  --demo-radius-card: 12px;
+  --demo-radius-ctrl: 7px;
+}
+
+/* Preview skin 3: Editorial Paper */
+[data-theme="paper"] {
+  --demo-bg: #f3ede1;
+  --demo-surface: #fcfaf5;
+  --demo-surface-2: #ece4d5;
+  --demo-hover: #e6dccb;
+  --demo-border: rgb(56 43 28 / 14%);
+  --demo-border-soft: rgb(56 43 28 / 9%);
+  --demo-text: #221a12;
+  --demo-text-2: #524334;
+  --demo-muted: #6c5b49;
+  --demo-accent: #7a4b2a;
+  --demo-cta-bg: #2b2117;
+  --demo-cta-fg: #fcfaf5;
+  --demo-cta-hover: #3d2f21;
+  --demo-ok-bg: #e6efe2;
+  --demo-ok-fg: #2b5426;
+  --demo-ok-ring: rgb(43 84 38 / 22%);
+  --demo-dot: #8c5a37;
+  --demo-backdrop: rgb(34 26 18 / 46%);
+  --demo-shadow: 0 0 0 1px rgb(56 43 28 / 11%), 0 8px 20px rgb(56 43 28 / 8%);
+  --demo-shadow-float: 0 18px 40px -12px rgb(34 26 18 / 28%);
+  --demo-radius-card: 4px;
+  --demo-radius-ctrl: 3px;
+}
+
+@layer base, kit_site;
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    background: var(--site-bg);
+    color: var(--site-ink);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  code, pre {
+    font-family: var(--font-mono);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}

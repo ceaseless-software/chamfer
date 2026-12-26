@@ -1,0 +1,389 @@
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.skinBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--site-border);
+  background: var(--site-surface);
+  color: var(--site-ink-2);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.skinBtn:hover {
+  border-color: var(--site-border-strong);
+  color: var(--site-ink);
+}
+
+.skinBtn:focus-visible {
+  outline: 2px solid var(--site-focus);
+  outline-offset: 2px;
+}
+
+.skinBtn[aria-pressed="true"] {
+  border-color: var(--site-ink);
+  background: var(--site-ink);
+  color: var(--site-cta-fg);
+}
+
+.swatchUnstyled,
+.swatchMistDark,
+.swatchMistLight,
+.swatchPaper {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 1px solid var(--site-border-strong);
+  flex: 0 0 auto;
+}
+
+.swatchUnstyled { background: var(--demo-swatch-unstyled); }
+.swatchMistDark { background: var(--demo-swatch-mist-dark); }
+.swatchMistLight { background: var(--demo-swatch-mist-light); }
+.swatchPaper { background: var(--demo-swatch-paper); }
+
+/* Stage frame stays neutral when unstyled so browser-default HTML is unmistakable */
+.stageFrame {
+  padding: 20px;
+  border: 1px dashed var(--site-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--site-surface);
+}
+
+:global([data-theme="nordic-mist-dark"]).stageFrame,
+:global([data-theme="nordic-mist-light"]).stageFrame,
+:global([data-theme="paper"]).stageFrame {
+  border-style: solid;
+  border-color: var(--demo-border);
+  border-radius: var(--demo-radius-card);
+  background: var(--demo-bg);
+  color: var(--demo-text);
+  padding: 22px;
+}
+
+:global([data-theme="nordic-mist-dark"]) .stageTop,
+:global([data-theme="nordic-mist-light"]) .stageTop,
+:global([data-theme="paper"]) .stageTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+:global([data-theme="nordic-mist-dark"]) .stageIdentity,
+:global([data-theme="nordic-mist-light"]) .stageIdentity,
+:global([data-theme="paper"]) .stageIdentity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+:global([data-theme="nordic-mist-dark"]) .stageDot,
+:global([data-theme="nordic-mist-light"]) .stageDot,
+:global([data-theme="paper"]) .stageDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--demo-dot);
+}
+
+:global([data-theme="nordic-mist-dark"]) .stageTitle,
+:global([data-theme="nordic-mist-light"]) .stageTitle,
+:global([data-theme="paper"]) .stageTitle {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--demo-text);
+}
+
+:global([data-theme="nordic-mist-dark"]) .stageMeta,
+:global([data-theme="nordic-mist-light"]) .stageMeta,
+:global([data-theme="paper"]) .stageMeta {
+  font-size: 0.82rem;
+  color: var(--demo-muted);
+}
+
+:global([data-theme="nordic-mist-dark"]) .stageActions,
+:global([data-theme="nordic-mist-light"]) .stageActions,
+:global([data-theme="paper"]) .stageActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+:global([data-theme="nordic-mist-dark"]) .btnPrimary,
+:global([data-theme="nordic-mist-light"]) .btnPrimary,
+:global([data-theme="paper"]) .btnPrimary {
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--demo-radius-ctrl);
+  background: var(--demo-cta-bg);
+  color: var(--demo-cta-fg);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+:global([data-theme="nordic-mist-dark"]) .btnPrimary:hover,
+:global([data-theme="nordic-mist-light"]) .btnPrimary:hover,
+:global([data-theme="paper"]) .btnPrimary:hover {
+  background: var(--demo-cta-hover);
+}
+
+:global([data-theme="nordic-mist-dark"]) .btnSecondary,
+:global([data-theme="nordic-mist-light"]) .btnSecondary,
+:global([data-theme="paper"]) .btnSecondary {
+  padding: 7px 12px;
+  border: 1px solid var(--demo-border);
+  border-radius: var(--demo-radius-ctrl);
+  background: var(--demo-surface-2);
+  color: var(--demo-text);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+:global([data-theme="nordic-mist-dark"]) .btnSecondary:hover,
+:global([data-theme="nordic-mist-light"]) .btnSecondary:hover,
+:global([data-theme="paper"]) .btnSecondary:hover {
+  background: var(--demo-hover);
+}
+
+.disclosure {
+  position: relative;
+  display: inline-block;
+}
+
+:global([data-theme="nordic-mist-dark"]) .popover,
+:global([data-theme="nordic-mist-light"]) .popover,
+:global([data-theme="paper"]) .popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 196px;
+  padding: 6px;
+  border-radius: var(--demo-radius-ctrl);
+  border: 1px solid var(--demo-border);
+  background: var(--demo-surface);
+  box-shadow: var(--demo-shadow-float);
+  z-index: 20;
+}
+
+:global([data-theme="nordic-mist-dark"]) .popoverList,
+:global([data-theme="nordic-mist-light"]) .popoverList,
+:global([data-theme="paper"]) .popoverList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+:global([data-theme="nordic-mist-dark"]) .popoverItem,
+:global([data-theme="nordic-mist-light"]) .popoverItem,
+:global([data-theme="paper"]) .popoverItem {
+  padding: 7px 10px;
+  border-radius: var(--demo-radius-ctrl);
+  font-size: 0.84rem;
+  color: var(--demo-text-2);
+}
+
+:global([data-theme="nordic-mist-dark"]) .popoverItem:hover,
+:global([data-theme="nordic-mist-light"]) .popoverItem:hover,
+:global([data-theme="paper"]) .popoverItem:hover {
+  background: var(--demo-hover);
+  color: var(--demo-text);
+}
+
+:global([data-theme="nordic-mist-dark"]) .board,
+:global([data-theme="nordic-mist-light"]) .board,
+:global([data-theme="paper"]) .board {
+  background: var(--demo-surface);
+  border-radius: var(--demo-radius-card);
+  box-shadow: var(--demo-shadow);
+  overflow: hidden;
+}
+
+:global([data-theme="nordic-mist-dark"]) .tabList,
+:global([data-theme="nordic-mist-light"]) .tabList,
+:global([data-theme="paper"]) .tabList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--demo-border-soft);
+}
+
+:global([data-theme="nordic-mist-dark"]) .tab,
+:global([data-theme="nordic-mist-light"]) .tab,
+:global([data-theme="paper"]) .tab {
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--demo-radius-ctrl);
+  background: transparent;
+  color: var(--demo-text-2);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+:global([data-theme="nordic-mist-dark"]) .tab:hover,
+:global([data-theme="nordic-mist-light"]) .tab:hover,
+:global([data-theme="paper"]) .tab:hover {
+  background: var(--demo-hover);
+  color: var(--demo-text);
+}
+
+:global([data-theme="nordic-mist-dark"]) .tab[aria-selected="true"],
+:global([data-theme="nordic-mist-light"]) .tab[aria-selected="true"],
+:global([data-theme="paper"]) .tab[aria-selected="true"] {
+  background: var(--demo-surface-2);
+  border-color: var(--demo-border);
+  color: var(--demo-text);
+  font-weight: 600;
+}
+
+:global([data-theme="nordic-mist-dark"]) .panel,
+:global([data-theme="nordic-mist-light"]) .panel,
+:global([data-theme="paper"]) .panel {
+  padding: 14px 18px;
+  font-size: 0.92rem;
+  color: var(--demo-text-2);
+  border-bottom: 1px solid var(--demo-border-soft);
+}
+
+:global([data-theme="nordic-mist-dark"]) .row,
+:global([data-theme="nordic-mist-light"]) .row,
+:global([data-theme="paper"]) .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+}
+
+:global([data-theme="nordic-mist-dark"]) .rowMain,
+:global([data-theme="nordic-mist-light"]) .rowMain,
+:global([data-theme="paper"]) .rowMain {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+:global([data-theme="nordic-mist-dark"]) .rowTitle,
+:global([data-theme="nordic-mist-light"]) .rowTitle,
+:global([data-theme="paper"]) .rowTitle {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--demo-text);
+}
+
+:global([data-theme="nordic-mist-dark"]) .rowMeta,
+:global([data-theme="nordic-mist-light"]) .rowMeta,
+:global([data-theme="paper"]) .rowMeta {
+  font-size: 0.82rem;
+  color: var(--demo-muted);
+}
+
+:global([data-theme="nordic-mist-dark"]) .badge,
+:global([data-theme="nordic-mist-light"]) .badge,
+:global([data-theme="paper"]) .badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--demo-ok-ring);
+  background: var(--demo-ok-bg);
+  color: var(--demo-ok-fg);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+:global([data-theme="nordic-mist-dark"]) .dialog,
+:global([data-theme="nordic-mist-light"]) .dialog,
+:global([data-theme="paper"]) .dialog {
+  width: min(460px, calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid var(--demo-border);
+  border-radius: var(--demo-radius-card);
+  background: var(--demo-surface);
+  color: var(--demo-text);
+  box-shadow: var(--demo-shadow-float);
+}
+
+:global([data-theme="nordic-mist-dark"]) .dialog::backdrop,
+:global([data-theme="nordic-mist-light"]) .dialog::backdrop,
+:global([data-theme="paper"]) .dialog::backdrop {
+  background: var(--demo-backdrop);
+  backdrop-filter: blur(2px);
+}
+
+:global([data-theme="nordic-mist-dark"]) .dialogHeader,
+:global([data-theme="nordic-mist-light"]) .dialogHeader,
+:global([data-theme="paper"]) .dialogHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--demo-border-soft);
+}
+
+:global([data-theme="nordic-mist-dark"]) .dialogTitle,
+:global([data-theme="nordic-mist-light"]) .dialogTitle,
+:global([data-theme="paper"]) .dialogTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--demo-text);
+}
+
+:global([data-theme="nordic-mist-dark"]) .dialogClose,
+:global([data-theme="nordic-mist-light"]) .dialogClose,
+:global([data-theme="paper"]) .dialogClose {
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: var(--demo-radius-ctrl);
+  background: transparent;
+  color: var(--demo-muted);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+:global([data-theme="nordic-mist-dark"]) .dialogClose:hover,
+:global([data-theme="nordic-mist-light"]) .dialogClose:hover,
+:global([data-theme="paper"]) .dialogClose:hover {
+  background: var(--demo-hover);
+  color: var(--demo-text);
+}
+
+:global([data-theme="nordic-mist-dark"]) .dialogBody,
+:global([data-theme="nordic-mist-light"]) .dialogBody,
+:global([data-theme="paper"]) .dialogBody {
+  padding: 16px 18px 20px;
+}
+
+:global([data-theme="nordic-mist-dark"]) .dialogText,
+:global([data-theme="nordic-mist-light"]) .dialogText,
+:global([data-theme="paper"]) .dialogText {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--demo-text-2);
+}

@@ -1,0 +1,15 @@
+[package]
+name = "css-kit-site"
+version = "0.1.0"
+edition = "2021"
+description = "Standalone showcase and dual-mode (Axum + static export) site for css-kit and headless Rust UI primitives."
+license = "MIT"
+
+[dependencies]
+axum = "0.8"
+hypertext = "0.12.1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }
+tower-http = { version = "0.6", features = ["compression-zstd", "compression-gzip"] }
+
+[build-dependencies]
+css-kit = { path = "../neoforum/crates/css-kit" }
