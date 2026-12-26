@@ -301,6 +301,67 @@ customElements.define('ck-dialog', CkDialog);"#,
         HighlightTone::Neutral,
     );
 
+    let recipe_nesting_html = highlight_code(
+        r#".card {
+  background: var(--surface);
+  & .title { font-weight: 700; }
+  &:hover { border-color: var(--border-strong); }
+}
+
+@media (width <= 720px) {
+  .card { padding: var(--space-sm); }
+}
+/* Lowered by Lightning CSS for your Targets */"#,
+        "css",
+        &[3, 7],
+        HighlightTone::Neutral,
+    );
+
+    let recipe_oklch_html = highlight_code(
+        r#"// static/tokens.css
+// :root { --brand-accent: oklch(0.54 0.14 235); }
+
+// Auto-generated OUT_DIR/tokens.rs — zero typos
+use crate::tokens;
+let accent = tokens::BRAND_ACCENT; // "--brand-accent"
+// Lightning CSS lowers oklch() for older Targets"#,
+        "rs",
+        &[2, 5, 6],
+        HighlightTone::Neutral,
+    );
+
+    let recipe_keyframes_html = highlight_code(
+        r#"@keyframes fadeIn {
+  from { opacity: 0; translate: 0 var(--lift); }
+  to   { opacity: 1; translate: 0 0; }
+}
+
+.toast {
+  --lift: 6px; /* module-local token */
+  animation: fadeIn 180ms ease;
+}"#,
+        "css",
+        &[1, 7, 8],
+        HighlightTone::Neutral,
+    );
+
+    let recipe_build_rs_html = highlight_code(
+        r#"CompileConfig {
+    src_dir: dir.join("src"),
+    token_css_files: vec![dir.join("static/tokens.css")],
+    out_css_path: out_dir.join("ui.bundle.css"),
+    out_rs_path: out_dir.join("styles.rs"),
+    out_tokens_rs_path: Some(out_dir.join("tokens.rs")),
+    layer_name: Some("ui".into()),
+    targets: css_kit::modern_targets(),
+    max_css_bytes: Some(64 * 1024),
+    ..Default::default()
+}"#,
+        "rs",
+        &[6, 8, 9],
+        HighlightTone::Neutral,
+    );
+
     let playground = SkinPlayground;
 
     rsx! {
@@ -328,7 +389,7 @@ customElements.define('ck-dialog', CkDialog);"#,
                             <a href="#spa-vs-ssr">"SPA vs SSR"</a>
                             <a href="#askama">"Askama"</a>
                             <a href="#playground">"Playground"</a>
-                            <a href="#capabilities">"Features"</a>
+                            <a href="#cookbook">"Cookbook"</a>
                             <a href="#compare">"Compare"</a>
                             <a href="#deploy">"Deploy"</a>
                             <a href="#faq">"FAQ"</a>
@@ -671,9 +732,45 @@ customElements.define('ck-dialog', CkDialog);"#,
                         </div>
                     </section>
 
+                    <section id="cookbook" class=(s::SECTION)>
+                        <div class=(s::SECTION_HEAD)>
+                            <span class=(s::EYEBROW)>"06 · Cookbook & Modern CSS"</span>
+                            <h2 class=(s::H2)>"Modern CSS & css-kit recipes"</h2>
+                            <p class=(s::SECTION_LEAD)>
+                                "Concrete patterns you can copy into any .module.css file or build.rs—Lightning CSS handles lowering, minification, and scoping at compile time with zero PostCSS."
+                            </p>
+                        </div>
+
+                        <div class=(s::COOKBOOK_GRID)>
+                            <div class=(s::CODE_CARD)>
+                                <div class=(s::CODE_CARD_HEAD)>"& nesting & range media queries · card.module.css"</div>
+                                <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(recipe_nesting_html.as_str()))</code></pre>
+                                <p class=(s::COOKBOOK_NOTE)>"Flattens & selectors and lowers width <= 720px to max-width: 720px automatically for older browsers."</p>
+                            </div>
+
+                            <div class=(s::CODE_CARD)>
+                                <div class=(s::CODE_CARD_HEAD)>"OKLCH & typed tokens.rs · tokens.css → badge.rs"</div>
+                                <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(recipe_oklch_html.as_str()))</code></pre>
+                                <p class=(s::COOKBOOK_NOTE)>"Emits typed Rust constants for every token and lowers oklch() when targeting older browsers."</p>
+                            </div>
+
+                            <div class=(s::CODE_CARD)>
+                                <div class=(s::CODE_CARD_HEAD)>"Scoped @keyframes & local tokens · toast.module.css"</div>
+                                <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(recipe_keyframes_html.as_str()))</code></pre>
+                                <p class=(s::COOKBOOK_NOTE)>"Hashes fadeIn per module so two components never collide; module-local --lift passes governance cleanly."</p>
+                            </div>
+
+                            <div class=(s::CODE_CARD)>
+                                <div class=(s::CODE_CARD_HEAD)>"Targets, tokens.rs & KB budgets · build.rs"</div>
+                                <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(recipe_build_rs_html.as_str()))</code></pre>
+                                <p class=(s::COOKBOOK_NOTE)>"Fails cargo build when CSS or JS exceeds your byte ceiling and keeps styles.rs untouched on value-only edits."</p>
+                            </div>
+                        </div>
+                    </section>
+
                     <section id="governance" class=(s::SECTION)>
                         <div class=(s::SECTION_HEAD)>
-                            <span class=(s::EYEBROW)>"06 · Compile Governance"</span>
+                            <span class=(s::EYEBROW)>"07 · Compile Governance"</span>
                             <h2 class=(s::H2)>"Design rules enforced by Cargo, not willpower"</h2>
                             <p class=(s::SECTION_LEAD)>
                                 "Style guides drift the moment multiple people—or multiple AI coding agents—ship UI quickly. Moving nine core rules into the build-time AST compiler turns taste, budgets, and CSP discipline into hard compile checks."
@@ -687,7 +784,7 @@ customElements.define('ck-dialog', CkDialog);"#,
 
                     <section id="benchmarks" class=(s::SECTION)>
                         <div class=(s::SECTION_HEAD)>
-                            <span class=(s::EYEBROW)>"07 · Measured Benchmarks"</span>
+                            <span class=(s::EYEBROW)>"08 · Measured Benchmarks"</span>
                             <h2 class=(s::H2)>"Measured on a real production migration"</h2>
                             <p class=(s::SECTION_LEAD)>
                                 "Numbers captured when migrating the first six core views and primitives of a production Rust web app off traditional server templates and a global stylesheet."
@@ -738,7 +835,7 @@ customElements.define('ck-dialog', CkDialog);"#,
 
                     <section id="compare" class=(s::SECTION)>
                         <div class=(s::SECTION_HEAD)>
-                            <span class=(s::EYEBROW)>"08 · Honest Comparisons"</span>
+                            <span class=(s::EYEBROW)>"09 · Honest Comparisons"</span>
                             <h2 class=(s::H2)>"Honest comparisons"</h2>
                             <p class=(s::SECTION_LEAD)>
                                 "No single UI architecture wins every project. Here is where each alternative genuinely shines—and note that css-kit itself is hypermedia-agnostic: it pairs cleanly with plain HTML (this site uses zero HTMX), HTMX + Idiomorph, or Datastar."
@@ -858,7 +955,7 @@ customElements.define('ck-dialog', CkDialog);"#,
 
                     <section id="deploy" class=(s::SECTION)>
                         <div class=(s::SECTION_HEAD)>
-                            <span class=(s::EYEBROW)>"09 · Deploy & Roadmap"</span>
+                            <span class=(s::EYEBROW)>"10 · Deploy & Roadmap"</span>
                             <h2 class=(s::H2)>"One Rust binary: live server or 0 ms static export"</h2>
                             <p class=(s::SECTION_LEAD)>
                                 "This very site runs identically as an Axum server on a VPS or as a static folder on Cloudflare Pages—no Astro, no Node, no separate build tool."
@@ -913,7 +1010,7 @@ customElements.define('ck-dialog', CkDialog);"#,
 
                     <section id="faq" class=(s::SECTION)>
                         <div class=(s::SECTION_HEAD)>
-                            <span class=(s::EYEBROW)>"10 · FAQ"</span>
+                            <span class=(s::EYEBROW)>"11 · FAQ"</span>
                             <h2 class=(s::H2)>"Frequently asked questions"</h2>
                         </div>
                         <div class=(s::FAQ_LIST)>

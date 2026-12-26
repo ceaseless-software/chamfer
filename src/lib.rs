@@ -48,6 +48,7 @@ mod tests {
             "id=\"askama\"",
             "id=\"playground\"",
             "id=\"capabilities\"",
+            "id=\"cookbook\"",
             "id=\"governance\"",
             "id=\"benchmarks\"",
             "id=\"compare\"",
@@ -91,6 +92,10 @@ mod tests {
             "id=\"faq-designers\"",
             "href=\"#src-4\"",
             "hypermedia-agnostic",
+            "width &lt;= 720px",
+            "@keyframes",
+            "max_css_bytes",
+            "out_tokens_rs_path",
             "hl-k",
         ] {
             assert!(html.contains(phrase), "missing thesis phrase {phrase}");

@@ -691,6 +691,31 @@
   color: var(--site-ink-2);
 }
 
+.cookbookGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.codeCardHead {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--site-border);
+  background: var(--site-code-head);
+  color: var(--site-ink-2);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.cookbookNote {
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid var(--site-border);
+  background: var(--site-surface);
+  font-size: 0.82rem;
+  color: var(--site-ink-3);
+  line-height: 1.45;
+}
+
 /* Before / After code comparison */
 .compareCodeGrid {
   display: grid;
@@ -1035,6 +1060,7 @@
   .treeGrid,
   .pitfallGrid,
   .featureGrid,
+  .cookbookGrid,
   .compareCodeGrid,
   .compareCols,
   .deployGrid,
