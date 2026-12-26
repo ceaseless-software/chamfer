@@ -34,7 +34,13 @@ impl Renderable for ToastRegion {
                 class=(self.region_class.as_deref())
             >
                 @for item in &self.items {
-                    <div data-toast data-state="open" data-tone=(item.tone.as_str()) class=(self.toast_class.as_deref())>
+                    <div
+                        role=(if item.tone == "danger" { "alert" } else { "status" })
+                        data-toast
+                        data-state="open"
+                        data-tone=(item.tone.as_str())
+                        class=(self.toast_class.as_deref())
+                    >
                         <div data-toast-body>
                             <strong data-toast-title>(item.title.as_str())</strong>
                             @if let Some(desc) = item.description.as_deref() {

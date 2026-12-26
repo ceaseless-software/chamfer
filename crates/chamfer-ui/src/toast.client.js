@@ -112,7 +112,6 @@ class ChToastRegion extends HTMLElement {
         }
       };
       const pause = () => { if (timer) { clearTimeout(timer); timer = null; } };
-
       const closeBtn = toast.querySelector('[data-toast-close]');
       if (closeBtn) closeBtn.addEventListener('click', () => { pause(); dismiss(toast, true); }, { signal: ac.signal });
       toast.addEventListener('pointerenter', pause, { signal: ac.signal });
@@ -154,11 +153,12 @@ class ChToastRegion extends HTMLElement {
     window.addEventListener('ch-toast', (event) => {
       const d = event.detail || {};
       const toast = document.createElement('div');
-      toast.dataset.toast = '';
-      toast.dataset.state = 'open';
-      toast.dataset.tone = d.tone || 'info';
-      toast.style.setProperty('--toast-swipe-movement-x', '0px');
-      toast.style.setProperty('--toast-swipe-movement-y', '0px');
+      toast.role=d.tone==='danger'?'alert':'status';
+      toast.dataset.toast='';
+      toast.dataset.state='open';
+      toast.dataset.tone=d.tone||'info';
+      toast.style.setProperty('--toast-swipe-movement-x','0px');
+      toast.style.setProperty('--toast-swipe-movement-y','0px');
       if (region.dataset.toastClass) toast.className = region.dataset.toastClass;
 
       const body = document.createElement('div');

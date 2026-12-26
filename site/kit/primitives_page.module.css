@@ -1097,6 +1097,10 @@
     opacity: 0.45;
     cursor: not-allowed;
   }
+
+  &[hidden] {
+    display: none;
+  }
 }
 
 .menuSep {
@@ -1248,6 +1252,10 @@
       content: "✓";
       color: var(--site-accent);
     }
+  }
+
+  &[hidden] {
+    display: none;
   }
 }
 

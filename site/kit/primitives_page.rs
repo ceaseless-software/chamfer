@@ -670,6 +670,7 @@ fn render_active_article(slug: &str) -> String {
                     <ol class=(p::RULE_LIST)>
                         <li><strong>"Layer 1 — cargo test (0 ms):"</strong>" Render structs directly via "<code>".render().into_inner()"</code>" to verify ARIA wiring, "<code>"data-state"</code>", and CSP-clean JS bundles."</li>
                         <li><strong>"Layer 2 — Playwright (real browser):"</strong>" Drive every interactive contract against "<code>"/primitives"</code>" with "<code>"node site/e2e/primitives.mjs"</code>": scroll lock, Escape stacks, top-layer positioning, keyboard modality, and swipe gestures."</li>
+                        <li><strong>"Query by ARIA role, not data-* hooks:"</strong>" Use "<code>"getByRole"</code>", "<code>"getByLabel"</code>", "<code>"getByPlaceholder"</code>", and "<code>"getByText"</code>" so tests prove accessibility wiring works and never break on internal attribute or class refactors."</li>
                         <li><strong>"No JSDOM emulation:"</strong>" Real Chromium tests native "<code>"<dialog>"</code>", "<code>"popover=\"manual\""</code>", "<code>":starting-style"</code>", and "<code>"getComputedStyle()"</code>" accurately."</li>
                     </ol>
                 </div>

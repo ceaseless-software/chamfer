@@ -29,6 +29,7 @@ pub struct PrimitiveDoc {
     pub keyboard: &'static str,
     pub summary: &'static str,
     pub usage_rs: &'static str,
+    pub example_css: &'static str,
     pub source_rs_name: &'static str,
     pub source_rs: &'static str,
     pub source_js: Option<(&'static str, &'static str)>,
@@ -226,19 +227,18 @@ fn dialog_renders_aria_and_closed_state() {
 
     let mjs = r#"// Run against live /primitives preview:
 // BASE_URL=http://127.0.0.1:8796 node site/e2e/primitives.mjs
-await page.locator('[data-open-dialog="prim-dialog"]').click();
-await page.locator('[data-open-dialog="prim-dialog-nested"]')
+await page.getByRole('button', { name: 'Open dialog' }).click();
+const outer = page.getByRole('dialog', {
+  name: 'Dialog primitive',
+});
+await page.getByRole('button', { name: 'Open nested dialog' })
   .click();
+const inner = page.getByRole('dialog', {
+  name: 'Nested dialog',
+});
 await page.keyboard.press('Escape');
 // Only inner closes; parent stays open & scroll-locked
-const state = await page.evaluate(() => ({
-  outer: document.querySelector(
-    '[data-dialog-id="prim-dialog"] dialog'
-  ).open,
-  inner: document.querySelector(
-    '[data-dialog-id="prim-dialog-nested"] dialog'
-  ).open,
-}));"#;
+const ok = (await outer.isVisible()) && !(await inner.isVisible());"#;
 
     Tabs {
         id_prefix: "testing-tabs".into(),
@@ -305,11 +305,24 @@ pub fn render_doc_tabs(doc: &PrimitiveDoc) -> impl Renderable {
     .render()
     .into_inner();
 
+    let styles_html = render_code_panel(
+        &format!("{}.module.css", doc.slug.replace('-', "_")),
+        doc.example_css,
+        "css",
+    );
+
     let mut items = vec![
         TabItem {
             id: "usage".into(),
             label: "Usage (.rs)".into(),
             content: usage_html,
+            is_code: false,
+            is_raw_html: true,
+        },
+        TabItem {
+            id: "styles".into(),
+            label: "Styles (.css)".into(),
+            content: styles_html,
             is_code: false,
             is_raw_html: true,
         },
@@ -375,6 +388,71 @@ pub const DOCS: &[PrimitiveDoc] = &[
     body_class: Some(s::DIALOG_BODY.into()),
     children: rsx! { <p>"Modal content here."</p> },
 }"#,
+        example_css: r#".dialog {
+  max-width: 440px;
+  width: calc(100% - 32px);
+  padding: 0;
+  border: 1px solid var(--site-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  box-shadow: var(--site-shadow-md);
+  overscroll-behavior: contain;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+  transform: scale(0.95);
+}
+
+.dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: transparent;
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 200ms;
+  transition-behavior: allow-discrete;
+}
+
+.dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+  transform: scale(1);
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  &::backdrop {
+    background-color: var(--site-backdrop);
+    backdrop-filter: blur(2px);
+  }
+}
+
+.dialog[data-nested-dialog-open] {
+  transform: scale(calc(1 - 0.05 * var(--nested-dialogs, 1)))
+    translateY(calc(-10px * var(--nested-dialogs, 1)));
+}
+
+.dialogHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--site-border);
+}
+
+.dialogTitle {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.dialogBody {
+  padding: 16px 18px;
+  color: var(--site-ink-2);
+}"#,
         source_rs_name: "dialog.rs",
         source_rs: include_str!("../../crates/chamfer-ui/src/dialog.rs"),
         source_js: Some(("dialog.client.js", include_str!("../../crates/chamfer-ui/src/dialog.client.js"))),
@@ -408,6 +486,62 @@ pub const DOCS: &[PrimitiveDoc] = &[
         <button data-alert-action>"Confirm"</button>
     },
 }"#,
+        example_css: r#".alertDialog {
+  max-width: 440px;
+  width: calc(100% - 32px);
+  padding: 20px 22px;
+  border: 1px solid var(--site-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  box-shadow: var(--site-shadow-md);
+  overscroll-behavior: contain;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+  transform: scale(0.95);
+}
+
+.alertDialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: transparent;
+  transition-property: background-color, display, overlay;
+  transition-duration: 200ms;
+  transition-behavior: allow-discrete;
+}
+
+.alertDialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+  transform: scale(1);
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  &::backdrop {
+    background-color: var(--site-backdrop);
+  }
+}
+
+.alertTitle {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.alertDesc {
+  margin: 0 0 18px;
+  font-size: 0.88rem;
+  color: var(--site-ink-2);
+}
+
+.alertBody {
+  padding: 0;
+}"#,
         source_rs_name: "alert_dialog.rs",
         source_rs: include_str!("../../crates/chamfer-ui/src/alert_dialog.rs"),
         source_js: Some(("alert_dialog.client.js", include_str!("../../crates/chamfer-ui/src/alert_dialog.client.js"))),
@@ -439,6 +573,64 @@ pub const DOCS: &[PrimitiveDoc] = &[
     close_class: Some(s::DIALOG_CLOSE.into()),
     body_class: Some(s::DIALOG_BODY.into()),
     children: rsx! { <p>"Filters here."</p> },
+}"#,
+        example_css: r#".sheetDialog {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(320px, 90vw);
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--site-border-strong);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  box-shadow: var(--site-shadow-md);
+  overscroll-behavior: contain;
+  transform: translateX(100%);
+  transition-property: transform, display, overlay;
+  transition-duration: 220ms;
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+
+  &::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background-color: transparent;
+    transition-property: background-color, display, overlay;
+    transition-duration: 220ms;
+    transition-behavior: allow-discrete;
+  }
+
+  &[open]:where(:not([data-closing])) {
+    display: flex;
+    flex-direction: column;
+    transform: translateX(0);
+
+    @starting-style {
+      transform: translateX(100%);
+    }
+
+    &::backdrop {
+      background-color: var(--site-backdrop);
+    }
+  }
+
+  &[data-side="left"] {
+    inset: 0 auto 0 0;
+    border-left: 0;
+    border-right: 1px solid var(--site-border-strong);
+    transform: translateX(-100%);
+
+    &[open]:where(:not([data-closing])) {
+      transform: translateX(0);
+
+      @starting-style {
+        transform: translateX(-100%);
+      }
+    }
+  }
 }"#,
         source_rs_name: "sheet.rs",
         source_rs: include_str!("../../crates/chamfer-ui/src/sheet.rs"),
@@ -477,6 +669,37 @@ pub const DOCS: &[PrimitiveDoc] = &[
     list_class: Some(s::CMD_LIST.into()),
     ..Default::default()
 }"##,
+        example_css: r#".cmdDialog {
+  width: min(520px, calc(100% - 32px));
+  padding: 0;
+  border: 1px solid var(--site-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  box-shadow: var(--site-shadow-md);
+  overflow: hidden;
+
+  &::backdrop {
+    background: var(--site-backdrop);
+  }
+}
+
+.cmdInput {
+  width: 100%;
+  padding: 13px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--site-border);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  font-size: 0.92rem;
+  outline: none;
+}
+
+.cmdList {
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 6px;
+}"#,
         source_rs_name: "command.rs",
         source_rs: include_str!("../../crates/chamfer-ui/src/command.rs"),
         source_js: Some(("command.client.js", include_str!("../../crates/chamfer-ui/src/command.client.js"))),
@@ -506,6 +729,44 @@ pub const DOCS: &[PrimitiveDoc] = &[
     trigger_class: Some(s::BTN.into()),
     panel_class: Some(s::FLOAT_PANEL.into()),
     children: "Contextual actions and controls.",
+}"#,
+        example_css: r#".floatRoot {
+  position: relative;
+  display: inline-block;
+}
+
+.floatPanel {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  z-index: 50;
+  min-width: 240px;
+  padding: 12px 14px;
+  border: 1px solid var(--site-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--site-surface);
+  color: var(--site-ink-2);
+  font-size: 0.86rem;
+  box-shadow: var(--site-shadow-md);
+  transform-origin: var(--transform-origin, top left);
+  max-height: min(320px, var(--available-height, 320px));
+  overflow-y: auto;
+  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+
+  &[hidden],
+  &[data-closing] {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+
+  &[hidden] {
+    display: none;
+  }
 }"#,
         source_rs_name: "popover.rs",
         source_rs: include_str!("../../crates/chamfer-ui/src/popover.rs"),
@@ -552,6 +813,77 @@ pub const DOCS: &[PrimitiveDoc] = &[
     label_class: Some(s::MENU_LABEL.into()),
     separator_class: Some(s::MENU_SEP.into()),
 }"#,
+        example_css: r#".menuList {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  min-width: 184px;
+  padding: 4px;
+  border: 1px solid var(--site-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  box-shadow: var(--site-shadow-md);
+  transform-origin: var(--transform-origin, top left);
+  max-height: min(320px, var(--available-height, 320px));
+  overflow-y: auto;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.menuLabel {
+  padding: 5px 10px 3px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--site-ink-3);
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--site-ink);
+  font-size: 0.86rem;
+  cursor: pointer;
+
+  &[data-highlighted] {
+    background: var(--site-accent-soft);
+    color: var(--site-accent);
+  }
+
+  &[role="menuitemcheckbox"][aria-checked="true"]::after {
+    content: "✓";
+    color: var(--site-accent);
+  }
+
+  &[data-disabled] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.menuSep {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--site-border);
+}"#,
         source_rs_name: "dropdown_menu.rs",
         source_rs: include_str!("../../crates/chamfer-ui/src/dropdown_menu.rs"),
         source_js: Some(("dropdown_menu.client.js", include_str!("../../crates/chamfer-ui/src/dropdown_menu.client.js"))),
@@ -584,6 +916,70 @@ pub const DOCS: &[PrimitiveDoc] = &[
     trigger_class: Some(s::SELECT_TRIGGER.into()),
     list_class: Some(s::SELECT_LIST.into()),
     option_class: Some(s::SELECT_OPTION.into()),
+}"#,
+        example_css: r#".selectTrigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 180px;
+  padding: 7px 12px;
+  border: 1px solid var(--site-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.selectList {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  z-index: 50;
+  min-width: var(--anchor-width, 180px);
+  max-height: min(320px, var(--available-height, 320px));
+  overflow-y: auto;
+  border: 1px solid var(--site-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  box-shadow: var(--site-shadow-md);
+  transform-origin: var(--transform-origin, top left);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.selectOption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  cursor: pointer;
+
+  &[data-highlighted] {
+    background: var(--site-accent-soft);
+    color: var(--site-accent);
+  }
+
+  &[data-state="checked"] {
+    font-weight: 700;
+
+    &::after {
+      content: "✓";
+      color: var(--site-accent);
+    }
+  }
+
+  &[hidden] {
+    display: none;
+  }
 }"#,
         source_rs_name: "select.rs",
         source_rs: include_str!("../../crates/chamfer-ui/src/select.rs"),
@@ -621,6 +1017,53 @@ pub const DOCS: &[PrimitiveDoc] = &[
     option_class: Some(s::SELECT_OPTION.into()),
     empty_class: Some(s::FIELD_HINT.into()),
 }"#,
+        example_css: r#".fieldInput {
+  padding: 8px 10px;
+  border: 1px solid var(--site-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  font-size: 0.9rem;
+}
+
+.selectList {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  z-index: 50;
+  min-width: var(--anchor-width, 180px);
+  max-height: min(320px, var(--available-height, 320px));
+  overflow-y: auto;
+  border: 1px solid var(--site-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--site-surface);
+  box-shadow: var(--site-shadow-md);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.selectOption {
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  cursor: pointer;
+
+  &[data-highlighted] {
+    background: var(--site-accent-soft);
+    color: var(--site-accent);
+  }
+}
+
+.fieldHint {
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  color: var(--site-ink-3);
+}"#,
         source_rs_name: "combobox.rs",
         source_rs: include_str!("../../crates/chamfer-ui/src/combobox.rs"),
         source_js: Some(("combobox.client.js", include_str!("../../crates/chamfer-ui/src/combobox.client.js"))),
@@ -650,6 +1093,58 @@ pub const DOCS: &[PrimitiveDoc] = &[
     trigger: rsx! {
         <button class=(s::BTN)>"Hover me"</button>
     },
+}"#,
+        example_css: r#".tooltipWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.tooltipContent {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 5px 9px;
+  border: 0;
+  overflow: visible;
+  white-space: nowrap;
+  border-radius: var(--radius-sm);
+  background: var(--term-bg);
+  color: var(--term-fg);
+  font-size: 0.76rem;
+  box-shadow: var(--site-shadow-md);
+  transform-origin: var(--transform-origin, bottom center);
+  z-index: 60;
+  transition: opacity 125ms var(--ease-out), transform 125ms var(--ease-out);
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 10px;
+  }
+
+  &[data-side="bottom"]::after {
+    top: auto;
+    bottom: 100%;
+  }
+
+  &[data-instant] {
+    transition-duration: 0ms;
+  }
+
+  &[hidden],
+  &[data-closing] {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(3px) scale(0.96);
+  }
+
+  &[hidden] {
+    display: none;
+  }
 }"#,
         source_rs_name: "tooltip.rs",
         source_rs: include_str!("../../crates/chamfer-ui/src/tooltip.rs"),
@@ -687,6 +1182,46 @@ pub const DOCS: &[PrimitiveDoc] = &[
     panel_class: Some(s::TAB_PANEL.into()),
     ..Default::default()
 }"#,
+        example_css: r#".tabsList {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--site-border);
+  border-radius: var(--radius-sm);
+  background: var(--site-surface-2);
+}
+
+.tabBtn {
+  padding: 5px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--site-ink-2);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--site-ink);
+  }
+
+  &[data-state="active"] {
+    background: var(--site-surface);
+    color: var(--site-ink);
+    border-color: var(--site-border);
+    box-shadow: var(--site-shadow-sm);
+  }
+}
+
+.tabPanel {
+  padding: 12px 14px;
+  border: 1px solid var(--site-border);
+  border-radius: var(--radius-sm);
+  background: var(--site-surface);
+  font-size: 0.88rem;
+  color: var(--site-ink-2);
+}"#,
         source_rs_name: "tabs.rs",
         source_rs: include_str!("../../crates/chamfer-ui/src/tabs.rs"),
         source_js: Some(("tabs.client.js", include_str!("../../crates/chamfer-ui/src/tabs.client.js"))),
@@ -721,6 +1256,62 @@ pub const DOCS: &[PrimitiveDoc] = &[
     trigger_class: Some(s::ACCORDION_TRIGGER.into()),
     content_class: Some(s::ACCORDION_CONTENT.into()),
 }"#,
+        example_css: r#".accordion {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.accordionItem {
+  border: 1px solid var(--site-border);
+  border-radius: var(--radius-sm);
+  background: var(--site-surface);
+  overflow: hidden;
+}
+
+.accordionTrigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border: 0;
+  background: var(--site-surface);
+  color: var(--site-ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--site-surface-2);
+  }
+}
+
+.accordionContent {
+  block-size: auto;
+  overflow: hidden;
+  padding: 0 14px 12px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--site-ink-2);
+  transition: block-size 220ms var(--ease-out), opacity 180ms ease-out;
+
+  @starting-style {
+    block-size: 0;
+    opacity: 0;
+  }
+
+  &:where([hidden], [data-closing]) {
+    block-size: 0;
+    opacity: 0;
+    padding-bottom: 0;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}"#,
         source_rs_name: "accordion.rs",
         source_rs: include_str!("../../crates/chamfer-ui/src/accordion.rs"),
         source_js: Some(("accordion.client.js", include_str!("../../crates/chamfer-ui/src/accordion.client.js"))),
@@ -748,6 +1339,50 @@ pub const DOCS: &[PrimitiveDoc] = &[
     trigger_class: Some(s::BTN.into()),
     panel_class: Some(s::PANEL.into()),
     children: "Hidden details revealed smoothly.",
+}"#,
+        example_css: r#".btn {
+  padding: 7px 14px;
+  border: 1px solid var(--site-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--site-surface-2);
+  }
+}
+
+.panel {
+  width: 100%;
+  block-size: auto;
+  overflow: hidden;
+  padding: 10px 14px;
+  border: 1px solid var(--site-border);
+  border-radius: var(--radius-sm);
+  background: var(--site-surface);
+  font-size: 0.86rem;
+  color: var(--site-ink-2);
+  transition: block-size 220ms var(--ease-out), opacity 180ms ease-out;
+
+  @starting-style {
+    block-size: 0;
+    opacity: 0;
+  }
+
+  &:where([hidden], [data-closing]) {
+    block-size: 0;
+    opacity: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-color: transparent;
+  }
+
+  &[hidden] {
+    display: none;
+  }
 }"#,
         source_rs_name: "collapsible.rs",
         source_rs: include_str!("../../crates/chamfer-ui/src/collapsible.rs"),
@@ -782,6 +1417,49 @@ pub const DOCS: &[PrimitiveDoc] = &[
     invalid: false,
     ..Default::default()
 }"#,
+        example_css: r#".checkboxLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--site-ink);
+  cursor: pointer;
+}
+
+.checkboxBox {
+  width: 17px;
+  height: 17px;
+  border: 1.5px solid var(--site-border-strong);
+  border-radius: 4px;
+  background: var(--site-surface);
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  flex-shrink: 0;
+
+  &[data-state="checked"] {
+    background: var(--site-accent);
+    border-color: var(--site-accent);
+    color: var(--site-surface);
+
+    &::after {
+      content: "✓";
+    }
+  }
+
+  &[data-state="indeterminate"] {
+    background: var(--site-accent);
+    border-color: var(--site-accent);
+    color: var(--site-surface);
+
+    &::after {
+      content: "−";
+    }
+  }
+}"#,
         source_rs_name: "checkbox.rs",
         source_rs: include_str!("../../crates/chamfer-ui/src/checkbox.rs"),
         source_js: Some(("checkbox.client.js", include_str!("../../crates/chamfer-ui/src/checkbox.client.js"))),
@@ -810,6 +1488,37 @@ pub const DOCS: &[PrimitiveDoc] = &[
     label: "Enable notifications".into(),
     root_class: Some(s::SWITCH_TRACK.into()),
     thumb_class: Some(s::SWITCH_THUMB.into()),
+}"#,
+        example_css: r#".switchTrack {
+  width: 44px;
+  height: 24px;
+  padding: 2px;
+  border: 1px solid var(--site-border-strong);
+  border-radius: 999px;
+  background: var(--site-surface-2);
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+
+  &[data-state="checked"] {
+    background: var(--site-accent);
+    border-color: var(--site-accent);
+  }
+}
+
+.switchThumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--site-surface);
+  box-shadow: var(--site-shadow-sm);
+  transform: translateX(0);
+  transition: transform 180ms var(--ease-out);
+
+  &[data-state="checked"] {
+    transform: translateX(20px);
+  }
 }"#,
         source_rs_name: "switch.rs",
         source_rs: include_str!("../../crates/chamfer-ui/src/switch.rs"),
@@ -850,6 +1559,29 @@ pub const DOCS: &[PrimitiveDoc] = &[
     root_class: Some(s::RADIO_GROUP.into()),
     item_class: Some(s::RADIO_ITEM.into()),
 }"#,
+        example_css: r#".radioGroup {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.radioItem {
+  padding: 6px 14px;
+  border: 1px solid var(--site-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+
+  &[data-state="checked"] {
+    background: var(--site-accent-soft);
+    border-color: var(--site-accent);
+    color: var(--site-accent);
+    font-weight: 600;
+  }
+}"#,
         source_rs_name: "radio_group.rs",
         source_rs: include_str!("../../crates/chamfer-ui/src/radio_group.rs"),
         source_js: Some(("radio_group.client.js", include_str!("../../crates/chamfer-ui/src/radio_group.client.js"))),
@@ -883,6 +1615,45 @@ pub const DOCS: &[PrimitiveDoc] = &[
     range_class: Some(s::SLIDER_RANGE.into()),
     thumb_class: Some(s::SLIDER_THUMB.into()),
 }"#,
+        example_css: r#".sliderRoot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 280px;
+  height: 24px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.sliderTrack {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--site-surface-2);
+  border: 1px solid var(--site-border);
+  overflow: hidden;
+}
+
+.sliderRange {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--slider-pct);
+  background: var(--site-accent);
+}
+
+.sliderThumb {
+  position: absolute;
+  left: var(--slider-pct);
+  width: 18px;
+  height: 18px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--site-surface);
+  border: 2px solid var(--site-accent);
+  box-shadow: var(--site-shadow-sm);
+}"#,
         source_rs_name: "slider.rs",
         source_rs: include_str!("../../crates/chamfer-ui/src/slider.rs"),
         source_js: Some(("slider.client.js", include_str!("../../crates/chamfer-ui/src/slider.client.js"))),
@@ -914,6 +1685,44 @@ pub const DOCS: &[PrimitiveDoc] = &[
     hint_class: Some(s::FIELD_HINT.into()),
     error_class: Some(s::FIELD_ERROR.into()),
     control: rsx! { <input id="email" type="email" /> },
+}"#,
+        example_css: r#".fieldRoot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 340px;
+}
+
+.fieldLabel {
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.fieldInput {
+  padding: 8px 10px;
+  border: 1px solid var(--site-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  font-size: 0.9rem;
+
+  &[aria-invalid="true"] {
+    border-color: var(--site-err-ring);
+  }
+}
+
+.fieldHint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--site-ink-3);
+}
+
+.fieldError {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--site-err-fg);
+  font-weight: 600;
 }"#,
         source_rs_name: "field.rs",
         source_rs: include_str!("../../crates/chamfer-ui/src/field.rs"),
@@ -947,6 +1756,69 @@ pub const DOCS: &[PrimitiveDoc] = &[
 //   data-toast-title="Saved"
 //   data-toast-tone="success"
 // >"Save"</button>"#,
+        example_css: r#".toastRegion {
+  position: fixed;
+  inset: auto 20px 20px auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  height: 0;
+  overflow: visible;
+  background: transparent;
+  pointer-events: none;
+  z-index: 70;
+}
+
+.toast {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--site-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  box-shadow: var(--site-shadow-md);
+  pointer-events: auto;
+  touch-action: none;
+  z-index: calc(100 - var(--toast-index, 0));
+  transform-origin: bottom center;
+  transform:
+    translateX(var(--toast-swipe-movement-x, 0px))
+    translateY(calc(var(--toast-index, 0) * -12px + var(--toast-swipe-movement-y, 0px)))
+    scale(calc(1 - var(--toast-index, 0) * 0.05));
+  transition: opacity 220ms var(--ease-out), transform 260ms var(--ease-out);
+
+  &[data-expanded] {
+    transform:
+      translateX(var(--toast-swipe-movement-x, 0px))
+      translateY(calc(var(--toast-offset-y, 0px) * -1 + var(--toast-swipe-movement-y, 0px)))
+      scale(1);
+  }
+
+  &[data-swiping] {
+    transition: none;
+  }
+
+  &[data-tone="success"] {
+    border-color: var(--site-ok-ring);
+    background: var(--site-ok-bg);
+    color: var(--site-ok-fg);
+  }
+
+  &[data-tone="danger"] {
+    border-color: var(--site-err-ring);
+    background: var(--site-err-bg);
+    color: var(--site-err-fg);
+  }
+}"#,
         source_rs_name: "toast.rs",
         source_rs: include_str!("../../crates/chamfer-ui/src/toast.rs"),
         source_js: Some(("toast.client.js", include_str!("../../crates/chamfer-ui/src/toast.client.js"))),
@@ -970,6 +1842,27 @@ pub const DOCS: &[PrimitiveDoc] = &[
     label: "Copy install command".into(),
     copied_label: "Copied!".into(),
     button_class: Some(s::BTN.into()),
+}"#,
+        example_css: r#".btn {
+  padding: 7px 14px;
+  border: 1px solid var(--site-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+
+  &:hover {
+    background: var(--site-surface-2);
+  }
+
+  &[data-state="copied"] {
+    background: var(--site-ok-bg);
+    border-color: var(--site-ok-ring);
+    color: var(--site-ok-fg);
+  }
 }"#,
         source_rs_name: "copy_button.rs",
         source_rs: include_str!("../../crates/chamfer-ui/src/copy_button.rs"),

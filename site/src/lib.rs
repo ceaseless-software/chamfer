@@ -290,6 +290,7 @@ mod tests {
         assert!(html.contains("id=\"kit-dialog\""));
         assert!(html.contains("aria-current=\"page\""));
         assert!(html.contains("Usage (.rs)"));
+        assert!(html.contains("Styles (.css)"));
         assert!(html.contains("Props &amp; API"));
         assert!(html.contains("dialog.rs"));
         assert!(html.contains("dialog.client.js"));
@@ -311,6 +312,11 @@ mod tests {
             assert!(
                 route.contains(&format!("href=\"/primitives/{}\" class=\"", doc.slug)),
                 "missing active sidebar link for {}",
+                doc.slug
+            );
+            assert!(
+                route.contains("Styles (.css)"),
+                "missing Styles (.css) tab for {}",
                 doc.slug
             );
             assert!(
@@ -341,5 +347,43 @@ mod tests {
 
         let toast = render_primitives_route("toast-region", "/assets").expect("toast route");
         assert!(toast.contains("data-toast-trigger"));
+    }
+
+    #[test]
+    fn example_stylesheets_pass_chamfer_ast_validation() {
+        let dir =
+            std::env::temp_dir().join(format!("chamfer-example-css-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("create temp dir");
+        let tokens_path =
+            std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("static/tokens.css");
+
+        for doc in kit::primitives_docs::DOCS {
+            let css_file = dir.join(format!("{}.module.css", doc.slug.replace('-', "_")));
+            std::fs::write(&css_file, doc.example_css).expect("write example css");
+        }
+
+        let cfg = chamfer::CompileConfig {
+            src_dir: dir.clone(),
+            token_css_files: vec![tokens_path],
+            out_css_path: dir.join("out.bundle.css"),
+            out_hash_path: dir.join("out.bundle.hash"),
+            out_rs_path: dir.join("out.styles.rs"),
+            out_tokens_rs_path: None,
+            layer_name: Some("chamfer_examples".into()),
+            targets: chamfer::modern_targets(),
+            max_css_bytes: None,
+            require_paired_rs: false,
+            emit_cargo_directives: false,
+        };
+
+        let result = chamfer::compile_styles(&cfg);
+        let _ = std::fs::remove_dir_all(&dir);
+        if let Err(errors) = result {
+            panic!(
+                "example stylesheet validation failed:\n{}",
+                errors.join("\n")
+            );
+        }
     }
 }
