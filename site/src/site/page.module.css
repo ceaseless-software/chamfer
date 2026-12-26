@@ -631,7 +631,7 @@
 .treeLineBad,
 .treeLineGood {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 14px;
   padding: 1px 14px;
@@ -647,7 +647,16 @@
 }
 
 .treePath {
+  display: inline-flex;
+  align-items: center;
   color: var(--site-ink);
+}
+
+.treeIcon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  margin-right: 6px;
 }
 
 .treeBranch {

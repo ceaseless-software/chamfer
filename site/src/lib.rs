@@ -213,6 +213,12 @@ mod tests {
             "https://docs.astro.build/en/concepts/islands/",
             "https://svelte.dev/docs/kit/page-options",
             "https://qwik.dev/docs/concepts/resumable/",
+            "--icon-folder",
+            "--icon-html",
+            "--icon-css",
+            "--icon-js",
+            "--icon-rs",
+            "--icon-toml",
         ] {
             assert!(html.contains(needle), "missing source needle {needle}");
         }
