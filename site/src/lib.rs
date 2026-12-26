@@ -132,5 +132,13 @@ mod tests {
         assert!(!html.contains("css_kit"), "leftover css_kit in HTML");
         assert!(!html.contains("<ck-"), "leftover <ck- in HTML");
         assert!(!html.contains("</ck-"), "leftover </ck- in HTML");
+        assert!(
+            html.contains("dialog.module.css"),
+            "missing dialog.module.css tab"
+        );
+        assert!(
+            !html.contains("skin.module.css"),
+            "leftover skin.module.css in HTML"
+        );
     }
 }

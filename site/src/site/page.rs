@@ -39,7 +39,7 @@ pub fn render_site(asset_prefix: &str) -> String {
 
 // Headless: zero CSS. Theme via tokens."#,
                     "rs",
-                    &[4, 8],
+                    &[4],
                     HighlightTone::Neutral,
                 ),
                 is_code: true,
@@ -47,7 +47,7 @@ pub fn render_site(asset_prefix: &str) -> String {
             },
             TabItem {
                 id: "css".into(),
-                label: "skin.module.css".into(),
+                label: "dialog.module.css".into(),
                 content: highlight_code(
                     r#".dialog {
   border: 1px solid var(--demo-border);
@@ -57,7 +57,7 @@ pub fn render_site(asset_prefix: &str) -> String {
   box-shadow: var(--demo-shadow-float);
 }"#,
                     "css",
-                    &[2, 4],
+                    &[],
                     HighlightTone::Neutral,
                 ),
                 is_code: true,
@@ -79,7 +79,7 @@ pub fn render_site(asset_prefix: &str) -> String {
 }
 customElements.define('ch-dialog', ChDialog);"#,
                     "js",
-                    &[3, 9],
+                    &[2, 9],
                     HighlightTone::Neutral,
                 ),
                 is_code: true,
@@ -264,7 +264,7 @@ document.addEventListener('click', (e) => {
 });
 document.body.addEventListener('htmx:afterSwap', rebind);"#,
         "js",
-        &[7, 15],
+        &[2, 7, 15],
         HighlightTone::Bad,
     );
 
@@ -291,13 +291,13 @@ customElements.define('ch-dialog', ChDialog);"#,
     let deploy_dev_html = highlight_code(
         "chamfer-site serve --dev --bind 0.0.0.0:8796",
         "sh",
-        &[1],
+        &[],
         HighlightTone::Neutral,
     );
     let deploy_export_html = highlight_code(
         "chamfer-site export dist\n# index.html, tokens.css, chamfer.<hash>.css/js, fonts/",
         "sh",
-        &[1],
+        &[],
         HighlightTone::Neutral,
     );
 
@@ -313,7 +313,7 @@ customElements.define('ch-dialog', ChDialog);"#,
 }
 /* Lowered by Lightning CSS for your Targets */"#,
         "css",
-        &[3, 7],
+        &[3, 4, 7],
         HighlightTone::Neutral,
     );
 
@@ -326,7 +326,7 @@ use crate::tokens;
 let accent = tokens::BRAND_ACCENT; // "--brand-accent"
 // Lightning CSS lowers oklch() for older Targets"#,
         "rs",
-        &[2, 5, 6],
+        &[2, 6],
         HighlightTone::Neutral,
     );
 

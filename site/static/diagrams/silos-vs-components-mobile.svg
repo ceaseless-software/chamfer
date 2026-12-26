@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg viewBox="0 0 360 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="silos-vs-components-mobile-title silos-vs-components-mobile-desc" id="silos-vs-components-mobile-root">
+<svg viewBox="0 0 360 660" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="silos-vs-components-mobile-title silos-vs-components-mobile-desc" id="silos-vs-components-mobile-root">
       <title id="silos-vs-components-mobile-title">Global Silos vs Concern Components</title>
       <desc id="silos-vs-components-mobile-desc">Vertical mobile comparison showing global HTML, CSS, and JS files bleeding into one shared scope versus isolated component folders emitting scoped CSS and Custom Elements.</desc>
       <defs>
@@ -49,42 +49,70 @@
       <text x="180" y="220" fill="#414954" font-size="9" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">cascade + JS bleed</text>
 
       <!-- Zone 2: After -->
-      <rect x="12" y="272" width="336" height="232" rx="8" fill="#13161b" stroke="#13161b" stroke-width="0.8" fill-opacity="0.02" stroke-opacity="0.12"/>
-      <rect x="24" y="276" width="196" height="12" rx="2" fill="#f8f8f6"/>
-      <text x="122" y="285" fill="#5b6472" font-size="8" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">AFTER · CONCERN COMPONENTS</text>
+      <rect x="12" y="268" width="336" height="340" rx="8" fill="#13161b" stroke="#13161b" stroke-width="0.8" fill-opacity="0.02" stroke-opacity="0.12"/>
+      <rect x="24" y="272" width="196" height="12" rx="2" fill="#f8f8f6"/>
+      <text x="122" y="281" fill="#5b6472" font-size="8" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">AFTER · CONCERN COMPONENTS</text>
 
       <!-- Arrows Zone 2 -->
-      <line x1="176" y1="348" x2="208" y2="348" stroke="#b8431e" stroke-width="1.2" marker-end="url(#silos-vs-components-mobile-arrow-accent)"/>
-      <line x1="176" y1="436" x2="208" y2="436" stroke="#414954" stroke-width="1.2" marker-end="url(#silos-vs-components-mobile-arrow)"/>
+      <line x1="196" y1="364" x2="224" y2="364" stroke="#b8431e" stroke-width="1.2" marker-end="url(#silos-vs-components-mobile-arrow-accent)"/>
+      <line x1="196" y1="520" x2="224" y2="520" stroke="#414954" stroke-width="1.2" marker-end="url(#silos-vs-components-mobile-arrow)"/>
 
       <!-- Row 1: dialog/ (FOCAL) -->
-      <rect x="28" y="316" width="148" height="64" rx="6" fill="#f8f8f6"/>
-      <rect x="28" y="316" width="148" height="64" rx="6" fill="#b8431e" stroke="#b8431e" stroke-width="1.2" fill-opacity="0.08"/>
-      <text x="102" y="344" fill="#13161b" font-size="12" font-weight="600" font-family="'Mona Sans', system-ui, sans-serif" text-anchor="middle">dialog/</text>
-      <text x="102" y="362" fill="#414954" font-size="8" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">.rs · .css · .client.js</text>
+      <rect x="24" y="296" width="172" height="136" rx="6" fill="#f8f8f6"/>
+      <rect x="24" y="296" width="172" height="136" rx="6" fill="#b8431e" stroke="#b8431e" stroke-width="1.2" fill-opacity="0.08"/>
+      <text x="36" y="314" fill="#13161b" font-size="11" font-weight="600" font-family="'Mona Sans', system-ui, sans-serif">dialog/</text>
 
-      <rect x="208" y="316" width="124" height="64" rx="6" fill="#f8f8f6"/>
-      <rect x="208" y="316" width="124" height="64" rx="6" fill="#13161b" stroke="#414954" stroke-width="1" fill-opacity="0.04"/>
-      <text x="270" y="344" fill="#13161b" font-size="11" font-weight="600" font-family="'Mona Sans', system-ui, sans-serif" text-anchor="middle">dialog_&lt;hash&gt;</text>
-      <text x="270" y="362" fill="#414954" font-size="8" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">isolated CSS + CE</text>
+      <rect x="32" y="324" width="156" height="28" rx="4" fill="#ffffff" stroke="#b8431e" stroke-width="0.9" stroke-opacity="0.45"/>
+      <rect x="36" y="332" width="22" height="12" rx="2" fill="none" stroke="#b8431e" stroke-width="0.8" stroke-opacity="0.45"/>
+      <text x="47" y="341" fill="#b8431e" font-size="6.5" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">RS</text>
+      <text x="64" y="341" fill="#13161b" font-size="9" font-family="'Mona Sans Mono', ui-monospace, monospace">dialog.rs</text>
+
+      <rect x="32" y="360" width="156" height="28" rx="4" fill="#ffffff" stroke="#b8431e" stroke-width="0.9" stroke-opacity="0.45"/>
+      <rect x="36" y="368" width="26" height="12" rx="2" fill="none" stroke="#b8431e" stroke-width="0.8" stroke-opacity="0.45"/>
+      <text x="49" y="377" fill="#b8431e" font-size="6.5" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">CSS</text>
+      <text x="68" y="377" fill="#13161b" font-size="9" font-family="'Mona Sans Mono', ui-monospace, monospace">dialog.module.css</text>
+
+      <rect x="32" y="396" width="156" height="28" rx="4" fill="#ffffff" stroke="#b8431e" stroke-width="0.9" stroke-opacity="0.45"/>
+      <rect x="36" y="404" width="22" height="12" rx="2" fill="none" stroke="#b8431e" stroke-width="0.8" stroke-opacity="0.45"/>
+      <text x="47" y="413" fill="#b8431e" font-size="6.5" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">JS</text>
+      <text x="64" y="413" fill="#13161b" font-size="9" font-family="'Mona Sans Mono', ui-monospace, monospace">dialog.client.js</text>
+
+      <rect x="224" y="332" width="112" height="64" rx="6" fill="#f8f8f6"/>
+      <rect x="224" y="332" width="112" height="64" rx="6" fill="#13161b" stroke="#414954" stroke-width="1" fill-opacity="0.04"/>
+      <text x="280" y="360" fill="#13161b" font-size="10.5" font-weight="600" font-family="'Mona Sans', system-ui, sans-serif" text-anchor="middle">dialog_&lt;hash&gt;</text>
+      <text x="280" y="378" fill="#414954" font-size="8" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">isolated CSS + CE</text>
 
       <!-- Row 2: tabs/ -->
-      <rect x="28" y="404" width="148" height="64" rx="6" fill="#f8f8f6"/>
-      <rect x="28" y="404" width="148" height="64" rx="6" fill="#ffffff" stroke="#13161b" stroke-width="1"/>
-      <text x="102" y="432" fill="#13161b" font-size="12" font-weight="600" font-family="'Mona Sans', system-ui, sans-serif" text-anchor="middle">tabs/</text>
-      <text x="102" y="450" fill="#414954" font-size="8" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">.rs · .css · .client.js</text>
+      <rect x="24" y="452" width="172" height="136" rx="6" fill="#f8f8f6"/>
+      <rect x="24" y="452" width="172" height="136" rx="6" fill="#ffffff" stroke="#13161b" stroke-width="1"/>
+      <text x="36" y="470" fill="#13161b" font-size="11" font-weight="600" font-family="'Mona Sans', system-ui, sans-serif">tabs/</text>
 
-      <rect x="208" y="404" width="124" height="64" rx="6" fill="#f8f8f6"/>
-      <rect x="208" y="404" width="124" height="64" rx="6" fill="#13161b" stroke="#414954" stroke-width="1" fill-opacity="0.04"/>
-      <text x="270" y="432" fill="#13161b" font-size="11" font-weight="600" font-family="'Mona Sans', system-ui, sans-serif" text-anchor="middle">tabs_&lt;hash&gt;</text>
-      <text x="270" y="450" fill="#414954" font-size="8" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">isolated CSS + CE</text>
+      <rect x="32" y="480" width="156" height="28" rx="4" fill="#f8f8f6" stroke="#13161b" stroke-width="0.9" stroke-opacity="0.28"/>
+      <rect x="36" y="488" width="22" height="12" rx="2" fill="none" stroke="#13161b" stroke-width="0.8" stroke-opacity="0.3"/>
+      <text x="47" y="497" fill="#414954" font-size="6.5" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">RS</text>
+      <text x="64" y="497" fill="#13161b" font-size="9" font-family="'Mona Sans Mono', ui-monospace, monospace">tabs.rs</text>
+
+      <rect x="32" y="516" width="156" height="28" rx="4" fill="#f8f8f6" stroke="#13161b" stroke-width="0.9" stroke-opacity="0.28"/>
+      <rect x="36" y="524" width="26" height="12" rx="2" fill="none" stroke="#13161b" stroke-width="0.8" stroke-opacity="0.3"/>
+      <text x="49" y="533" fill="#414954" font-size="6.5" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">CSS</text>
+      <text x="68" y="533" fill="#13161b" font-size="9" font-family="'Mona Sans Mono', ui-monospace, monospace">tabs.module.css</text>
+
+      <rect x="32" y="552" width="156" height="28" rx="4" fill="#f8f8f6" stroke="#13161b" stroke-width="0.9" stroke-opacity="0.28"/>
+      <rect x="36" y="560" width="22" height="12" rx="2" fill="none" stroke="#13161b" stroke-width="0.8" stroke-opacity="0.3"/>
+      <text x="47" y="569" fill="#414954" font-size="6.5" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">JS</text>
+      <text x="64" y="569" fill="#13161b" font-size="9" font-family="'Mona Sans Mono', ui-monospace, monospace">tabs.client.js</text>
+
+      <rect x="224" y="488" width="112" height="64" rx="6" fill="#f8f8f6"/>
+      <rect x="224" y="488" width="112" height="64" rx="6" fill="#13161b" stroke="#414954" stroke-width="1" fill-opacity="0.04"/>
+      <text x="280" y="516" fill="#13161b" font-size="10.5" font-weight="600" font-family="'Mona Sans', system-ui, sans-serif" text-anchor="middle">tabs_&lt;hash&gt;</text>
+      <text x="280" y="534" fill="#414954" font-size="8" font-family="'Mona Sans Mono', ui-monospace, monospace" text-anchor="middle">isolated CSS + CE</text>
 
       <!-- Legend -->
-      <line x1="12" y1="520" x2="348" y2="520" stroke="#13161b" stroke-width="0.8" stroke-opacity="0.12"/>
-      <rect x="16" y="532" width="12" height="10" rx="2" fill="#b8431e" stroke="#b8431e" stroke-width="1" fill-opacity="0.08"/>
-      <text x="34" y="540" fill="#414954" font-size="9" font-family="'Mona Sans', system-ui, sans-serif">Focal module</text>
-      <rect x="128" y="532" width="12" height="10" rx="2" fill="#13161b" stroke="#414954" stroke-width="1" fill-opacity="0.04"/>
-      <text x="146" y="540" fill="#414954" font-size="9" font-family="'Mona Sans', system-ui, sans-serif">Scoped output</text>
-      <line x1="236" y1="537" x2="260" y2="537" stroke="#414954" stroke-width="1" stroke-dasharray="4,3"/>
-      <text x="266" y="540" fill="#414954" font-size="9" font-family="'Mona Sans', system-ui, sans-serif">Global bleed</text>
+      <line x1="12" y1="624" x2="348" y2="624" stroke="#13161b" stroke-width="0.8" stroke-opacity="0.12"/>
+      <rect x="16" y="636" width="12" height="10" rx="2" fill="#b8431e" stroke="#b8431e" stroke-width="1" fill-opacity="0.08"/>
+      <text x="34" y="644" fill="#414954" font-size="9" font-family="'Mona Sans', system-ui, sans-serif">Focal module</text>
+      <rect x="128" y="636" width="12" height="10" rx="2" fill="#13161b" stroke="#414954" stroke-width="1" fill-opacity="0.04"/>
+      <text x="146" y="644" fill="#414954" font-size="9" font-family="'Mona Sans', system-ui, sans-serif">Scoped output</text>
+      <line x1="236" y1="641" x2="260" y2="641" stroke="#414954" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="266" y="644" fill="#414954" font-size="9" font-family="'Mona Sans', system-ui, sans-serif">Global bleed</text>
     </svg>
