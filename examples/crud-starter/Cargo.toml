@@ -1,0 +1,25 @@
+[package]
+name = "crud-starter"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+axum = "0.8"
+chamfer-ui = { path = "../../crates/chamfer-ui", default-features = false, features = [
+    "alert-dialog",
+    "data-table",
+    "form-validation",
+    "garde",
+] }
+garde = { version = "0.23", features = ["derive", "email"] }
+hypertext = "0.12.1"
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1", features = ["full"] }
+
+[build-dependencies]
+chamfer = { path = "../../crates/chamfer" }
+
+[dev-dependencies]
+http-body-util = "0.1"
+tower = { version = "0.5", features = ["util"] }

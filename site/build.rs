@@ -37,7 +37,7 @@ fn main() {
         out_tokens_rs_path: None,
         layer_name: Some("chamfer_kit".into()),
         targets: chamfer::modern_targets(),
-        max_css_bytes: Some(48 * 1024),
+        max_css_bytes: Some(56 * 1024),
         require_paired_rs: true,
         emit_cargo_directives: true,
     };
@@ -54,6 +54,7 @@ fn main() {
         out_js_path: out_dir.join("site.bundle.js"),
         out_hash_path: out_dir.join("site.bundle.js.hash"),
         max_js_bytes: Some(16 * 1024),
+        include_stems: None,
         require_paired_rs: true,
         emit_cargo_directives: true,
     };

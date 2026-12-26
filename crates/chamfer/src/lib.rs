@@ -83,6 +83,7 @@ pub struct ClientJsConfig {
     pub out_js_path: PathBuf,
     pub out_hash_path: PathBuf,
     pub max_js_bytes: Option<usize>,
+    pub include_stems: Option<Vec<String>>,
     pub require_paired_rs: bool,
     pub emit_cargo_directives: bool,
 }
@@ -94,6 +95,7 @@ impl Default for ClientJsConfig {
             out_js_path: PathBuf::new(),
             out_hash_path: PathBuf::new(),
             max_js_bytes: None,
+            include_stems: None,
             require_paired_rs: true,
             emit_cargo_directives: false,
         }
@@ -872,7 +874,21 @@ pub fn compile_client_js(cfg: &ClientJsConfig) -> Result<ClientJsOutput, Vec<Str
     js_files.sort();
 
     let mut bundle_js = String::from("\"use strict\";\n");
+    let mut script_count = 0usize;
     for path in &js_files {
+        let file_name = path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("unknown.client.js");
+        let stem = file_name.strip_suffix(".client.js").unwrap_or(file_name);
+
+        if let Some(allowed) = &cfg.include_stems {
+            if !allowed.iter().any(|s| s == stem) {
+                continue;
+            }
+        }
+        script_count += 1;
+
         if cfg.emit_cargo_directives {
             println!("cargo:rerun-if-changed={}", path.display());
         }
@@ -881,11 +897,6 @@ pub fn compile_client_js(cfg: &ClientJsConfig) -> Result<ClientJsOutput, Vec<Str
             .unwrap_or(path)
             .to_string_lossy()
             .replace('\\', "/");
-        let file_name = path
-            .file_name()
-            .and_then(|n| n.to_str())
-            .unwrap_or("unknown.client.js");
-        let stem = file_name.strip_suffix(".client.js").unwrap_or(file_name);
 
         if cfg.require_paired_rs {
             let sibling_rs = path.with_file_name(format!("{stem}.rs"));
@@ -942,7 +953,7 @@ pub fn compile_client_js(cfg: &ClientJsConfig) -> Result<ClientJsOutput, Vec<Str
     Ok(ClientJsOutput {
         js: bundle_js,
         js_hash,
-        script_count: js_files.len(),
+        script_count,
         elapsed_ms: start.elapsed().as_millis(),
     })
 }
@@ -1100,6 +1111,7 @@ mod tests {
             out_js_path: root.join("out/forum-ui.bundle.js"),
             out_hash_path: root.join("out/forum-ui.bundle.js.hash"),
             max_js_bytes: None,
+            include_stems: None,
             require_paired_rs: true,
             emit_cargo_directives: false,
         }
@@ -1429,6 +1441,29 @@ mod tests {
             "expected beta-scoped keyframe: {}",
             out.css
         );
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn compile_client_js_filters_by_include_stems() {
+        let root = temp_dir("js-filter");
+        fs::create_dir_all(root.join("src")).unwrap();
+        fs::write(root.join("src/alpha.rs"), "").unwrap();
+        fs::write(root.join("src/alpha.client.js"), "console.log('alpha');").unwrap();
+        fs::write(root.join("src/beta.rs"), "").unwrap();
+        fs::write(root.join("src/beta.client.js"), "console.log('beta');").unwrap();
+
+        let cfg = ClientJsConfig {
+            src_dir: root.join("src"),
+            out_js_path: root.join("out.js"),
+            out_hash_path: root.join("out.hash"),
+            include_stems: Some(vec!["alpha".into()]),
+            ..Default::default()
+        };
+        let out = compile_client_js(&cfg).expect("filtered js compile");
+        assert!(out.js.contains("alpha.client.js"));
+        assert!(!out.js.contains("beta.client.js"));
+        assert_eq!(out.script_count, 1);
         let _ = fs::remove_dir_all(&root);
     }
 }

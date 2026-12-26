@@ -2592,4 +2592,102 @@ pub const DOCS: &[PrimitiveDoc] = &[
         ],
         data_attrs: &["role=\"progressbar\"", "aria-valuenow", "--progress-pct"],
     },
+    PrimitiveDoc {
+        slug: "data-table",
+        category: "Layout & Display",
+        title: "DataTable",
+        tag: "<ch-data-table>",
+        keyboard: "Shift+Click range select",
+        summary: "Semantic HTML table for server-driven sorting/filtering with sticky header, aria-sort links, tri-state Select All, Shift-click range selection, and BulkActionBar.",
+        usage_rs: r#"DataTable {
+    id: "members-table".into(),
+    caption: "Team members".into(),
+    columns: vec![/* TableColumn with sort_href & sort_dir */],
+    rows: vec![/* TableRow with cells & selected */],
+    selectable: true,
+    sticky_header: true,
+    empty_text: "No matching rows.".into(),
+    selection_input_name: "ids".into(),
+    bulk_actions: rsx! { <button type="submit">"Delete"</button> },
+    // *_class fields...
+}"#,
+        example_css: r#".dtBulkBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--site-accent);
+  background: var(--site-accent-soft);
+  color: var(--site-ink);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.dtThead {
+  position: sticky;
+  top: 0;
+  background: var(--site-surface-2);
+}
+
+.dtRow[data-selected] {
+  background: var(--site-accent-soft);
+}"#,
+        source_rs_name: "data_table.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/data_table.rs"),
+        source_js: Some(("data_table.client.js", include_str!("../../crates/chamfer-ui/src/data_table.client.js"))),
+        props: &[
+            ("columns / rows", "Vec<TableColumn> / Vec<TableRow>", "Server-sorted headers & rendered cells"),
+            ("selectable", "bool", "Adds Select All, row checkboxes, BulkActionBar"),
+            ("sticky_header", "bool", "Marks sticky <thead> viewport"),
+            ("selection_input_name", "String", "Form checkbox name for bulk POSTs"),
+            ("bulk_actions", "B: Renderable", "Controls inside the bulk bar"),
+        ],
+        data_attrs: &["aria-sort", "aria-selected", "data-bulk-bar", "ch-selection-change"],
+    },
+    PrimitiveDoc {
+        slug: "file-dropzone",
+        category: "Actions & Forms",
+        title: "FileDropzone",
+        tag: "<ch-file-dropzone>",
+        keyboard: "Enter / Space opens picker",
+        summary: "Progressive-enhancement drag-and-drop wrapper over native <input type=\"file\"> with max-byte validation, safe textContent file listing, and Clear.",
+        usage_rs: r#"FileDropzone {
+    id: "avatar".into(),
+    name: "avatar".into(),
+    label: "Drop files here or click to browse".into(),
+    hint: Some("PNG or PDF up to 2 MB".into()),
+    accept: Some("image/*,.pdf".into()),
+    multiple: true,
+    max_bytes: Some(2 * 1024 * 1024),
+    // *_class fields...
+}"#,
+        example_css: r#".dzArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 22px 16px;
+  border: 1px dashed var(--site-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--site-surface-2);
+
+  &[data-drag-over] {
+    border-color: var(--site-accent);
+    background: var(--site-accent-soft);
+  }
+}"#,
+        source_rs_name: "file_dropzone.rs",
+        source_rs: include_str!("../../crates/chamfer-ui/src/file_dropzone.rs"),
+        source_js: Some(("file_dropzone.client.js", include_str!("../../crates/chamfer-ui/src/file_dropzone.client.js"))),
+        props: &[
+            ("id / name", "String", "Native file input ID & form field name"),
+            ("accept", "Option<String>", "HTML accept filter"),
+            ("multiple", "bool", "Allows selecting multiple files"),
+            ("max_bytes", "Option<u64>", "Client-side per-file size check"),
+        ],
+        data_attrs: &["data-drag-over", "data-dropzone-list", "data-dropzone-error"],
+    },
 ];

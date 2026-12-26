@@ -79,12 +79,12 @@ pub fn render_llms_txt() -> String {
     out.push_str("## Core APIs\n\n");
     out.push_str("- `chamfer::compile_styles(&CompileConfig)`: compiles `*.module.css` with Lightning CSS, enforces semantic tokens, bans raw hex/rgb, `!important`, single-side borders on `border-radius`, dead classes (`#[deny(dead_code)]`), orphan files, and optional KB budgets (`max_css_bytes`). Emits `styles.rs` and optional typed `tokens.rs`.\n");
     out.push_str("- `chamfer::compile_client_js(&ClientJsConfig)`: bundles colocated `*.client.js` Light-DOM Custom Elements into one content-hashed IIFE with zero `eval(`, `new Function(`, `attachShadow(`, or `innerHTML`.\n");
-    out.push_str("- `chamfer-ui`: 33 headless accessible SSR + Light-DOM primitives inspired by Radix UI, Base UI, Reka UI, and shadcn/ui.\n\n");
+    out.push_str("- `chamfer-ui`: 35 headless accessible SSR + Light-DOM primitives inspired by Radix UI, Base UI, Reka UI, and shadcn/ui.\n\n");
     out.push_str("## Guides\n\n");
     out.push_str("- [Authoring Guide](/guides/authoring): Build a colocated Chamfer component (`*.rs`, `*.module.css`, `*.client.js`).\n");
     out.push_str("- [Component Testing Guide](/guides/testing): Test Rust SSR markup and Playwright interactions using WAI-ARIA locators.\n");
     out.push_str("- [Showcase Home](/): Architecture, Askama reality check, governance sandbox, benchmarks, deploy, and framework matrix.\n\n");
-    out.push_str("## Chamfer UI Primitives (33)\n\n");
+    out.push_str("## Chamfer UI Primitives (35)\n\n");
     for slug in primitives_slugs() {
         out.push_str(&format!("- `{slug}`: /primitives/{slug}\n"));
     }
@@ -382,7 +382,7 @@ mod tests {
         assert!(html.contains("prim-nav-sheet"));
         assert!(html.contains("hl-k"));
 
-        assert_eq!(primitives_slugs().len(), 33);
+        assert_eq!(primitives_slugs().len(), 35);
         assert!(render_primitives_route("nonexistent", "/assets").is_none());
         assert!(render_primitives_route("authoring", "/assets").is_none());
         assert!(render_primitives_route("testing", "/assets").is_none());
@@ -440,7 +440,7 @@ mod tests {
         assert!(html.contains("aria-current=\"page\""));
         assert!(html.contains("rating.rs"));
         assert!(html.contains("rating.client.js"));
-        assert!(html.contains("Chamfer UI (33 primitives)"));
+        assert!(html.contains("Chamfer UI (35 primitives)"));
 
         let testing = render_guide_route("testing", "/assets").expect("testing guide");
         assert!(testing.contains("id=\"testing\""));

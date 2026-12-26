@@ -12,9 +12,11 @@ pub mod collapsible;
 pub mod combobox;
 pub mod command;
 pub mod copy_button;
+pub mod data_table;
 pub mod dialog;
 pub mod dropdown_menu;
 pub mod field;
+pub mod file_dropzone;
 pub mod form;
 pub mod input;
 pub mod kbd;
@@ -49,10 +51,12 @@ pub use collapsible::Collapsible;
 pub use combobox::Combobox;
 pub use command::{Command, CommandItem};
 pub use copy_button::CopyButton;
+pub use data_table::{DataTable, SortDir, TableColumn, TableRow};
 pub use dialog::Dialog;
 pub use dropdown_menu::{DropdownMenu, MenuEntry};
 pub use field::Field;
-pub use form::{Form, FormEnctype, FormMethod};
+pub use file_dropzone::FileDropzone;
+pub use form::{Form, FormEnctype, FormErrors, FormMethod, FormSummary};
 pub use input::Input;
 pub use kbd::Kbd;
 pub use pagination::Pagination;
@@ -96,7 +100,10 @@ mod tests {
             "ch-combobox",
             "ch-command",
             "ch-copy",
+            "ch-data-table",
             "ch-dialog",
+            "ch-file-dropzone",
+            "ch-form",
             "ch-menu",
             "ch-popover",
             "ch-radio-group",
@@ -448,6 +455,7 @@ mod tests {
                 label: "Axum".into(),
                 disabled: false,
             }],
+            async_filter: false,
             root_class: None,
             input_class: None,
             list_class: None,
@@ -508,11 +516,15 @@ mod tests {
             action: Some("/save".into()),
             method: FormMethod::Post,
             enctype: FormEnctype::Multipart,
+            novalidate: false,
+            client_validate: true,
+            focus_first_error: false,
             class: None,
             children: "fields",
         }
         .render()
         .into_inner();
+        assert!(fm.contains("<ch-form"));
         assert!(fm.contains("enctype=\"multipart/form-data\""));
         assert!(fm.contains("method=\"post\""));
     }
@@ -726,5 +738,136 @@ mod tests {
         .into_inner();
         assert!(sk.contains("aria-hidden=\"true\""));
         assert!(sk.contains("data-shape=\"circle\""));
+    }
+
+    #[test]
+    fn crud_primitives_render_aria_and_validation() {
+        let table = DataTable {
+            id: "members-table".into(),
+            caption: "Team members".into(),
+            columns: vec![
+                TableColumn {
+                    key: "name".into(),
+                    label: "Name".into(),
+                    sortable: true,
+                    sort_href: Some("/?sort=name&dir=desc".into()),
+                    sort_dir: Some(SortDir::Asc),
+                    header_class: None,
+                    sort_link_class: None,
+                },
+                TableColumn {
+                    key: "role".into(),
+                    label: "Role".into(),
+                    sortable: false,
+                    sort_href: None,
+                    sort_dir: None,
+                    header_class: None,
+                    sort_link_class: None,
+                },
+            ],
+            rows: vec![TableRow {
+                id: "1".into(),
+                cells: vec![rsx! { "Ada" }.render(), rsx! { "Admin" }.render()],
+                selected: false,
+                row_class: None,
+            }],
+            selectable: true,
+            sticky_header: true,
+            empty_text: "No members.".into(),
+            selection_input_name: "ids".into(),
+            root_class: None,
+            bulk_bar_class: None,
+            wrap_class: None,
+            table_class: None,
+            thead_class: None,
+            th_class: None,
+            tr_class: None,
+            td_class: None,
+            empty_class: None,
+            checkbox_class: None,
+            bulk_actions: rsx! { <button type="submit">"Delete"</button> },
+        }
+        .render()
+        .into_inner();
+        assert!(table.contains("<ch-data-table"));
+        assert!(table.contains("aria-sort=\"ascending\""));
+        assert!(table.contains("data-table-select-all"));
+        assert!(table.contains("data-bulk-bar"));
+
+        let mut errs = FormErrors::new();
+        errs.add_field("email", "Enter a valid email.");
+        let summary = FormSummary {
+            title: "Fix 1 error".into(),
+            errors: &errs,
+            id_prefix: Some("member-".into()),
+            root_class: None,
+            title_class: None,
+            list_class: None,
+            link_class: None,
+        }
+        .render()
+        .into_inner();
+        assert!(summary.contains("role=\"alert\""));
+        assert!(summary.contains("href=\"#member-email\""));
+
+        let dz = FileDropzone {
+            id: "avatar".into(),
+            name: "avatar".into(),
+            label: "Drop file".into(),
+            hint: Some("PNG up to 2 MB".into()),
+            accept: Some("image/*".into()),
+            multiple: false,
+            max_bytes: Some(2 * 1024 * 1024),
+            root_class: None,
+            zone_class: None,
+            input_class: None,
+            list_class: None,
+            error_class: None,
+            clear_class: None,
+        }
+        .render()
+        .into_inner();
+        assert!(dz.contains("<ch-file-dropzone"));
+        assert!(dz.contains("data-max-bytes=\"2097152\""));
+    }
+
+    #[cfg(feature = "garde")]
+    #[test]
+    fn form_errors_from_garde_report() {
+        #[derive(garde::Validate)]
+        struct Input {
+            #[garde(length(min = 3))]
+            name: String,
+            #[garde(email)]
+            email: String,
+        }
+        let bad = Input {
+            name: "a".into(),
+            email: "nope".into(),
+        };
+        let report = garde::Validate::validate(&bad).expect_err("should fail");
+        let errs = FormErrors::from(&report);
+        assert!(errs.first("name").is_some());
+        assert!(errs.first("email").is_some());
+    }
+
+    #[cfg(feature = "validator")]
+    #[test]
+    fn form_errors_from_validator_errors() {
+        #[derive(validator::Validate)]
+        struct Input {
+            #[validate(length(min = 3, message = "Too short"))]
+            name: String,
+            #[validate(email(message = "Bad email"))]
+            email: String,
+        }
+        let bad = Input {
+            name: "a".into(),
+            email: "nope".into(),
+        };
+        let report = validator::Validate::validate(&bad).expect_err("should fail");
+        let errs = FormErrors::from(&report);
+        assert_eq!(errs.first("name"), Some("Too short"));
+        assert_eq!(errs.first("email"), Some("Bad email"));
     }
 }

@@ -30,7 +30,30 @@ class ChCombobox extends HTMLElement {
       }
     };
 
+    const isAsync = () => this.hasAttribute('data-async');
+    let queryTimer = null;
+
+    const refreshEmpty = () => {
+      const shown = all().filter((el) => !el.hidden).length;
+      if (empty) empty.hidden = shown > 0;
+      if (isOpen()) pos();
+      const vis = visible();
+      hl(vis[0] || null);
+    };
+
     const filter = (q) => {
+      if (isAsync()) {
+        clearTimeout(queryTimer);
+        queryTimer = setTimeout(() => {
+          this.dispatchEvent(
+            new CustomEvent('ch-combobox-query', {
+              bubbles: true,
+              detail: { query: q },
+            })
+          );
+        }, 200);
+        return;
+      }
       const nq = q.trim().toLowerCase();
       let shown = 0;
       for (const el of all()) {
@@ -119,8 +142,19 @@ class ChCombobox extends HTMLElement {
       }, { signal: ac.signal });
     }
 
+    if ('MutationObserver' in window) {
+      this._mo = new MutationObserver(() => {
+        if (isAsync()) refreshEmpty();
+      });
+      this._mo.observe(list, { childList: true });
+      ac.signal.addEventListener('abort', () => this._mo?.disconnect());
+    }
+
     C.float.watch(isOpen, pos, ac.signal);
-    ac.signal.addEventListener('abort', () => C.layers.pop(list));
+    ac.signal.addEventListener('abort', () => {
+      clearTimeout(queryTimer);
+      C.layers.pop(list);
+    });
   }
   disconnectedCallback() { this._ac?.abort(); }
 }

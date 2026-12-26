@@ -15,6 +15,7 @@ pub struct Combobox {
     pub empty_text: String,
     pub value: Option<String>,
     pub options: Vec<SelectOption>,
+    pub async_filter: bool,
     pub root_class: Option<String>,
     pub input_class: Option<String>,
     pub list_class: Option<String>,
@@ -33,7 +34,11 @@ impl Renderable for Combobox {
             .map(|opt| opt.label.as_str())
             .unwrap_or("");
         rsx! {
-            <ch-combobox data-state="closed" class=(self.root_class.as_deref())>
+            <ch-combobox
+                data-state="closed"
+                data-async=[self.async_filter.then_some("")]
+                class=(self.root_class.as_deref())
+            >
                 <input
                     type="text"
                     id=(self.id.as_str())

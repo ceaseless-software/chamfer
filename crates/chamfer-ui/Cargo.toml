@@ -4,12 +4,68 @@ version = "0.1.0"
 edition = "2021"
 license = "MIT"
 readme = "../../README.md"
+repository = "https://github.com/silouan/chamfer"
+homepage = "https://github.com/silouan/chamfer"
+documentation = "https://docs.rs/chamfer-ui"
 description = "Unstyled, WAI-ARIA accessible headless UI primitives for server-rendered Rust (hypertext + Light-DOM Custom Elements)."
 keywords = ["ui", "headless", "accessibility", "ssr", "web-components"]
 categories = ["web-programming", "accessibility"]
 
+[features]
+default = ["all"]
+all = [
+    "accordion",
+    "alert-dialog",
+    "checkbox",
+    "collapsible",
+    "combobox",
+    "command",
+    "copy-button",
+    "data-table",
+    "dialog",
+    "dropdown-menu",
+    "file-dropzone",
+    "form-validation",
+    "popover",
+    "radio-group",
+    "select",
+    "slider",
+    "switch",
+    "tabs",
+    "toast",
+    "tooltip",
+]
+accordion = []
+alert-dialog = []
+checkbox = []
+collapsible = []
+combobox = []
+command = []
+copy-button = []
+data-table = []
+dialog = []
+dropdown-menu = []
+file-dropzone = []
+form-validation = []
+popover = []
+radio-group = []
+select = []
+slider = []
+switch = []
+tabs = []
+toast = []
+tooltip = []
+garde = ["dep:garde"]
+validator = ["dep:validator"]
+
 [dependencies]
 hypertext = "0.12.1"
+garde = { version = "0.23", optional = true }
+validator = { version = "0.21", optional = true }
+
+[dev-dependencies]
+garde = { version = "0.23", features = ["derive", "email"] }
+validator = { version = "0.21", features = ["derive"] }
 
 [build-dependencies]
 chamfer = { path = "../chamfer" }

@@ -11,11 +11,11 @@ use crate::{
 use chamfer_ui::{
     Accordion, AccordionItem, AccordionMode, Alert, AlertDialog, AlertTone, Avatar, Badge,
     Breadcrumb, BreadcrumbItem, Button, ButtonKind, Card, Checkbox, Collapsible, Combobox, Command,
-    CommandItem, CopyButton, Dialog, DropdownMenu, Field, Form, FormEnctype, FormMethod, Input,
-    Kbd, MenuEntry, Pagination, Popover, PopoverAlign, PopoverSide, Progress, RadioGroup,
-    RadioOption, RadioOrientation, Select, SelectOption, Separator, SeparatorOrientation, Sheet,
-    SheetSide, Skeleton, Slider, Switch, TabItem, TabOrientation, Tabs, Textarea, ToastRegion,
-    Tooltip,
+    CommandItem, CopyButton, DataTable, Dialog, DropdownMenu, Field, FileDropzone, Form,
+    FormEnctype, FormErrors, FormMethod, FormSummary, Input, Kbd, MenuEntry, Pagination, Popover,
+    PopoverAlign, PopoverSide, Progress, RadioGroup, RadioOption, RadioOrientation, Select,
+    SelectOption, Separator, SeparatorOrientation, Sheet, SheetSide, Skeleton, Slider, SortDir,
+    Switch, TabItem, TabOrientation, TableColumn, TableRow, Tabs, Textarea, ToastRegion, Tooltip,
 };
 use hypertext::{define_elements, prelude::*, Raw};
 
@@ -78,16 +78,31 @@ fn render_preview(slug: &'static str) -> String {
         .render()
         .into_inner(),
         "form" => {
+            let mut sample_errors = FormErrors::new();
+            sample_errors.add_field("email", "Enter a valid email address (example FormSummary).");
+            let summary = FormSummary {
+                title: "Server 422 example".into(),
+                errors: &sample_errors,
+                id_prefix: Some("prim-form-".into()),
+                root_class: Some(p::FORM_SUMMARY.into()),
+                title_class: Some(p::FORM_SUMMARY_TITLE.into()),
+                list_class: Some(p::FORM_SUMMARY_LIST.into()),
+                link_class: Some(p::FORM_SUMMARY_LINK.into()),
+            };
             let f = Form {
                 action: Some("/primitives/form".into()),
                 method: FormMethod::Post,
                 enctype: FormEnctype::UrlEncoded,
+                novalidate: false,
+                client_validate: true,
+                focus_first_error: false,
                 class: Some(p::STACK_COL.into()),
                 children: rsx! {
+                    (&summary)
                     (Field {
                         id: "prim-form-email".into(),
                         label: "Newsletter email".into(),
-                        hint: Some("Zero-JS native submit.".into()),
+                        hint: Some("Validated with native HTML5 constraints + focus-first-error.".into()),
                         error: None,
                         required: true,
                         disabled: false,
@@ -95,12 +110,113 @@ fn render_preview(slug: &'static str) -> String {
                         label_class: Some(p::FIELD_LABEL.into()),
                         hint_class: Some(p::FIELD_HINT.into()),
                         error_class: Some(p::FIELD_ERROR.into()),
-                        control: Input { id: "prim-form-email".into(), name: "email".into(), input_type: Some("email".into()), value: None, placeholder: Some("you@example.com".into()), autocomplete: Some("email".into()), aria_describedby: Some("prim-form-email-hint".into()), disabled: false, readonly: false, required: true, invalid: false, class: Some(p::FIELD_INPUT.into()) },
+                        control: Input { id: "prim-form-email".into(), name: "email".into(), input_type: Some("email".into()), value: None, placeholder: Some("you@example.com".into()), autocomplete: Some("email".into()), aria_describedby: Some("prim-form-email-hint prim-form-email-error".into()), disabled: false, readonly: false, required: true, invalid: false, class: Some(p::FIELD_INPUT.into()) },
                     })
                     (Button { kind: ButtonKind::Submit, href: None, variant: Some("primary".into()), size: None, disabled: false, loading: false, aria_label: None, class: Some(p::BTN_PRIMARY.into()), children: "Subscribe" })
                 },
             };
             f.render().into_inner()
+        }
+        "file-dropzone" => {
+            let dz = FileDropzone {
+                id: "prim-dropzone".into(),
+                name: "files".into(),
+                label: "Drop files here or click to browse".into(),
+                hint: Some("Up to 2 MB per file".into()),
+                accept: Some("image/*,.pdf,.txt".into()),
+                multiple: true,
+                max_bytes: Some(2 * 1024 * 1024),
+                root_class: Some(p::DZ_ROOT.into()),
+                zone_class: Some(p::DZ_AREA.into()),
+                input_class: Some(p::DZ_INPUT.into()),
+                list_class: Some(p::DZ_LIST.into()),
+                error_class: Some(p::FIELD_ERROR.into()),
+                clear_class: Some(p::BTN.into()),
+            };
+            dz.render().into_inner()
+        }
+        "data-table" => {
+            let dt = DataTable {
+                id: "prim-data-table".into(),
+                caption: "Workspace members".into(),
+                columns: vec![
+                    TableColumn {
+                        key: "name".into(),
+                        label: "Name".into(),
+                        sortable: true,
+                        sort_href: Some("#kit-data-table".into()),
+                        sort_dir: Some(SortDir::Asc),
+                        header_class: None,
+                        sort_link_class: Some(p::DT_SORT_LINK.into()),
+                    },
+                    TableColumn {
+                        key: "role".into(),
+                        label: "Role".into(),
+                        sortable: true,
+                        sort_href: Some("#kit-data-table".into()),
+                        sort_dir: None,
+                        header_class: None,
+                        sort_link_class: Some(p::DT_SORT_LINK.into()),
+                    },
+                    TableColumn {
+                        key: "status".into(),
+                        label: "Status".into(),
+                        sortable: false,
+                        sort_href: None,
+                        sort_dir: None,
+                        header_class: None,
+                        sort_link_class: None,
+                    },
+                ],
+                rows: vec![
+                    TableRow {
+                        id: "m1".into(),
+                        cells: vec![
+                            rsx! { "Ada Lovelace" }.render(),
+                            rsx! { "Owner" }.render(),
+                            rsx! { "Active" }.render(),
+                        ],
+                        selected: false,
+                        row_class: None,
+                    },
+                    TableRow {
+                        id: "m2".into(),
+                        cells: vec![
+                            rsx! { "Grace Hopper" }.render(),
+                            rsx! { "Admin" }.render(),
+                            rsx! { "Active" }.render(),
+                        ],
+                        selected: false,
+                        row_class: None,
+                    },
+                    TableRow {
+                        id: "m3".into(),
+                        cells: vec![
+                            rsx! { "Linus Torvalds" }.render(),
+                            rsx! { "Maintainer" }.render(),
+                            rsx! { "Invited" }.render(),
+                        ],
+                        selected: false,
+                        row_class: None,
+                    },
+                ],
+                selectable: true,
+                sticky_header: true,
+                empty_text: "No members found.".into(),
+                selection_input_name: "ids".into(),
+                root_class: Some(p::DT_ROOT.into()),
+                bulk_bar_class: Some(p::DT_BULK_BAR.into()),
+                wrap_class: Some(p::DT_WRAP.into()),
+                table_class: Some(p::DT_TABLE.into()),
+                thead_class: Some(p::DT_THEAD.into()),
+                th_class: Some(p::DT_TH.into()),
+                tr_class: Some(p::DT_ROW.into()),
+                td_class: Some(p::DT_TD.into()),
+                empty_class: Some(p::DT_EMPTY.into()),
+                checkbox_class: None,
+                bulk_actions: rsx! { <button type="button">"Archive"</button> },
+            };
+            dt.render().into_inner()
         }
         "breadcrumb" => {
             let bc = Breadcrumb {
@@ -144,7 +260,7 @@ fn render_preview(slug: &'static str) -> String {
                 title_class: Some(p::DEMO_CARD_TITLE.into()),
                 description_class: Some(p::FIELD_HINT.into()),
                 body_class: Some(p::DEMO_CARD_BODY.into()),
-                children: "33 headless primitives compiled into one binary with zero Node and zero WASM.",
+                children: "35 headless primitives compiled into one binary with zero Node and zero WASM.",
             };
             card.render().into_inner()
         }
@@ -205,7 +321,7 @@ fn render_preview(slug: &'static str) -> String {
         "alert" => rsx! {
             <div class=(p::STACK_COL)>
                 (Alert { tone: AlertTone::Info, title: "Heads up".into(), root_class: Some(p::ALERT_BOX.into()), title_class: Some(p::ALERT_BOX_TITLE.into()), body_class: Some(p::ALERT_BOX_BODY.into()), children: "This uses role=\"status\" for polite announcements." })
-                (Alert { tone: AlertTone::Success, title: "Build passed".into(), root_class: Some(p::ALERT_BOX.into()), title_class: Some(p::ALERT_BOX_TITLE.into()), body_class: Some(p::ALERT_BOX_BODY.into()), children: "All 33 primitives validated against tokens.css." })
+                (Alert { tone: AlertTone::Success, title: "Build passed".into(), root_class: Some(p::ALERT_BOX.into()), title_class: Some(p::ALERT_BOX_TITLE.into()), body_class: Some(p::ALERT_BOX_BODY.into()), children: "All 35 primitives validated against tokens.css." })
                 (Alert { tone: AlertTone::Danger, title: "Token rejected".into(), root_class: Some(p::ALERT_BOX.into()), title_class: Some(p::ALERT_BOX_TITLE.into()), body_class: Some(p::ALERT_BOX_BODY.into()), children: "Raw hex color blocked by Cargo AST check." })
             </div>
         }
@@ -627,6 +743,7 @@ fn render_preview(slug: &'static str) -> String {
                     SelectOption { value: "lightningcss".into(), label: "Lightning CSS".into(), disabled: false },
                     SelectOption { value: "tokio".into(), label: "Tokio".into(), disabled: false },
                 ],
+                async_filter: false,
                 root_class: Some(p::FLOAT_ROOT.into()),
                 input_class: Some(p::FIELD_INPUT.into()),
                 list_class: Some(p::SELECT_LIST.into()),
@@ -679,7 +796,7 @@ fn render_preview(slug: &'static str) -> String {
                     class=(p::BTN_PRIMARY)
                     data-toast-trigger
                     data-toast-title="Saved changes"
-                    data-toast-description="All 33 primitives passed checks."
+                    data-toast-description="All 35 primitives passed checks."
                     data-toast-tone="success"
                     data-toast-action-label="Undo"
                 >"Success toast"</button>
@@ -776,7 +893,7 @@ fn render_guides_nav_tree(active_slug: &str) -> String {
                 <div class=(p::NAV_GROUP_LABEL)>"Companion library"</div>
                 <ul class=(p::NAV_LIST)>
                     <li>
-                        <a href="/primitives" class=(p::NAV_LINK)>"Chamfer UI (33 primitives)"</a>
+                        <a href="/primitives" class=(p::NAV_LINK)>"Chamfer UI (35 primitives)"</a>
                     </li>
                 </ul>
             </div>
@@ -1172,7 +1289,7 @@ fn render_primitives_shell(slug: &str, asset_prefix: &str, js_hash: &str) -> Str
     let nav_sheet = Sheet {
         id: "prim-nav-sheet".into(),
         title: "chamfer-ui".into(),
-        description: Some("33 headless primitives".into()),
+        description: Some("35 headless primitives".into()),
         close_label: "Close components menu".into(),
         side: SheetSide::Left,
         dialog_class: Some(p::SHEET_DIALOG.into()),
@@ -1224,7 +1341,7 @@ fn render_primitives_shell(slug: &str, asset_prefix: &str, js_hash: &str) -> Str
                                 </a>
                                 <span class=(p::KEY_HINT)>"/"</span>
                                 <span class=(p::TOP_TITLE)>"chamfer-ui"</span>
-                                <span class=(p::TAG_BADGE)>"33 primitives"</span>
+                                <span class=(p::TAG_BADGE)>"35 primitives"</span>
                             </div>
                             <div class=(p::ROW_FLEX)>
                                 <a href="/guides/authoring" class=(p::BACK_LINK)>"Guides"</a>

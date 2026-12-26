@@ -474,7 +474,7 @@ rsx! {
                         </div>
                         (&playground)
                         <p class=(s::BODY_SM)>
-                            <a href="/primitives" class=(s::CITE_PHRASE)>"Open the interactive 33-primitive chamfer-ui harness →"</a>
+                            <a href="/primitives" class=(s::CITE_PHRASE)>"Open the interactive 35-primitive chamfer-ui harness →"</a>
                         </p>
                     </section>
 
@@ -854,7 +854,7 @@ rsx! {
                                 <span class=(s::FEATURE_NUM)>"Deploy"</span>
                                 <h3 class=(s::FEATURE_TITLE)>"One binary, two deploy targets"</h3>
                                 <p class=(s::FEATURE_BODY)>"Serve live Axum SSR with compression on a VPS or export a zero-JS-framework static folder for Cloudflare Pages in 0 ms from the same crate."</p>
-                                <a href="/primitives" class=(s::FEATURE_LINK)>"33 primitives ›"</a>
+                                <a href="/primitives" class=(s::FEATURE_LINK)>"35 primitives ›"</a>
                             </article>
                         </div>
                     </section>
@@ -1807,7 +1807,7 @@ rsx! {
 
                     <section id="start" class=(s::START_SECTION)>
                         <h2 class=(s::START_TITLE)>"Start building with Chamfer."</h2>
-                        <p class=(s::START_LEAD)>"Read the component authoring guide, explore all 33 accessible headless primitives, or add Chamfer to an existing Axum workspace."</p>
+                        <p class=(s::START_LEAD)>"Read the component authoring guide, explore all 35 accessible headless primitives, or add Chamfer to an existing Axum workspace."</p>
                         <div class=(s::INSTALL_ROW)>
                             <code class=(s::INSTALL_CMD)>"cargo add chamfer chamfer-ui"</code>
                             (CopyButton {
@@ -1819,7 +1819,7 @@ rsx! {
                         </div>
                         <div class=(s::HERO_ACTIONS)>
                             <a href="/guides/authoring" class=(s::CTA_PRIMARY)>"Read the guides →"</a>
-                            <a href="/primitives" class=(s::CTA_SECONDARY)>"Browse 33 primitives"</a>
+                            <a href="/primitives" class=(s::CTA_SECONDARY)>"Browse 35 primitives"</a>
                         </div>
                     </section>
                         </div>
@@ -1841,7 +1841,7 @@ rsx! {
                                 <ul class=(s::FOOTER_COL_LINKS)>
                                     <li><a href="/guides/authoring">"Authoring guide"</a></li>
                                     <li><a href="/guides/testing">"Component testing"</a></li>
-                                    <li><a href="/primitives">"33 Primitives"</a></li>
+                                    <li><a href="/primitives">"35 Primitives"</a></li>
                                     <li><a href="/llms.txt">"llms.txt"</a></li>
                                 </ul>
                             </div>

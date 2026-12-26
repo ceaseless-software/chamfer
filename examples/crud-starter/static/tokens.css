@@ -1,0 +1,17 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f8f8f6, #111519);
+  --surface: light-dark(#ffffff, #1a2026);
+  --surface-2: light-dark(#f1f2ef, #222a32);
+  --ink: light-dark(#13161b, #ecf0f4);
+  --ink-2: light-dark(#414954, #b4bec9);
+  --ink-3: light-dark(#5b6472, #98a4b2);
+  --border: light-dark(rgb(19 22 27 / 12%), rgb(226 234 242 / 14%));
+  --accent: light-dark(#1e4d6b, #8ca5b8);
+  --accent-soft: light-dark(#e7eff4, #22303c);
+  --err-bg: light-dark(#faeaea, #2e1d20);
+  --err-fg: light-dark(#8c2323, #f0b2b8);
+  --err-ring: light-dark(rgb(140 35 35 / 26%), rgb(240 178 184 / 28%));
+  --radius-sm: 6px;
+  --radius-md: 10px;
+}

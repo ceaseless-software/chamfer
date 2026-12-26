@@ -17,7 +17,7 @@ async function loadPlaywright() {
 const { chromium } = await loadPlaywright();
 const BASE = (process.env.BASE_URL || 'http://127.0.0.1:8796').replace(/\/$/, '');
 
-const ALL_COUNT = 34;
+const ALL_COUNT = 36;
 
 const errors = [];
 const checks = [];
@@ -394,8 +394,45 @@ try {
     } else if (slug === 'pagination') {
       const pagCur = await page.getByRole('navigation', { name: 'Pagination' }).first().locator('[aria-current="page"]').innerText();
       assert(pagCur === '2', `Pagination aria-current="page" (${pagCur})`);
+    } else if (slug === 'form') {
+      await page.getByRole('button', { name: 'Subscribe' }).click();
+      const emailInput = page.getByRole('textbox', { name: 'Newsletter email' });
+      const invalidAfter = await emailInput.getAttribute('aria-invalid');
+      const focusedAfter = await emailInput.evaluate((el) => document.activeElement === el);
+      await emailInput.fill('ada@example.com');
+      const invalidCleared = await emailInput.getAttribute('aria-invalid');
+      assert(
+        invalidAfter === 'true' && focusedAfter && invalidCleared === null,
+        `Form client validation focuses first error & clears on input (invalid=${invalidAfter}, focused=${focusedAfter}, cleared=${invalidCleared})`
+      );
     }
   }
+
+  // 20c. DataTable select-all + BulkActionBar + Clear
+  await page.goto(`${BASE}/primitives/data-table`, { waitUntil: 'networkidle' });
+  const dtOv = await checkPreOverflow(page, 'data-table');
+  if (dtOv) overflows.push(dtOv);
+  await page.getByRole('checkbox', { name: 'Select all rows' }).click();
+  const bulkBar = page.getByRole('region', { name: 'Bulk actions' });
+  const bulkVis = await bulkBar.isVisible();
+  const bulkText = await bulkBar.innerText();
+  await bulkBar.getByRole('button', { name: 'Clear' }).click();
+  const bulkHidden = await bulkBar.isHidden();
+  assert(
+    bulkVis && bulkText.includes('3 selected') && bulkHidden,
+    `DataTable select-all shows BulkActionBar (3 selected) & Clear hides it (vis=${bulkVis}, hidden=${bulkHidden})`
+  );
+
+  // 20d. FileDropzone renders native file input & label
+  await page.goto(`${BASE}/primitives/file-dropzone`, { waitUntil: 'networkidle' });
+  const dzOv = await checkPreOverflow(page, 'file-dropzone');
+  if (dzOv) overflows.push(dzOv);
+  const dzInputCount = await page.locator('input[type="file"]').count();
+  const dzLabelVis = await page.locator('label').getByText('Drop files here or click to browse').isVisible();
+  assert(
+    dzInputCount === 1 && dzLabelVis,
+    `FileDropzone renders native file input & dropzone label (inputs=${dzInputCount}, label=${dzLabelVis})`
+  );
 
   assert(overflows.length === 0, `Zero .codePre horizontal overflow across all pages (${JSON.stringify(overflows)})`);
   await ctx.close();

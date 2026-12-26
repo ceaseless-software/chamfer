@@ -55,7 +55,15 @@ impl<R: Renderable> Renderable for Field<R> {
                     <p id=(hid) class=(self.hint_class.as_deref())>(hint)</p>
                 }
                 @if let (Some(err), Some(eid)) = (self.error.as_deref(), error_id.as_deref()) {
-                    <p id=(eid) role="alert" class=(self.error_class.as_deref())>(err)</p>
+                    <p id=(eid) role="alert" data-field-error class=(self.error_class.as_deref())>(err)</p>
+                } @else {
+                    <p
+                        id=(format!("{}-error", self.id))
+                        data-field-error
+                        aria-live="polite"
+                        hidden
+                        class=(self.error_class.as_deref())
+                    ></p>
                 }
             </div>
         }
