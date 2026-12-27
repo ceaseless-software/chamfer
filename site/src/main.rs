@@ -439,6 +439,11 @@ fn export_static(out_dir: &FsPath) -> Result<(), String> {
         .map_err(|e| format!("create primitives: {e}"))?;
     fs::write(out_dir.join("index.html"), html.as_bytes()).map_err(|e| e.to_string())?;
     fs::write(out_dir.join("llms.txt"), render_llms_txt().as_bytes()).map_err(|e| e.to_string())?;
+    fs::write(
+        out_dir.join("_headers"),
+        "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'\n\n/chamfer.*.css\n  Cache-Control: public, max-age=31536000, immutable\n\n/kit.*.css\n  Cache-Control: public, max-age=31536000, immutable\n\n/chamfer.*.js\n  Cache-Control: public, max-age=31536000, immutable\n\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n",
+    )
+    .map_err(|e| e.to_string())?;
     fs::write(out_dir.join("primitives/index.html"), prim_html.as_bytes())
         .map_err(|e| e.to_string())?;
     fs::write(out_dir.join("tokens.css"), TOKENS_CSS.as_bytes()).map_err(|e| e.to_string())?;
