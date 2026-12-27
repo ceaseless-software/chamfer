@@ -398,6 +398,8 @@ mod tests {
             "max_css_bytes",
             "Zero node_modules in your repo, CI, or Docker image",
             "Dockerfile · Chamfer",
+            "Raw::dangerously_create",
+            "data-collapsed",
         ] {
             assert!(cookbook.contains(needle), "cookbook missing {needle}");
         }
@@ -458,6 +460,7 @@ mod tests {
             "id=\"faq-csp\"",
             "id=\"faq-designers\"",
             "id=\"faq-reload\"",
+            "id=\"faq-hypertext-gotchas\"",
             "id=\"faq-light-dom\"",
             "id=\"faq-liveview\"",
             "id=\"faq-astro-svelte-qwik\"",

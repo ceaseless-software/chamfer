@@ -93,6 +93,31 @@ RUN cargo build --release
         HighlightTone::Neutral,
     );
 
+    let recipe_hypertext_html = highlight_code(
+        r#"// 1. Boolean hidden=(false) emits hidden="false" (still hidden!)
+// Use optional data-* attributes (+ &[data-collapsed] { display: none; }) or @if
+<div data-collapsed=[is_closed.then_some("")]> ... </div>
+
+// 2. Inline <svg> isn't a built-in hypertext element macro
+// Embed trusted static icons with Raw::dangerously_create(...)
+(Raw::dangerously_create(ICON_SVG))"#,
+        "rs",
+        &[3, 7],
+        HighlightTone::Neutral,
+    );
+
+    let recipe_workflow_html = highlight_code(
+        r#"// Bump max_css_bytes intentionally as major feature areas land
+max_css_bytes: Some(195_000), // e.g. 165 KB -> 175 KB -> 195 KB
+
+// Tip: outside `serve --dev`, editing *.module.css rebuilds the UI crate (~3-5s).
+// Prototype rapid visual variations in a standalone HTML file using tokens.css
+// before porting into typed Rust components."#,
+        "rs",
+        &[2],
+        HighlightTone::Neutral,
+    );
+
     rsx! {
         <article id="cookbook" class=(s::GUIDE_ARTICLE)>
             <div class=(s::SECTION_HEAD)>
@@ -126,6 +151,18 @@ RUN cargo build --release
                     <div class=(s::CODE_CARD_HEAD)>"Targets, tokens.rs & KB budgets · build.rs"</div>
                     <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(recipe_build_rs_html.as_str()))</code></pre>
                     <p class=(s::COOKBOOK_NOTE)>"Fails cargo build when CSS or JS exceeds your byte ceiling and keeps styles.rs untouched on value-only edits."</p>
+                </div>
+
+                <div class=(s::CODE_CARD)>
+                    <div class=(s::CODE_CARD_HEAD)>"hypertext rsx! gotchas · hidden & inline <svg>"</div>
+                    <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(recipe_hypertext_html.as_str()))</code></pre>
+                    <p class=(s::COOKBOOK_NOTE)>"Avoid hidden=(bool) (it renders literal \"false\", which browsers treat as hidden) and render trusted static SVGs via Raw::dangerously_create."</p>
+                </div>
+
+                <div class=(s::CODE_CARD)>
+                    <div class=(s::CODE_CARD_HEAD)>"Iteration workflow & max_css_bytes · build.rs"</div>
+                    <pre class=(s::CODE_PRE)><code>(Raw::dangerously_create(recipe_workflow_html.as_str()))</code></pre>
+                    <p class=(s::COOKBOOK_NOTE)>"max_css_bytes keeps bloat visible—bump it deliberately as features grow, and sketch fast visual tweaks in plain HTML with tokens.css first."</p>
                 </div>
             </div>
 
@@ -1087,7 +1124,17 @@ pub fn render_faq_guide() -> String {
                         <span class=(s::FAQ_CHEVRON) aria-hidden="true">"+"</span>
                     </summary>
                     <p class=(s::FAQ_BODY)>
-                        "No. Editing CSS values without renaming classes leaves styles.rs untouched on disk, so cargo check only repackages the stylesheet (~399 ms). During active styling, serve --dev watches src/*.module.css and tokens.css, recompiles in-process via "<a href="/guides/compare#src-5" class=(s::CITE_PHRASE)>"Lightning CSS"</a>", and hot-swaps the stylesheet in the browser with zero rustc rebuild and zero full-page flicker."
+                        "No. Editing CSS values without renaming classes leaves styles.rs untouched on disk, so cargo check only repackages the stylesheet (~399 ms). During active styling, serve --dev watches src/*.module.css and tokens.css, recompiles in-process via "<a href="/guides/compare#src-5" class=(s::CITE_PHRASE)>"Lightning CSS"</a>", and hot-swaps the stylesheet in the browser with zero rustc rebuild and zero full-page flicker. Outside serve --dev, a CSS edit still triggers a ~3–5s UI crate rebuild during cargo build, so prototyping rapid visual variations in a standalone HTML file importing tokens.css before porting to Rust is a practical workflow. As major feature areas land, expect to bump max_css_bytes in build.rs intentionally (for example 165 KB → 175 KB → 195 KB)—it's a guardrail to keep bloat visible, not a rigid ceiling."
+                    </p>
+                </details>
+
+                <details id="faq-hypertext-gotchas" class=(s::FAQ_ITEM)>
+                    <summary class=(s::FAQ_SUMMARY)>
+                        <span>"What are the main hypertext rsx! gotchas when authoring Chamfer components?"</span>
+                        <span class=(s::FAQ_CHEVRON) aria-hidden="true">"+"</span>
+                    </summary>
+                    <p class=(s::FAQ_BODY)>
+                        "Two sharp edges come up most often: (1) "<code>"hidden=(bool)"</code>" emits literal "<code>"hidden=\"false\""</code>", which HTML treats as present and therefore hidden—use an optional attribute like "<code>"data-collapsed=[cond.then_some(\"\")]"</code>" with "<code>"&[data-collapsed] { display: none; }"</code>" or branch with "<code>"@if"</code>"; (2) inline "<code>"<svg>"</code>" tags aren't built into hypertext's HTML element macro set—render trusted static icon strings via "<code>"Raw::dangerously_create(ICON_SVG)"</code>" (never untrusted user input)."
                     </p>
                 </details>
 
