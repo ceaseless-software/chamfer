@@ -6,7 +6,7 @@ use crate::{
     },
     kit_styles::primitives_page as p,
     site::{
-        brand::{CHAMFER_FAVICON_HREF, CHAMFER_LOGO_SVG, GITHUB_ICON_SVG},
+        brand::{social_meta_tags, CHAMFER_FAVICON_HREF, CHAMFER_LOGO_SVG, GITHUB_ICON_SVG},
         diagrams::BuildPipelineDiagram,
         guides_sections,
     },
@@ -1132,6 +1132,12 @@ pub fn render_guide_route(slug: &str, asset_prefix: &str, js_hash: &str) -> Opti
 
     let article_html = render_guide_article(slug);
     let pager_html = render_guides_pager(slug);
+    let canonical = format!("https://chamfer.ceaseless.software/guides/{slug}");
+    let og_meta = social_meta_tags(
+        &canonical,
+        &page_title,
+        "Component authoring, testing, modern CSS, and architecture guides for Chamfer.",
+    );
 
     Some(
         rsx! {
@@ -1143,6 +1149,8 @@ pub fn render_guide_route(slug: &str, asset_prefix: &str, js_hash: &str) -> Opti
                     <meta name="color-scheme" content="light dark" />
                     <script src=(theme_init_href) blocking="render"></script>
                     <title>(page_title)</title>
+                    <link rel="canonical" href=(canonical) />
+                    (Raw::dangerously_create(og_meta.as_str()))
                     <link rel="icon" type="image/svg+xml" href=(CHAMFER_FAVICON_HREF) />
                     <link rel="stylesheet" href=(tokens_href) />
                     <link rel="stylesheet" href=(site_css_href) />
@@ -1349,6 +1357,16 @@ fn render_primitives_shell(slug: &str, asset_prefix: &str, js_hash: &str) -> Str
         render_active_article(slug)
     };
     let pager_html = render_pager(slug);
+    let canonical = if slug == "overview" {
+        "https://chamfer.ceaseless.software/primitives".to_string()
+    } else {
+        format!("https://chamfer.ceaseless.software/primitives/{slug}")
+    };
+    let og_meta = social_meta_tags(
+        &canonical,
+        &page_title,
+        "35 unstyled, WAI-ARIA accessible headless UI primitives for server-rendered Rust.",
+    );
 
     rsx! {
             <!DOCTYPE html>
@@ -1359,6 +1377,8 @@ fn render_primitives_shell(slug: &str, asset_prefix: &str, js_hash: &str) -> Str
                     <meta name="color-scheme" content="light dark" />
                     <script src=(theme_init_href) blocking="render"></script>
                     <title>(page_title)</title>
+                    <link rel="canonical" href=(canonical) />
+                    (Raw::dangerously_create(og_meta.as_str()))
                     <link rel="icon" type="image/svg+xml" href=(CHAMFER_FAVICON_HREF) />
                     <link rel="stylesheet" href=(tokens_href) />
                     <link rel="stylesheet" href=(site_css_href) />

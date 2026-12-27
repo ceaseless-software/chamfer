@@ -19,6 +19,7 @@ pub mod tokens {
 
 pub const TOKENS_CSS: &str = include_str!("../static/tokens.css");
 pub const THEME_INIT_JS: &str = include_str!("../static/theme-init.js");
+pub const OG_IMAGE_PNG: &[u8] = include_bytes!("../static/og-image.png");
 pub const SITE_CSS: &str = include_str!(concat!(env!("OUT_DIR"), "/site.bundle.css"));
 pub const SITE_CSS_HASH: &str = include_str!(concat!(env!("OUT_DIR"), "/site.bundle.hash"));
 pub const KIT_CSS: &str = include_str!(concat!(env!("OUT_DIR"), "/kit.bundle.css"));
@@ -525,6 +526,26 @@ mod tests {
                 "example stylesheet validation failed:\n{}",
                 errors.join("\n")
             );
+        }
+    }
+
+    #[test]
+    fn pages_emit_opengraph_and_twitter_image_tags() {
+        assert!(OG_IMAGE_PNG.starts_with(b"\x89PNG\r\n\x1a\n"));
+        for (name, html) in [
+            ("index", render_index(".")),
+            ("primitives", render_primitives("..")),
+            ("guides", render_guides("..")),
+        ] {
+            for needle in [
+                r#"property="og:image" content="https://chamfer.ceaseless.software/og-image.png""#,
+                r#"property="og:image:width" content="1200""#,
+                r#"property="og:image:height" content="630""#,
+                r#"name="twitter:card" content="summary_large_image""#,
+                r#"name="twitter:image" content="https://chamfer.ceaseless.software/og-image.png""#,
+            ] {
+                assert!(html.contains(needle), "{name} missing {needle}");
+            }
         }
     }
 }

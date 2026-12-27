@@ -8,7 +8,7 @@ use crate::{
         toc_rail::{TocItem, TocRail},
     },
     site::{
-        brand::{CHAMFER_FAVICON_HREF, CHAMFER_LOGO_SVG, GITHUB_ICON_SVG},
+        brand::{social_meta_tags, CHAMFER_FAVICON_HREF, CHAMFER_LOGO_SVG, GITHUB_ICON_SVG},
         code_block::{highlight_code, HighlightTone},
         demo_skins::SkinPlayground,
         diagrams::{SilosVsComponentsDiagram, SsrSequenceDiagram, StackQuadrantDiagram},
@@ -174,6 +174,11 @@ rsx! {
     );
 
     let playground = SkinPlayground;
+    let og_meta = social_meta_tags(
+        "https://chamfer.ceaseless.software/",
+        "Chamfer — Zero-Node UI components for Rust servers",
+        "Headless Rust components, scoped Lightning CSS, and Light-DOM Custom Elements—compiled by Cargo with zero Node and zero WASM.",
+    );
 
     rsx! {
         <!DOCTYPE html>
@@ -186,7 +191,7 @@ rsx! {
                 <title>"Chamfer — Zero-Node UI components for Rust servers"</title>
                 <meta name="description" content="Organize Rust server UI around components instead of global file silos: Lightning CSS Modules, Light-DOM Custom Elements, and headless primitives." />
                 <link rel="canonical" href="https://chamfer.ceaseless.software/" />
-                (Raw::dangerously_create(r#"<meta property="og:type" content="website"><meta property="og:url" content="https://chamfer.ceaseless.software/"><meta property="og:title" content="Chamfer — Zero-Node UI components for Rust servers"><meta property="og:description" content="Headless Rust components, scoped Lightning CSS, and Light-DOM Custom Elements—compiled by Cargo with zero Node and zero WASM.">"#))
+                (Raw::dangerously_create(og_meta.as_str()))
                 <link rel="icon" type="image/svg+xml" href=(CHAMFER_FAVICON_HREF) />
                 <link rel="stylesheet" href=(tokens_href) />
                 <link rel="stylesheet" href=(css_href) />

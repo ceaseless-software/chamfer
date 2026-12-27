@@ -9,7 +9,7 @@ use chamfer::{compile_styles, CompileConfig};
 use chamfer_site::{
     combined_js, combined_js_hash, guide_slugs, primitives_slugs, render_guide_route,
     render_guides, render_index, render_llms_txt, render_primitives, render_primitives_route,
-    KIT_CSS, KIT_CSS_HASH, SITE_CSS, SITE_CSS_HASH, THEME_INIT_JS, TOKENS_CSS,
+    KIT_CSS, KIT_CSS_HASH, OG_IMAGE_PNG, SITE_CSS, SITE_CSS_HASH, THEME_INIT_JS, TOKENS_CSS,
 };
 use std::{
     fs,
@@ -443,9 +443,10 @@ fn export_static(out_dir: &FsPath) -> Result<(), String> {
     fs::write(out_dir.join("llms.txt"), render_llms_txt().as_bytes()).map_err(|e| e.to_string())?;
     fs::write(
         out_dir.join("_headers"),
-        "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'\n\n/chamfer.*.css\n  Cache-Control: public, max-age=31536000, immutable\n\n/kit.*.css\n  Cache-Control: public, max-age=31536000, immutable\n\n/chamfer.*.js\n  Cache-Control: public, max-age=31536000, immutable\n\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n",
+        "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'\n\n/og-image.png\n  Cache-Control: public, max-age=86400\n\n/chamfer.*.css\n  Cache-Control: public, max-age=31536000, immutable\n\n/kit.*.css\n  Cache-Control: public, max-age=31536000, immutable\n\n/chamfer.*.js\n  Cache-Control: public, max-age=31536000, immutable\n\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n",
     )
     .map_err(|e| e.to_string())?;
+    fs::write(out_dir.join("og-image.png"), OG_IMAGE_PNG).map_err(|e| e.to_string())?;
     fs::write(out_dir.join("primitives/index.html"), prim_html.as_bytes())
         .map_err(|e| e.to_string())?;
     fs::write(out_dir.join("tokens.css"), TOKENS_CSS.as_bytes()).map_err(|e| e.to_string())?;
@@ -484,7 +485,7 @@ fn export_static(out_dir: &FsPath) -> Result<(), String> {
     }
 
     println!(
-        "Exported static site to {} in {} ms\n  index.html: {} B\n  primitives/index.html: {} B (+ {} sub-pages)\n  guides/index.html: {} B (+ {} sub-pages)\n  tokens.css: {} B\n  {css_name}: {} B\n  {kit_css_name}: {} B\n  {js_name}: {} B",
+        "Exported static site to {} in {} ms\n  index.html: {} B\n  primitives/index.html: {} B (+ {} sub-pages)\n  guides/index.html: {} B (+ {} sub-pages)\n  og-image.png: {} B\n  tokens.css: {} B\n  {css_name}: {} B\n  {kit_css_name}: {} B\n  {js_name}: {} B",
         out_dir.display(),
         start.elapsed().as_millis(),
         html.len(),
@@ -492,12 +493,28 @@ fn export_static(out_dir: &FsPath) -> Result<(), String> {
         slugs.len(),
         guides_html.len(),
         g_slugs.len(),
+        OG_IMAGE_PNG.len(),
         TOKENS_CSS.len(),
         SITE_CSS.len(),
         KIT_CSS.len(),
         js.len(),
     );
     Ok(())
+}
+
+async fn og_image() -> Response {
+    (
+        StatusCode::OK,
+        [
+            (header::CONTENT_TYPE, HeaderValue::from_static("image/png")),
+            (
+                header::CACHE_CONTROL,
+                HeaderValue::from_static("public, max-age=86400"),
+            ),
+        ],
+        OG_IMAGE_PNG,
+    )
+        .into_response()
 }
 
 async fn llms_txt() -> Response {
@@ -569,6 +586,7 @@ async fn main() {
                 .route("/guides/{slug}/", get(guides_detail))
                 .route("/healthz", get(healthz))
                 .route("/llms.txt", get(llms_txt))
+                .route("/og-image.png", get(og_image))
                 .route("/dev/version", get(dev_version))
                 .route("/assets/tokens.css", get(tokens_css))
                 .route("/assets/theme-init.js", get(theme_init_js))
