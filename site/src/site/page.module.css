@@ -85,6 +85,25 @@
   color: var(--site-cta-fg);
 }
 
+.navIconBtn {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--site-border);
+  border-radius: var(--radius-sm);
+  background: var(--site-surface);
+  color: var(--site-ink-2);
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+
+  &:hover {
+    background: var(--site-surface-2);
+    border-color: var(--site-border-strong);
+    color: var(--site-ink);
+  }
+}
+
 .navLinks a:focus-visible,
 .wordmark:focus-visible,
 .ctaPrimary:focus-visible,

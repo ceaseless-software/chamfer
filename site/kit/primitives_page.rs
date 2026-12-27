@@ -6,7 +6,7 @@ use crate::{
     },
     kit_styles::primitives_page as p,
     site::{
-        brand::{CHAMFER_FAVICON_HREF, CHAMFER_LOGO_SVG},
+        brand::{CHAMFER_FAVICON_HREF, CHAMFER_LOGO_SVG, GITHUB_ICON_SVG},
         diagrams::BuildPipelineDiagram,
         guides_sections,
     },
@@ -1172,6 +1172,16 @@ pub fn render_guide_route(slug: &str, asset_prefix: &str, js_hash: &str) -> Opti
                             </div>
                             <div class=(p::ROW_FLEX)>
                                 <a href="/primitives" class=(p::BACK_LINK)>"Chamfer UI →"</a>
+                                <a
+                                    href="https://github.com/ceaseless-software/chamfer"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class=(p::THEME_BTN)
+                                    aria-label="GitHub repository"
+                                >
+                                    (Raw::dangerously_create(GITHUB_ICON_SVG))
+                                    <span class=(p::SR_ONLY)>"GitHub"</span>
+                                </a>
                                 (render_theme_toggle())
                             </div>
                         </div>
@@ -1379,6 +1389,16 @@ fn render_primitives_shell(slug: &str, asset_prefix: &str, js_hash: &str) -> Str
                             <div class=(p::ROW_FLEX)>
                                 <a href="/guides/authoring" class=(p::BACK_LINK)>"Guides"</a>
                                 <button type="button" class=(p::BTN) data-open-command="prim-cmd">"Quick jump (⌘K)"</button>
+                                <a
+                                    href="https://github.com/ceaseless-software/chamfer"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class=(p::THEME_BTN)
+                                    aria-label="GitHub repository"
+                                >
+                                    (Raw::dangerously_create(GITHUB_ICON_SVG))
+                                    <span class=(p::SR_ONLY)>"GitHub"</span>
+                                </a>
                                 (render_theme_toggle())
                             </div>
                         </div>

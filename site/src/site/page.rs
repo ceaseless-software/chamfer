@@ -8,7 +8,7 @@ use crate::{
         toc_rail::{TocItem, TocRail},
     },
     site::{
-        brand::{CHAMFER_FAVICON_HREF, CHAMFER_LOGO_SVG},
+        brand::{CHAMFER_FAVICON_HREF, CHAMFER_LOGO_SVG, GITHUB_ICON_SVG},
         code_block::{highlight_code, HighlightTone},
         demo_skins::SkinPlayground,
         diagrams::{SilosVsComponentsDiagram, SsrSequenceDiagram, StackQuadrantDiagram},
@@ -205,8 +205,17 @@ rsx! {
                         <nav class=(s::NAV_LINKS) aria-label="Primary">
                             <a href="/guides/authoring">"Guides"</a>
                             <a href="/primitives">"Chamfer UI"</a>
-                            <a href="https://github.com/ceaseless-software/chamfer" target="_blank" rel="noopener noreferrer">"GitHub"</a>
                             <a href="#start" class=(s::NAV_CTA)>"Get started"</a>
+                            <a
+                                href="https://github.com/ceaseless-software/chamfer"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class=(s::NAV_ICON_BTN)
+                                aria-label="GitHub repository"
+                            >
+                                (Raw::dangerously_create(GITHUB_ICON_SVG))
+                                <span class=(s::SR_ONLY)>"GitHub"</span>
+                            </a>
                             (SiteThemeToggle)
                         </nav>
                     </div>
@@ -830,13 +839,12 @@ rsx! {
                                     <li><a href="/guides/compare#src-5">"Lightning CSS"</a></li>
                                     <li><a href="#spa-vs-ssr">"hypertext + Axum"</a></li>
                                     <li><a href="/guides/faq#faq-light-dom">"Light-DOM Custom Elements"</a></li>
-                                    <li><span>"Self-hosted Mona Sans"</span></li>
                                 </ul>
                             </div>
                         </div>
                         <div class=(s::FOOTER_META)>
                             <span>"Chamfer by Ceaseless Software — MIT OR Apache-2.0."</span>
-                            <span>"Zero Node · Zero WASM · Self-hosted Mona Sans (SIL OFL)."</span>
+                            <span>"Zero Node · Zero WASM · Pure Cargo."</span>
                         </div>
                     </div>
                 </footer>

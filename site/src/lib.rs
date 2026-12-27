@@ -235,7 +235,9 @@ mod tests {
             "/llms.txt",
             "https://chamfer.ceaseless.software/",
             "https://github.com/ceaseless-software/chamfer",
+            "aria-label=\"GitHub repository\"",
             "MIT OR Apache-2.0",
+            "Zero Node · Zero WASM · Pure Cargo.",
             "/guides/authoring",
             "/guides/testing",
             "/primitives",
@@ -250,6 +252,10 @@ mod tests {
             assert!(html.contains(needle), "missing source needle {needle}");
         }
         assert!(!html.contains("--icon-html"), "leftover --icon-html token");
+        assert!(
+            !html.contains("Self-hosted Mona Sans"),
+            "unexpected Mona Sans footer disclosure"
+        );
         assert!(
             !html.contains("Roadmap to publishing"),
             "leftover Roadmap section"
