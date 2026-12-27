@@ -1,12 +1,14 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-light.svg" />
-  <img alt="Chamfer logo" src="docs/assets/logo-light.svg" width="64" height="64" />
-</picture>
-
-<h1>Chamfer</h1>
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-light.svg" />
+    <img alt="Chamfer logo" src="docs/assets/logo-light.svg" width="56" height="56" />
+  </picture>
+  <br />
+  Chamfer
+</h1>
 
 <p>
   <strong>Zero-Node UI components for Rust servers.</strong><br />
