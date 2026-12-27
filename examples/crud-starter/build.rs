@@ -15,6 +15,7 @@ fn main() {
         layer_name: Some("crud_starter".into()),
         targets: chamfer::modern_targets(),
         max_css_bytes: Some(24 * 1024),
+        exclude_dirs: Vec::new(),
         require_paired_rs: false,
         emit_cargo_directives: true,
     };

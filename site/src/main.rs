@@ -139,6 +139,7 @@ fn spawn_dev_watcher(dev_assets: Arc<RwLock<DevAssets>>) {
                 layer_name: Some("chamfer_site".into()),
                 targets: chamfer::modern_targets(),
                 max_css_bytes: Some(64 * 1024),
+                exclude_dirs: Vec::new(),
                 require_paired_rs: true,
                 emit_cargo_directives: false,
             };
@@ -153,6 +154,7 @@ fn spawn_dev_watcher(dev_assets: Arc<RwLock<DevAssets>>) {
                 layer_name: Some("chamfer_kit".into()),
                 targets: chamfer::modern_targets(),
                 max_css_bytes: Some(56 * 1024),
+                exclude_dirs: Vec::new(),
                 require_paired_rs: true,
                 emit_cargo_directives: false,
             };

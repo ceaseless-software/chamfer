@@ -513,6 +513,7 @@ mod tests {
             layer_name: Some("chamfer_examples".into()),
             targets: chamfer::modern_targets(),
             max_css_bytes: None,
+            exclude_dirs: Vec::new(),
             require_paired_rs: false,
             emit_cargo_directives: false,
         };

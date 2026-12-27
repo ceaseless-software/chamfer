@@ -42,6 +42,7 @@ pub struct CompileConfig {
     pub layer_name: Option<String>,
     pub targets: Targets,
     pub max_css_bytes: Option<usize>,
+    pub exclude_dirs: Vec<String>,
     pub require_paired_rs: bool,
     pub emit_cargo_directives: bool,
 }
@@ -58,6 +59,7 @@ impl Default for CompileConfig {
             layer_name: None,
             targets: Targets::default(),
             max_css_bytes: None,
+            exclude_dirs: Vec::new(),
             require_paired_rs: true,
             emit_cargo_directives: false,
         }
@@ -84,6 +86,7 @@ pub struct ClientJsConfig {
     pub out_hash_path: PathBuf,
     pub max_js_bytes: Option<usize>,
     pub include_stems: Option<Vec<String>>,
+    pub exclude_dirs: Vec<String>,
     pub require_paired_rs: bool,
     pub emit_cargo_directives: bool,
 }
@@ -96,6 +99,7 @@ impl Default for ClientJsConfig {
             out_hash_path: PathBuf::new(),
             max_js_bytes: None,
             include_stems: None,
+            exclude_dirs: Vec::new(),
             require_paired_rs: true,
             emit_cargo_directives: false,
         }
@@ -352,8 +356,32 @@ impl<'i, 'a> Visitor<'i> for GovernanceVisitor<'a> {
     }
 }
 
-fn collect_module_css_files(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), String> {
-    if !dir.exists() {
+fn is_excluded_dir(root: &Path, dir: &Path, exclude_dirs: &[String]) -> bool {
+    if exclude_dirs.is_empty() {
+        return false;
+    }
+    let Ok(rel) = dir.strip_prefix(root) else {
+        return false;
+    };
+    let rel = rel.to_string_lossy().replace('\\', "/");
+    let rel = rel.trim_matches('/');
+    if rel.is_empty() {
+        return false;
+    }
+    exclude_dirs.iter().any(|entry| {
+        let trimmed = entry.replace('\\', "/");
+        let trimmed = trimmed.trim_matches('/');
+        !trimmed.is_empty() && (rel == trimmed || rel.starts_with(&format!("{trimmed}/")))
+    })
+}
+
+fn collect_module_css_files(
+    root: &Path,
+    dir: &Path,
+    exclude_dirs: &[String],
+    out: &mut Vec<PathBuf>,
+) -> Result<(), String> {
+    if !dir.exists() || is_excluded_dir(root, dir, exclude_dirs) {
         return Ok(());
     }
     let entries = fs::read_dir(dir)
@@ -362,7 +390,7 @@ fn collect_module_css_files(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), St
         let entry = entry.map_err(|err| format!("failed to read dir entry: {err}"))?;
         let path = entry.path();
         if path.is_dir() {
-            collect_module_css_files(&path, out)?;
+            collect_module_css_files(root, &path, exclude_dirs, out)?;
         } else if path
             .file_name()
             .and_then(|n| n.to_str())
@@ -539,7 +567,12 @@ pub fn compile_styles(cfg: &CompileConfig) -> Result<CompileOutput, Vec<String>>
     }
 
     let mut module_files = Vec::new();
-    if let Err(err) = collect_module_css_files(&cfg.src_dir, &mut module_files) {
+    if let Err(err) = collect_module_css_files(
+        &cfg.src_dir,
+        &cfg.src_dir,
+        &cfg.exclude_dirs,
+        &mut module_files,
+    ) {
         errors.push(err);
     }
     module_files.sort();
@@ -771,8 +804,13 @@ pub fn compile_styles(cfg: &CompileConfig) -> Result<CompileOutput, Vec<String>>
     })
 }
 
-fn collect_client_js_files(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), String> {
-    if !dir.exists() {
+fn collect_client_js_files(
+    root: &Path,
+    dir: &Path,
+    exclude_dirs: &[String],
+    out: &mut Vec<PathBuf>,
+) -> Result<(), String> {
+    if !dir.exists() || is_excluded_dir(root, dir, exclude_dirs) {
         return Ok(());
     }
     let entries = fs::read_dir(dir)
@@ -781,7 +819,7 @@ fn collect_client_js_files(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), Str
         let entry = entry.map_err(|err| format!("failed to read dir entry: {err}"))?;
         let path = entry.path();
         if path.is_dir() {
-            collect_client_js_files(&path, out)?;
+            collect_client_js_files(root, &path, exclude_dirs, out)?;
         } else if path
             .file_name()
             .and_then(|n| n.to_str())
@@ -868,7 +906,9 @@ pub fn compile_client_js(cfg: &ClientJsConfig) -> Result<ClientJsOutput, Vec<Str
     }
 
     let mut js_files = Vec::new();
-    if let Err(err) = collect_client_js_files(&cfg.src_dir, &mut js_files) {
+    if let Err(err) =
+        collect_client_js_files(&cfg.src_dir, &cfg.src_dir, &cfg.exclude_dirs, &mut js_files)
+    {
         errors.push(err);
     }
     js_files.sort();
@@ -985,6 +1025,7 @@ mod tests {
             layer_name: Some("forum_ui".into()),
             targets: Targets::default(),
             max_css_bytes: None,
+            exclude_dirs: Vec::new(),
             require_paired_rs: true,
             emit_cargo_directives: false,
         }
@@ -1112,6 +1153,7 @@ mod tests {
             out_hash_path: root.join("out/forum-ui.bundle.js.hash"),
             max_js_bytes: None,
             include_stems: None,
+            exclude_dirs: Vec::new(),
             require_paired_rs: true,
             emit_cargo_directives: false,
         }
@@ -1463,6 +1505,73 @@ mod tests {
         let out = compile_client_js(&cfg).expect("filtered js compile");
         assert!(out.js.contains("alpha.client.js"));
         assert!(!out.js.contains("beta.client.js"));
+        assert_eq!(out.script_count, 1);
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn compile_styles_respects_exclude_dirs() {
+        let root = temp_dir("css-exclude-dirs");
+        fs::create_dir_all(root.join("src/public")).unwrap();
+        fs::create_dir_all(root.join("src/admin/sub")).unwrap();
+        fs::write(root.join("tokens.css"), ":root { --bg: #fff; }").unwrap();
+        fs::write(root.join("src/public/card.rs"), "").unwrap();
+        fs::write(
+            root.join("src/public/card.module.css"),
+            ".card { background: var(--bg); }",
+        )
+        .unwrap();
+        fs::write(root.join("src/admin/sub/panel.rs"), "").unwrap();
+        fs::write(
+            root.join("src/admin/sub/panel.module.css"),
+            ".panel { background: var(--bg); }",
+        )
+        .unwrap();
+
+        let cfg = CompileConfig {
+            src_dir: root.join("src"),
+            token_css_files: vec![root.join("tokens.css")],
+            out_css_path: root.join("out.css"),
+            out_hash_path: root.join("out.hash"),
+            out_rs_path: root.join("styles.rs"),
+            exclude_dirs: vec!["admin".into()],
+            ..Default::default()
+        };
+        let out = compile_styles(&cfg).expect("excluded css compile");
+        assert!(out.css.contains("card_"));
+        assert!(!out.css.contains("panel_"));
+        assert_eq!(out.module_count, 1);
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn compile_client_js_respects_exclude_dirs() {
+        let root = temp_dir("js-exclude-dirs");
+        fs::create_dir_all(root.join("src/public")).unwrap();
+        fs::create_dir_all(root.join("src/admin/sub")).unwrap();
+        fs::write(root.join("src/public/widget.rs"), "").unwrap();
+        fs::write(
+            root.join("src/public/widget.client.js"),
+            "console.log('pub');",
+        )
+        .unwrap();
+        fs::write(root.join("src/admin/sub/editor.rs"), "").unwrap();
+        fs::write(
+            root.join("src/admin/sub/editor.client.js"),
+            "console.log('adm');",
+        )
+        .unwrap();
+
+        let cfg = ClientJsConfig {
+            src_dir: root.join("src"),
+            out_js_path: root.join("out.js"),
+            out_hash_path: root.join("out.hash"),
+            exclude_dirs: vec!["admin".into()],
+            ..Default::default()
+        };
+        let out = compile_client_js(&cfg).expect("excluded js compile");
+        assert!(out.js.contains("widget.client.js"));
+        assert!(!out.js.contains("editor.client.js"));
         assert_eq!(out.script_count, 1);
         let _ = fs::remove_dir_all(&root);
     }

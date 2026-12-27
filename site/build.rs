@@ -17,6 +17,7 @@ fn main() {
         layer_name: Some("chamfer_site".into()),
         targets: chamfer::modern_targets(),
         max_css_bytes: Some(64 * 1024),
+        exclude_dirs: Vec::new(),
         require_paired_rs: true,
         emit_cargo_directives: true,
     };
@@ -38,6 +39,7 @@ fn main() {
         layer_name: Some("chamfer_kit".into()),
         targets: chamfer::modern_targets(),
         max_css_bytes: Some(56 * 1024),
+        exclude_dirs: Vec::new(),
         require_paired_rs: true,
         emit_cargo_directives: true,
     };
@@ -55,6 +57,7 @@ fn main() {
         out_hash_path: out_dir.join("site.bundle.js.hash"),
         max_js_bytes: Some(16 * 1024),
         include_stems: None,
+        exclude_dirs: Vec::new(),
         require_paired_rs: true,
         emit_cargo_directives: true,
     };

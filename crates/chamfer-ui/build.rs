@@ -49,6 +49,7 @@ fn main() {
         out_hash_path: out_dir.join("chamfer-ui.bundle.js.hash"),
         max_js_bytes: Some(84 * 1024),
         include_stems,
+        exclude_dirs: Vec::new(),
         require_paired_rs: true,
         emit_cargo_directives: true,
     };
