@@ -21,6 +21,10 @@ pub const CATEGORIES: &[&str] = &[
 pub const GUIDE_SLUGS: &[(&str, &str)] = &[
     ("authoring", "Build your own component"),
     ("testing", "Component testing"),
+    ("cookbook", "Modern CSS & build.rs cookbook"),
+    ("askama", "Askama reality check"),
+    ("compare", "Stack-by-stack comparison"),
+    ("faq", "Frequently asked questions"),
 ];
 
 pub struct PrimitiveDoc {

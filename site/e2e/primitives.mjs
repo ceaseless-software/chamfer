@@ -367,6 +367,51 @@ try {
     'Chamfer /guides/authoring & /guides/testing separate from chamfer-ui and use getByRole'
   );
 
+  // 20a. Moved reference guide routes render cleanly with active nav & zero overflow
+  for (const slug of ['cookbook', 'askama', 'compare', 'faq']) {
+    await page.goto(`${BASE}/guides/${slug}`, { waitUntil: 'networkidle' });
+    const gNav = page.getByRole('navigation', { name: 'Chamfer Guides' });
+    const gActive = await gNav.locator('a[aria-current="page"]').getAttribute('href');
+    const gNoHScroll = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+    const gOv = await checkPreOverflow(page, `guide-${slug}`);
+    if (gOv) overflows.push(gOv);
+    assert(gActive === `/guides/${slug}` && gNoHScroll,
+      `Guide /guides/${slug} active nav & no page overflow (active=${gActive}, noHScroll=${gNoHScroll})`);
+  }
+
+  // 20a-home. Streamlined homepage height, Explorer fit, equal-height wire cards, and internal link integrity
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  const homeMetrics = await page.evaluate(() => {
+    const height = document.documentElement.scrollHeight;
+    const treeBodies = [...document.querySelectorAll('#why [class*="treeBody"]')].map((el) => ({
+      sw: el.scrollWidth,
+      cw: el.clientWidth,
+    }));
+    const wireCards = [...document.querySelectorAll('#spa-vs-ssr [class*="wireProofGrid"] [class*="codeCard"]')]
+      .map((el) => el.getBoundingClientRect().height);
+    const hashLinks = [...document.querySelectorAll('a[href^="#"]')]
+      .map((a) => a.getAttribute('href'))
+      .filter((h) => h && h.length > 1);
+    const missingHashes = hashLinks.filter((h) => !document.getElementById(h.slice(1)));
+    const guideLinks = [...new Set([...document.querySelectorAll('a[href^="/guides/"]')].map((a) => a.getAttribute('href')))];
+    return { height, treeBodies, wireCards, missingHashes, guideLinks };
+  });
+  const wireDelta = homeMetrics.wireCards.length === 2
+    ? Math.abs(homeMetrics.wireCards[0] - homeMetrics.wireCards[1])
+    : 999;
+  const treesFit1440 = homeMetrics.treeBodies.length === 2 && homeMetrics.treeBodies.every((t) => t.sw <= t.cw + 1);
+  assert(
+    homeMetrics.height <= 10500 && treesFit1440 && wireDelta <= 2 && homeMetrics.missingHashes.length === 0,
+    `Home streamlined (h=${homeMetrics.height}, treesFit1440=${treesFit1440}, treeBodies=${JSON.stringify(homeMetrics.treeBodies)}, wireDelta=${wireDelta.toFixed(1)}, missingHashes=${JSON.stringify(homeMetrics.missingHashes)})`
+  );
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const treeBodies1280 = await page.evaluate(() =>
+    [...document.querySelectorAll('#why [class*="treeBody"]')].map((el) => ({ sw: el.scrollWidth, cw: el.clientWidth }))
+  );
+  const treesFit1280 = treeBodies1280.length === 2 && treeBodies1280.every((t) => t.sw <= t.cw + 1);
+  assert(treesFit1280, `Explorer trees fit at 1280x800 (${JSON.stringify(treeBodies1280)})`);
+  await page.setViewportSize({ width: 1440, height: 900 });
+
   // 20b. Foundational pure-Rust SSR primitives (0 extra JS bytes)
   const ssrSlugs = [
     'button', 'input', 'textarea', 'form',

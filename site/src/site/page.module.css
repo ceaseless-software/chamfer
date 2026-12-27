@@ -288,6 +288,26 @@
   padding-top: 52px;
 }
 
+.guideArticle {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+.guideArticle .askamaBento,
+.guideArticle .bentoPair,
+.guideArticle .compareCodeGrid,
+.guideArticle .cookbookGrid,
+.guideArticle .deployGrid {
+  grid-template-columns: 1fr;
+}
+
+.guideArticle .bentoWide,
+.guideArticle .bentoNarrow {
+  grid-column: span 1;
+}
+
 .eyebrow {
   font-family: var(--font-mono);
   font-size: 0.72rem;
@@ -595,7 +615,7 @@
 /* VS Code–style ASCII folder-tree comparison */
 .treeGrid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   gap: 16px;
 }
 
@@ -633,7 +653,7 @@
   padding: 12px 0;
   overflow-x: auto;
   font-family: var(--font-mono);
-  font-size: 0.79rem;
+  font-size: 0.74rem;
   line-height: 1.65;
   font-variant-ligatures: none;
   flex: 1;
@@ -645,8 +665,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding: 1px 14px;
+  gap: 8px;
+  padding: 1px 10px;
   white-space: pre;
 }
 
@@ -690,7 +710,7 @@
 
 .treeNote {
   color: var(--site-ink-3);
-  font-size: 0.74rem;
+  font-size: 0.69rem;
 }
 
 .treeLineBad .treeNote {
@@ -1131,11 +1151,17 @@
 }
 
 .codeCard {
+  display: flex;
+  flex-direction: column;
   background: var(--site-code-bg);
   border: 1px solid var(--site-border);
   border-radius: var(--radius-md);
   box-shadow: var(--site-shadow-sm);
   overflow: hidden;
+}
+
+.codeCard .codePre {
+  flex: 1;
 }
 
 .codeCardHeadBad,

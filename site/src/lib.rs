@@ -84,9 +84,13 @@ pub fn render_llms_txt() -> String {
     out.push_str("- `chamfer::compile_client_js(&ClientJsConfig)`: bundles colocated `*.client.js` Light-DOM Custom Elements into one content-hashed IIFE with zero `eval(`, `new Function(`, `attachShadow(`, or `innerHTML`.\n");
     out.push_str("- `chamfer-ui`: 35 headless accessible SSR + Light-DOM primitives inspired by Radix UI, Base UI, Reka UI, and shadcn/ui.\n\n");
     out.push_str("## Guides\n\n");
-    out.push_str("- [Authoring Guide](/guides/authoring): Build a colocated Chamfer component (`*.rs`, `*.module.css`, `*.client.js`).\n");
+    out.push_str("- [Authoring Guide](/guides/authoring): Build a colocated Chamfer component (`*.rs`, `*.module.css`, `*.client.js`) and inspect the compile pipeline.\n");
     out.push_str("- [Component Testing Guide](/guides/testing): Test Rust SSR markup and Playwright interactions using WAI-ARIA locators.\n");
-    out.push_str("- [Showcase Home](/): Architecture, Askama reality check, guardrails sandbox, benchmarks, deploy, and framework matrix.\n\n");
+    out.push_str("- [Modern CSS & build.rs Cookbook](/guides/cookbook): `&` nesting, OKLCH + `tokens.rs`, scoped `@keyframes`, `CompileConfig` budgets, and single-binary Dockerfile comparison.\n");
+    out.push_str("- [Askama Reality Check](/guides/askama): 4-card bento comparing Jinja macros and global stylesheets against typed Rust components.\n");
+    out.push_str("- [Stack-by-Stack Comparison](/guides/compare): Full 12-stack matrix, companion hypermedia notes, and 27 verified citations.\n");
+    out.push_str("- [FAQ](/guides/faq): All 11 technical FAQs covering strict CSP, `@scope`, Tailwind v4, LiveView, and Rust CSS crates.\n");
+    out.push_str("- [Showcase Home](/): Streamlined overview, interactive playground, compiler guardrails sandbox, benchmarks, and deploy commands.\n\n");
     out.push_str("## Chamfer UI Primitives (35)\n\n");
     for slug in primitives_slugs() {
         out.push_str(&format!("- `{slug}`: /primitives/{slug}\n"));
@@ -130,19 +134,19 @@ mod tests {
             "id=\"mission\"",
             "id=\"why\"",
             "id=\"spa-vs-ssr\"",
-            "id=\"askama\"",
             "id=\"playground\"",
             "id=\"capabilities\"",
-            "id=\"cookbook\"",
             "id=\"guardrails\"",
             "id=\"benchmarks\"",
             "id=\"compare\"",
             "id=\"deploy\"",
             "id=\"faq\"",
-            "id=\"sources\"",
             "id=\"start\"",
         ] {
             assert!(html.contains(id), "missing section {id}");
+        }
+        for moved in ["id=\"askama\"", "id=\"cookbook\"", "id=\"sources\""] {
+            assert!(!html.contains(moved), "expected {moved} moved off homepage");
         }
 
         assert_eq!(tokens::SITE_ACCENT, "--site-accent");
@@ -150,17 +154,12 @@ mod tests {
         for phrase in [
             "SPA vs SSR vs content sites",
             "FINAL HTML + 16 KB",
-            "If you use Askama today",
-            "LLVM release-compile wall",
-            "opt-level = 1",
-            "SSR or SEO",
+            "SSR and SEO",
             "role=\"img\"",
             "silos-vs-components-title",
             "silos-vs-components-mobile-title",
             "ssr-sequence-title",
             "ssr-sequence-mobile-title",
-            "build-pipeline-title",
-            "build-pipeline-mobile-title",
             "stack-quadrant-title",
             "stack-quadrant-mobile-title",
             "EXPLORER · CHAMFER COMPONENT WORKSPACE",
@@ -169,37 +168,32 @@ mod tests {
             "KB budgets &amp; typed tokens.rs",
             "Built for AI coding agents",
             "<ch-copy",
-            "Further Reading · Practitioner Evidence",
-            "Askama Issue #826",
-            "Locality of Behaviour",
+            "LOCALITY OF BEHAVIOR",
             "id=\"faq-htmx\"",
+            "id=\"faq-csp\"",
             "id=\"faq-designers\"",
-            "href=\"#src-4\"",
+            "id=\"faq-reload\"",
+            "id=\"faq-when-not\"",
+            "href=\"/guides/compare#src-5\"",
             "hypermedia-agnostic",
             "width &lt;= 720px",
             "@keyframes",
             "max_css_bytes",
-            "out_tokens_rs_path",
             "hl-k",
-            "Go + Templ (+ HTMX / Datastar)",
-            "href=\"#src-10\"",
-            "href=\"#src-11\"",
-            "id=\"compare-table-caption\"",
-            "role=\"region\"",
-            "aria-labelledby=\"compare-table-caption\"",
-            "scope=\"row\"",
-            "scope=\"col\"",
             "meta name=\"color-scheme\" content=\"light dark\"",
             "theme-init.js",
             "<ch-site-theme-toggle",
             "<ch-page-receipt",
             "<ch-rule-sandbox",
             "cargo add chamfer chamfer-ui",
-            "When NOT to use Chamfer",
             "Delete one folder, delete the feature",
-            "Zero node_modules in your repo, CI, or Docker image",
-            "{% macro btn(label, kind, extra) %}",
-            "0 compiler errors",
+            "Read the full 12-stack matrix &amp; 27 sources →",
+            "Askama reality check →",
+            "Read all 11 FAQs",
+            "href=\"/guides/cookbook\"",
+            "href=\"/guides/askama\"",
+            "href=\"/guides/compare\"",
+            "href=\"/guides/faq\"",
         ] {
             assert!(html.contains(phrase), "missing thesis phrase {phrase}");
         }
@@ -207,24 +201,6 @@ mod tests {
             !html.contains("<span style="),
             "unexpected inline style on highlighted span"
         );
-
-        for heading in [
-            "Askama / Tera / Maud + Global CSS",
-            "Go + Templ (+ HTMX / Datastar)",
-            "Phoenix LiveView (Elixir / BEAM)",
-            "Hotwire / Turbo + Stimulus (Rails / Ruby)",
-            "Laravel Livewire + Alpine (PHP)",
-            "Tailwind CSS (v4)",
-            "Astro (Islands Architecture)",
-            "SvelteKit / Qwik",
-            "React / Vue / Next.js (incl. RSC)",
-            "Inertia.js (Laravel / Rails / Rust + React/Vue/Svelte)",
-            ".NET Blazor (Static SSR + .razor.css + SignalR / WASM)",
-            "Leptos / Dioxus (Rust WASM)",
-            "Companion hypermedia: HTMX + Idiomorph vs. Datastar (not a competitor)",
-        ] {
-            assert!(html.contains(heading), "missing comparison {heading}");
-        }
 
         for skin in [
             "data-set-skin=\"unstyled\"",
@@ -251,73 +227,7 @@ mod tests {
             !html.contains("skin.module.css"),
             "leftover skin.module.css in HTML"
         );
-        assert!(html.contains(">$ </span>"), "missing terminal prompt");
-        assert!(html.contains("cargo build"), "missing cargo build command");
-        assert!(html.contains("exit 1"), "missing exit 1 badge");
         for needle in [
-            "id=\"faq-csp\"",
-            "id=\"faq-liveview\"",
-            "id=\"faq-astro-svelte-qwik\"",
-            "id=\"faq-scope\"",
-            "id=\"faq-tailwind-v4\"",
-            "id=\"faq-rust-css\"",
-            "href=\"#src-6\"",
-            "href=\"#src-7\"",
-            "href=\"#src-8\"",
-            "href=\"#src-9\"",
-            "href=\"#src-12\"",
-            "href=\"#src-13\"",
-            "href=\"#src-14\"",
-            "href=\"#src-15\"",
-            "href=\"#src-16\"",
-            "href=\"#src-17\"",
-            "href=\"#src-18\"",
-            "href=\"#src-19\"",
-            "href=\"#src-20\"",
-            "href=\"#src-21\"",
-            "href=\"#src-22\"",
-            "href=\"#src-23\"",
-            "href=\"#src-24\"",
-            "href=\"#src-25\"",
-            "href=\"#src-26\"",
-            "href=\"#src-27\"",
-            "STACK-BY-STACK MATRIX",
-            "https://data-star.dev/reference/security#csp-mode",
-            "https://github.com/starfederation/datastar/issues/1142",
-            "https://htmx.org/docs/#security",
-            "https://templ.guide/syntax-and-usage/css-style-management/",
-            "https://github.com/a-h/templ/issues/740",
-            "https://discord.com/blog/why-discord-is-switching-from-go-to-rust",
-            "https://hexdocs.pm/phoenix_live_view/Phoenix.LiveView.html#module-life-cycle",
-            "https://hexdocs.pm/phoenix_live_view/Phoenix.LiveView.JS.html",
-            "https://hexdocs.pm/phoenix_live_view/js-interop.html",
-            "https://hexdocs.pm/phoenix_live_view/form-bindings.html#recovery-following-crashes-or-disconnects",
-            "https://docs.astro.build/en/concepts/islands/",
-            "https://svelte.dev/docs/kit/page-options",
-            "https://qwik.dev/docs/concepts/resumable/",
-            "https://dnlytras.com/blog/on-liveview/",
-            "https://turbo.hotwired.dev/handbook/building",
-            "https://turbo.hotwired.dev/handbook/drive#caching",
-            "https://livewire.laravel.com/docs/morphing",
-            "https://livewire.laravel.com/docs/nesting",
-            "https://livewire.laravel.com/docs/wire-model#live-updating",
-            "https://tailwindcss.com/docs/compatibility",
-            "https://tailwindcss.com/blog/standalone-cli",
-            "https://developer.mozilla.org/en-US/docs/Web/CSS/@scope",
-            "https://github.com/basro/stylance-rs",
-            "https://docs.rs/turf/latest/turf/",
-            "https://book.leptos.dev/islands.html",
-            "https://hexdocs.pm/phoenix_live_view/Phoenix.LiveView.ColocatedHook.html",
-            "https://inertiajs.com/server-side-rendering",
-            "https://learn.microsoft.com/en-us/aspnet/core/blazor/components/css-isolation",
-            "https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components",
-            "Safari 16.4+",
-            "Leptos Islands Mode",
-            "ColocatedHook",
-            "CVE-2025-55182",
-            "13714",
-            ".razor.css",
-            "stylance-rs",
             "<ch-toc-rail",
             "view-source:/profile",
             "0 B JSON hydration blob",
@@ -457,15 +367,112 @@ mod tests {
         assert!(!testing.contains("data-dialog-id=\"prim-dialog\""));
 
         assert!(render_guide_route("dialog", "/assets").is_none());
-        assert_eq!(guide_slugs(), vec!["authoring", "testing"]);
+        assert_eq!(
+            guide_slugs(),
+            vec![
+                "authoring",
+                "testing",
+                "cookbook",
+                "askama",
+                "compare",
+                "faq"
+            ]
+        );
+        assert!(html.contains("build-pipeline-title"));
+        assert!(html.contains("build-pipeline-mobile-title"));
+    }
+
+    #[test]
+    fn guides_routes_render_all_moved_reference_sections() {
+        let cookbook = render_guide_route("cookbook", "/assets").expect("cookbook guide");
+        for needle in [
+            "id=\"cookbook\"",
+            "out_tokens_rs_path",
+            "max_css_bytes",
+            "Zero node_modules in your repo, CI, or Docker image",
+            "Dockerfile · Chamfer",
+        ] {
+            assert!(cookbook.contains(needle), "cookbook missing {needle}");
+        }
+
+        let askama = render_guide_route("askama", "/assets").expect("askama guide");
+        for needle in [
+            "id=\"askama\"",
+            "If you use Askama today",
+            "LLVM release-compile wall",
+            "{% macro btn(label, kind, extra) %}",
+            "0 compiler errors",
+            "href=\"/guides/compare#src-4\"",
+            "href=\"/guides/faq#faq-designers\"",
+        ] {
+            assert!(askama.contains(needle), "askama missing {needle}");
+        }
+
+        let compare = render_guide_route("compare", "/assets").expect("compare guide");
+        for heading in [
+            "Askama / Tera / Maud + Global CSS",
+            "Go + Templ (+ HTMX / Datastar)",
+            "Phoenix LiveView (Elixir / BEAM)",
+            "Hotwire / Turbo + Stimulus (Rails / Ruby)",
+            "Laravel Livewire + Alpine (PHP)",
+            "Tailwind CSS (v4)",
+            "Astro (Islands Architecture)",
+            "SvelteKit / Qwik",
+            "React / Vue / Next.js (incl. RSC)",
+            "Inertia.js (Laravel / Rails / Rust + React/Vue/Svelte)",
+            ".NET Blazor (Static SSR + .razor.css + SignalR / WASM)",
+            "Leptos / Dioxus (Rust WASM)",
+            "Companion hypermedia: HTMX + Idiomorph vs. Datastar (not a competitor)",
+            "When NOT to use Chamfer",
+            "Further Reading · Practitioner Evidence",
+            "STACK-BY-STACK MATRIX",
+            "id=\"compare-table-caption\"",
+            "role=\"region\"",
+            "aria-labelledby=\"compare-table-caption\"",
+            "Safari 16.4+",
+            "Leptos Islands Mode",
+            "ColocatedHook",
+            "CVE-2025-55182",
+            "13714",
+            ".razor.css",
+        ] {
+            assert!(compare.contains(heading), "compare missing {heading}");
+        }
+        for i in 1..=27 {
+            assert!(
+                compare.contains(&format!("id=\"src-{i}\"")),
+                "compare missing source id src-{i}"
+            );
+        }
+
+        let faq = render_guide_route("faq", "/assets").expect("faq guide");
+        for id in [
+            "id=\"faq-htmx\"",
+            "id=\"faq-csp\"",
+            "id=\"faq-designers\"",
+            "id=\"faq-reload\"",
+            "id=\"faq-light-dom\"",
+            "id=\"faq-liveview\"",
+            "id=\"faq-astro-svelte-qwik\"",
+            "id=\"faq-scope\"",
+            "id=\"faq-tailwind-v4\"",
+            "id=\"faq-rust-css\"",
+            "id=\"faq-when-not\"",
+        ] {
+            assert!(faq.contains(id), "faq missing {id}");
+        }
     }
 
     #[test]
     fn llms_txt_lists_guides_and_all_primitives() {
         let txt = render_llms_txt();
         assert!(txt.contains("# Chamfer"));
-        assert!(txt.contains("/guides/authoring"));
-        assert!(txt.contains("/guides/testing"));
+        for slug in guide_slugs() {
+            assert!(
+                txt.contains(&format!("/guides/{slug}")),
+                "missing guide {slug} in llms.txt"
+            );
+        }
         assert!(txt.contains("/primitives/dialog"));
         assert!(txt.contains("/primitives/button"));
         for slug in primitives_slugs() {

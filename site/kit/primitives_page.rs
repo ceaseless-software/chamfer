@@ -5,8 +5,12 @@ use crate::{
         DEFAULT_GUIDE_SLUG, DEFAULT_SLUG, DOCS, GUIDE_SLUGS,
     },
     kit_styles::primitives_page as p,
-    site::brand::{CHAMFER_FAVICON_HREF, CHAMFER_LOGO_SVG},
-    KIT_CSS_HASH,
+    site::{
+        brand::{CHAMFER_FAVICON_HREF, CHAMFER_LOGO_SVG},
+        diagrams::BuildPipelineDiagram,
+        guides_sections,
+    },
+    KIT_CSS_HASH, SITE_CSS_HASH,
 };
 use chamfer_ui::{
     Accordion, AccordionItem, AccordionMode, Alert, AlertDialog, AlertTone, Avatar, Badge,
@@ -864,6 +868,8 @@ fn render_nav_tree(active_slug: &str) -> String {
 }
 
 fn render_guides_nav_tree(active_slug: &str) -> String {
+    let core_slugs = ["authoring", "testing", "cookbook"];
+    let arch_slugs = ["askama", "compare", "faq"];
     rsx! {
         <div class=(p::INSTALL_BAR)>
             <code class=(p::INSTALL_CODE)>"cargo add chamfer"</code>
@@ -876,16 +882,34 @@ fn render_guides_nav_tree(active_slug: &str) -> String {
         </div>
         <nav aria-label="Chamfer Guides">
             <div class=(p::NAV_GROUP)>
-                <div class=(p::NAV_GROUP_LABEL)>"Chamfer"</div>
+                <div class=(p::NAV_GROUP_LABEL)>"Core guides"</div>
                 <ul class=(p::NAV_LIST)>
                     @for (slug, label) in GUIDE_SLUGS {
-                        <li>
-                            <a
-                                href=(format!("/guides/{slug}"))
-                                class=(p::NAV_LINK)
-                                aria-current=(if *slug == active_slug { Some("page") } else { None })
-                            >(*label)</a>
-                        </li>
+                        @if core_slugs.contains(slug) {
+                            <li>
+                                <a
+                                    href=(format!("/guides/{slug}"))
+                                    class=(p::NAV_LINK)
+                                    aria-current=(if *slug == active_slug { Some("page") } else { None })
+                                >(*label)</a>
+                            </li>
+                        }
+                    }
+                </ul>
+            </div>
+            <div class=(p::NAV_GROUP)>
+                <div class=(p::NAV_GROUP_LABEL)>"Architecture & comparisons"</div>
+                <ul class=(p::NAV_LIST)>
+                    @for (slug, label) in GUIDE_SLUGS {
+                        @if arch_slugs.contains(slug) {
+                            <li>
+                                <a
+                                    href=(format!("/guides/{slug}"))
+                                    class=(p::NAV_LINK)
+                                    aria-current=(if *slug == active_slug { Some("page") } else { None })
+                                >(*label)</a>
+                            </li>
+                        }
                     }
                 </ul>
             </div>
@@ -1003,10 +1027,15 @@ fn render_guide_article(slug: &str) -> String {
                 <div class=(p::DOC_CODE)>
                     (render_authoring_tabs())
                 </div>
+                (BuildPipelineDiagram)
             </article>
         }
         .render()
         .into_inner(),
+        "cookbook" => guides_sections::render_cookbook_guide(),
+        "askama" => guides_sections::render_askama_guide(),
+        "compare" => guides_sections::render_compare_guide(),
+        "faq" => guides_sections::render_faq_guide(),
         _ => rsx! {
             <article id="testing" class=(p::DOC_ARTICLE)>
                 <div class=(p::DOC_HEAD)>
@@ -1075,6 +1104,7 @@ pub fn render_guide_route(slug: &str, asset_prefix: &str, js_hash: &str) -> Opti
     let prefix = asset_prefix.trim_end_matches('/');
     let tokens_href = format!("{prefix}/tokens.css");
     let theme_init_href = format!("{prefix}/theme-init.js");
+    let site_css_href = format!("{prefix}/chamfer.{SITE_CSS_HASH}.css");
     let css_href = format!("{prefix}/kit.{KIT_CSS_HASH}.css");
     let js_href = format!("{prefix}/chamfer.{js_hash}.js");
     let page_title = format!("{} — Chamfer Guides", guide_title(slug).unwrap_or("Guides"));
@@ -1115,6 +1145,7 @@ pub fn render_guide_route(slug: &str, asset_prefix: &str, js_hash: &str) -> Opti
                     <title>(page_title)</title>
                     <link rel="icon" type="image/svg+xml" href=(CHAMFER_FAVICON_HREF) />
                     <link rel="stylesheet" href=(tokens_href) />
+                    <link rel="stylesheet" href=(site_css_href) />
                     <link rel="stylesheet" href=(css_href) />
                     <script src=(js_href) defer></script>
                 </head>
@@ -1238,6 +1269,7 @@ fn render_primitives_shell(slug: &str, asset_prefix: &str, js_hash: &str) -> Str
     let prefix = asset_prefix.trim_end_matches('/');
     let tokens_href = format!("{prefix}/tokens.css");
     let theme_init_href = format!("{prefix}/theme-init.js");
+    let site_css_href = format!("{prefix}/chamfer.{SITE_CSS_HASH}.css");
     let css_href = format!("{prefix}/kit.{KIT_CSS_HASH}.css");
     let js_href = format!("{prefix}/chamfer.{js_hash}.js");
     let page_title = if slug == "overview" {
@@ -1319,6 +1351,7 @@ fn render_primitives_shell(slug: &str, asset_prefix: &str, js_hash: &str) -> Str
                     <title>(page_title)</title>
                     <link rel="icon" type="image/svg+xml" href=(CHAMFER_FAVICON_HREF) />
                     <link rel="stylesheet" href=(tokens_href) />
+                    <link rel="stylesheet" href=(site_css_href) />
                     <link rel="stylesheet" href=(css_href) />
                     <script src=(js_href) defer></script>
                 </head>
