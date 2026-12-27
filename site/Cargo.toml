@@ -3,7 +3,7 @@ name = "chamfer-site"
 version = "0.1.0"
 edition = "2021"
 description = "Standalone showcase and dual-mode (Axum + static export) site for Chamfer and headless Rust UI primitives."
-license = "MIT"
+license = "MIT OR Apache-2.0"
 
 [dependencies]
 axum = "0.8"
